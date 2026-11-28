@@ -1,0 +1,25 @@
+# HTCondor submit file for the CHTC GPU Lab (UW-Madison). TEMPLATE: confirm the GPU attributes with your
+# CHTC Research Computing Facilitator before the first submission.
+#   1. On your laptop:  tar czf censored-safety-evals.tar.gz --exclude=.venv --exclude=data censored-safety-evals
+#   2. Copy the tarball, this file and run_live_study.sh to your CHTC submit server, then:  condor_submit live_study.sub
+universe                = container
+container_image         = docker://vllm/vllm-openai:latest
+executable              = run_live_study.sh
+arguments               = Qwen/Qwen3.8-27B-FP8 qwen38-27b "--enable-auto-tool-choice --tool-call-parser hermes"
+transfer_input_files    = censored-safety-evals.tar.gz
+should_transfer_files   = YES
+when_to_transfer_output = ON_EXIT
+transfer_output_files   = live_results.tar.gz
+
+request_gpus            = 1
+require_gpus            = (GlobalMemoryMb >= 40000)
++WantGPULab             = true
++GPUJobLength           = "medium"
+request_cpus            = 8
+request_memory          = 64GB
+request_disk            = 120GB
+
+log    = live_$(Cluster).log
+output = live_$(Cluster).out
+error  = live_$(Cluster).err
+queue

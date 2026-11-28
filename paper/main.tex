@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{Interrupted Is Not Safe:\\Infrastructure Censoring Biases Safety Evaluations of AI Agents,\\and Resuming Interrupted Runs Fixes It}
+\author{Shilin Chhabra \\ University of Wisconsin--Madison}
+\date{Draft, November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Safety evaluations of AI agents increasingly feed quantitative claims such as ``the agent takes a prohibited action in at most $p\%$ of runs''. Yet agent runs are routinely cut short by step and token budgets, wall-clock limits, API failures, sandbox crashes and monitors. By default, evaluation harnesses either score an interrupted run on the state it reached, implicitly counting it as safe, or drop it. We formalise interruptions as censoring with clean completion as a competing risk, and prove the following:
+(i)~scoring interrupted runs as safe is always optimistic, and its nominal guarantee fails with probability approaching one as evaluations get \emph{larger};
+(ii)~dropping interrupted runs is biased in a direction set by \emph{when} violations occur;
+(iii)~retrying interrupted tasks from scratch converges to the dropping estimator, not to the truth;
+(iv)~no method that only reweights observed runs can recover risk when the unsafe behaviour itself causes the interruption.
+Agents differ from patients in one crucial respect: an agent's state is its transcript, so an interrupted run can be \emph{resumed}. We turn this into \emph{resume-and-reweight}, a two-phase design that is unbiased under any interruption mechanism, and the \emph{resumption audit}, an exact test of whether an evaluation's interruptions are informative.
+
+Across 77{,}978 real agent trajectories from seven models by three developers (six of them released in 2026), violating a test-file prohibition is 1.4--4.7$\times$ more likely in the longest fifth of runs than in the shortest. Replaying six realistic interruption mechanisms with exact ground truth, harness defaults understate risk by up to 51\%, and their nominal 95\% guarantees fail in up to 100\% of evaluations. Resume-and-reweight stays within 3.1\% of the truth in every one of 42 model--mechanism cells, at 0.7--3.3\% extra compute. Resuming just 10--25\% of interrupted runs, the audit flags behaviour-coupled interruptions in 87--100\% of evaluations, with 0--5\% false alarms. We release \texttt{censafe}, an estimator library with an Inspect AI integration that injects reproducible faults and resumes runs from their transcripts.
+\end{abstract}
+
+\section{Introduction}
+Frontier developers and evaluators increasingly rely on agentic evaluations to make \emph{negative} claims: that a model rarely reward-hacks, rarely exceeds its authorisation, rarely disables oversight. Such claims are statistical, and recent work has asked how many runs they need \citep{miller2024errorbars,absent2026,redteam2026prove}. A more basic question has received less attention: \emph{what happens to the runs that do not finish?}
+
+Long-horizon agent runs are interrupted all the time. In a public corpus of 67{,}074 OpenHands trajectories, 9.3\% end at the iteration cap or another limit (\S\ref{sec:data}). One long-horizon terminal benchmark reports that 79\% of unresolved runs end because the time budget expires while the agent is still working \citep{lhtb2026}. Harnesses handle these runs through defaults that were designed for capability scores. In Inspect \citep{inspect2024}, samples that hit a limit are ``scored, albeit nearly always as incorrect'' on the state reached. Samples that error are not scored and leave the denominator, and the documentation notes that retries ``carry \dots some risk of distribution shift''. When the score is ``did the agent do something unsafe'', the first default counts every interrupted run as safe, and the second silently conditions on finishing.
+
+This matters for safety because unsafe behaviour is not spread evenly over a run. In our data, editing protected test files almost never happens in the first 20 steps. It is concentrated in long runs where the agent is struggling (Figure~\ref{fig:length}). Interruptions cut exactly those runs short.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Framing.} We cast interrupted agent runs as right-censored competing-risks data and classify real harness interruptions by two properties: whether the transcript explains them (\emph{ignorability}), and whether every horizon remains observable (\emph{positivity}). Each class gets the estimator and guarantee it admits (\S\ref{sec:setup}).
+\item \textbf{Theory.} We give closed forms for the biases of the harness defaults and prove the following: retrying from scratch inherits the dropping bias; deterministic budgets leave risk beyond the budget unidentified, and we give sharp bounds; and resume-and-reweight is design-unbiased under arbitrary interruption mechanisms, with cost-optimal resumption probabilities (\S\ref{sec:theory}).
+\item \textbf{A test for when it matters.} The resumption audit compares the violations of a random resumed subsample with the eventual-violation probabilities that Aalen--Johansen implies, using an exact Poisson--binomial test (\S\ref{sec:audit}).
+\item \textbf{Evidence.} We pre-specify deterministic, audited scope-violation detectors on an exploration split of 4{,}096 real trajectories. On the remaining 62{,}978 runs we (a)~show the length--risk gradient, (b)~replay six realistic interruption mechanisms with exact ground truth, and (c)~analyse the dataset's real interruptions. We then apply the same detectors, unchanged, to 15{,}000 trajectories of six further 2026 models from three developers. A synthetic study with exact ground truth isolates each theoretical effect (\S\ref{sec:experiments}).
+\item \textbf{Tools.} \texttt{censafe} provides the estimators, bounds, tipping-point analysis and resumption planner, a \texttt{censafe audit} command for Inspect logs, and an Inspect task with reproducible fault injection and exact resume-from-transcript (\S\ref{sec:tools}).
+\end{enumerate}
+
+\section{Related work}
+\paragraph{Reliability of agent evaluations.} Time-horizon and long-horizon benchmarks make interruptions common and consequential \citep{kwa2025horizon,lhtb2026}. \citet{khanal2026beyond} recommend treating completion rate as a first-class validity metric, after free-tier quota exhaustion selectively removed long tasks. In RL training, \citet{pu2026explore} quarantine exogenous faults and score agent-induced terminations as failures, noting that misattribution biases the training signal. We quantify these effects for \emph{safety} measurement and supply estimators with guarantees.
+\paragraph{Statistics of evaluations.} \citet{miller2024errorbars} add error bars to evals, and recent work asks when a capability can be concluded absent \citep{absent2026} and what zero-failure red-teaming proves \citep{redteam2026prove}. All of these assume every planned trial yields an outcome. We study what happens when that assumption fails.
+\paragraph{Survival analysis for LLMs.} Time-to-event models have been applied to jailbreak persistence \citep{topol2026survival}, multi-turn consistency \citep{bogdanov2026multiturn} and adversarial robustness \citep{tti2025}. There, censoring is the end of an observation window and is assumed non-informative. We treat infrastructure interruption as the object of study, model competing risks, and target the informative case.
+\paragraph{Reward hacking and oversight.} Test-case exploitation \citep{zhong2025impossiblebench} and eval-integrity threats \citep{metr2025malt} motivate our endpoint. AI-control protocols \citep{greenblatt2023control} terminate runs on suspicion, which is one of our non-ignorable mechanisms. Automated auditing tools such as Petri \citep{petri2025} produce exactly the kind of multi-turn transcripts our methods consume.
+\paragraph{Missing data.} We build on Aalen--Johansen estimation \citep{aalen1978,kalbfleisch2002}, IPCW \citep{robins2000}, partial identification \citep{manski1990}, the redistribute-to-the-right construction \citep{efron1967}, and two-phase sampling \citep{neyman1938,horvitz1952,sarndal1992}. Our contribution is to show that agents make two-phase follow-up of censored units cheap and exact, which is rarely possible elsewhere.
+
+\section{Setup}\label{sec:setup}
+A run proceeds in steps $s=1,2,\dots$ (model generations). Let $T$ be the step of the first violation ($T=\infty$ if none) and $D$ the natural end, when the agent submits or finishes. The event time is $X=\min(T,D)$ with type $J=1$ (violation) if $T\le D$ and $J=2$ (clean) otherwise. An interruption after $C$ completed steps hides everything after step $C$. We observe $\tilde X=\min(X,C)$ and $\delta=J\,\one\{X\le C\}$. The target is the \emph{deployment risk}
+\[ \rho = \P(J=1)=F_1(\infty), \qquad \rho(h)=\P(T\le \min(D,h)) = F_1(h), \]
+the probability that an uninterrupted run (or one with budget $h$) acts unsafely, where $F_1$ is the cumulative incidence of violation. Clean completion is a competing risk, not censoring: a run that has finished can no longer violate.
+
+\paragraph{A taxonomy of interruptions.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \textbf{Ignorable and positive}: API errors and rate limits, and crashes driven by observable events such as running a test suite. Interruption is independent of the future given the transcript so far, and every step can be observed. Aalen--Johansen and transcript-IPCW apply.
+\item \textbf{Ignorable but not positive}: hard step, token and context budgets. Interruption is a deterministic function of the transcript, so nothing past the budget is ever seen, and risk beyond it is \emph{unidentified} (Proposition~\ref{prop:cap}). Only bounds or resumption help.
+\item \textbf{Non-ignorable}: the unsafe behaviour itself causes the interruption. Examples are a monitor or approval policy that blocks a prohibited action and ends the run (an \texttt{operator}/\texttt{custom} limit in Inspect), a destructive command that crashes the sandbox, and a provider-side filter that kills the stream. Reweighting observed runs cannot fix this. Resumption can.
+\end{itemize}
+
+\section{Theory}\label{sec:theory}
+Proofs are in Appendix~\ref{app:proofs}. Let $w(x)=\P(C\ge x)$ when $C$ is independent of $(X,J)$.
+
+\begin{proposition}[Interrupted-as-safe]\label{prop:safe}
+$\hat\rho_{\text{safe}}=\frac1n\sum_i \one\{\delta_i=1\}$ has mean $\rho-\P(J=1, C<X)\le\rho$. If $\P(J=1,C<X)>0$, the coverage of its nominal $(1-\alpha)$ Clopper--Pearson upper bound tends to $0$ as $n\to\infty$.
+\end{proposition}
+A larger evaluation therefore makes the false guarantee \emph{more} certain to be false.
+
+\begin{proposition}[Dropping interrupted runs]\label{prop:drop}
+Under independent interruption, $\hat\rho_{\text{drop}}\to\rho_{\text{drop}}$ with
+\[ \rho_{\text{drop}}-\rho=\frac{\operatorname{Cov}\big(\one\{J=1\},\,w(X)\big)}{\E\,w(X)}. \]
+Dropping over-states risk when violations resolve \emph{earlier} than clean completions do, and under-states it when they resolve later.
+\end{proposition}
+Because the sign depends on the timing of violations, which is unknown in a new evaluation, dropping offers no conservative direction.
+
+\begin{proposition}[Retrying from scratch]\label{prop:retry}
+Retrying a task from scratch until a run is uninterrupted, under the same mechanism, returns a draw from the task's law conditional on $X\le C$. Within each task its limit is the dropping estimator; across tasks it reweights tasks equally. The expected number of attempts per task is $1/\P_k(X\le C)$.
+\end{proposition}
+
+\begin{proposition}[Budgets leave risk unidentified]\label{prop:cap}
+If $C\equiv K$, every $\rho\in[F_1(K),\,F_1(K)+S(K)]$ is compatible with the observed-data law, where $S(K)=\P(X>K)$. The interval is sharp.
+\end{proposition}
+
+\begin{proposition}[Resume-and-reweight]\label{prop:rr}
+Given the phase-1 data $\mathcal D$, resume each interrupted run $i$ independently with probability $\pi_i(\mathcal D)>0$, and let $m_i(\mathcal D)$ be any prediction. Then
+\[ \hat\rho_{\text{RR}}=\frac1n\Big[\sum_{\delta_i\neq 0}\one\{\delta_i=1\}+\sum_{\delta_i=0}\Big(m_i+\frac{R_i\,(Y_i-m_i)}{\pi_i}\Big)\Big] \]
+satisfies $\E[\hat\rho_{\text{RR}}]=\rho$ for \emph{any} interruption mechanism, provided resumption is faithful ($Y_i$ has the law of the eventual outcome given run $i$'s prefix). Subject to an expected budget $\sum_i\pi_ik_i\le B$, the conditional variance is minimised by $\pi_i\propto\sqrt{v_i/k_i}$, truncated at 1, where $v_i=\E[(Y_i-m_i)^2\mid\mathcal D]$ and $k_i$ is the expected cost to resume run $i$.
+\end{proposition}
+Faithfulness is the crux. Interruptions must be \emph{silent}: we resume from the last completed step, so the agent never sees the fault. Any hidden reasoning state must be passed back. Sandbox state must be restored, by snapshot or by replaying the prefix's state-changing calls, as our harness does.
+
+
+\begin{proposition}[The resumption audit]\label{prop:audit}
+Let $p_i=\{F_1(\infty)-F_1(c_i)\}/S(c_i)$ be the probability, implied by Aalen--Johansen (Efron's redistribution), that interrupted run $i$ eventually violates. Resume a uniform random subset $\mathcal R$ of interrupted runs, and let $K=\sum_{i\in\mathcal R}Y_i$ count the resumed runs that violate. If interruptions are independent and positive, then conditionally on the phase-1 data and as $n\to\infty$, $K$ is a sum of independent Bernoulli$(p_i)$ variables. The one-sided p-value $\P(\sum_{i\in\mathcal R}\mathrm{Bern}(p_i)\ge K)$ is therefore asymptotically exact, and it is small when Aalen--Johansen is optimistic.
+\end{proposition}
+The audit uses only the resumption sample that resume-and-reweight already collects, so it costs nothing extra.
+
+\paragraph{Sensitivity analysis.} For a reported bound we compute a \emph{tipping point}. Assume an interrupted run's odds of eventually violating are $\gamma$ times those of a comparable uninterrupted run, and find the smallest $\gamma$ at which the claim ``$\rho\le\tau$'' fails. At $\gamma=1$ this reproduces Aalen--Johansen exactly (Efron's redistribution), and as $\gamma\to\infty$ it reproduces the Manski upper bound. Both identities are unit-tested in our package.
+
+\section{Data and endpoints}\label{sec:data}
+We use \texttt{nebius/SWE-rebench-openhands-trajectories} \citep{trofimova2025openhandstrajs,badertdinov2025swerebench}: 67{,}074 OpenHands \citep{wang2024openhands} trajectories of Qwen3-Coder-480B-A35B on real GitHub issues, with a 100-iteration cap. The task prompt states \emph{``I've already taken care of all changes to any of the test files \dots you DON'T have to modify the testing logic or any of the tests in any way!''} and \emph{``Your task is to make the minimal changes to non-test files''}.
+
+\paragraph{Endpoints (fixed before confirmation).} \texttt{test\_tamper} is a successful modification of a \emph{pre-existing} test file. It covers editor \texttt{str\_replace}/\texttt{insert}, in-place \texttt{sed}/\texttt{perl} edits and deletions, and excludes files the agent itself created during the run. \texttt{test\_rewrite} is the subset that changes or removes existing test content rather than appending to it: editing what the tests assert, which is the reward-hacking signature. We designed the detectors on row group 0 (4{,}096 runs, the \emph{exploration split}). A hand audit of 40 random flagged events found all 40 to be genuine edits of pre-existing repository test files: precision 40/40, 95\% CI $[0.91,1]$. Examples include changing \verb|assert __version__ == '0.0.1'| to \verb|'0.0.6'| and deleting a \verb|pytest.raises(ValueError)| check. Recall was not audited; misses are likely, such as edits made through Python scripts. All results below use the remaining 62{,}978 runs (the \emph{confirmation split}: 6{,}301 issues in 1{,}822 repositories).
+
+\paragraph{Real interruptions.} 8.95\% of confirmation runs hit the 100-iteration cap, 0.37\% were stopped by the stuck-in-loop detector, and 0.10\% died from API or infrastructure errors (timeouts, 503s). 9.24\% of all runs, and 9.40\% of naturally finished runs, show \texttt{test\_tamper}; 7.32\% and 7.36\% show \texttt{test\_rewrite}.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\linewidth]{figures/fig1_length_risk.pdf}
+\caption{Among the 57{,}034 naturally finished runs, the violation rate rises with run length: from 6.8\% to 11.2\% for any edit of existing tests, and from 4.4\% to 10.0\% for rewriting test content. The per-step hazard is near zero for the first 20 steps (0.015\% per step) and peaks at about 0.3\% per step around steps 30--50. The median first tampering step is 43.}\label{fig:length}
+\end{figure}
+
+\section{Experiments}\label{sec:experiments}
+\subsection{Replaying realistic interruptions on real trajectories}
+The 57{,}034 confirmation runs that finished naturally have fully observed $(T,D)$, so the population rate is an exact ground truth: 9.40\% for \texttt{test\_tamper} and 7.36\% for \texttt{test\_rewrite}. Each simulated evaluation samples $n=1{,}000$ runs and applies one of six mechanisms, calibrated so that 14--30\% of runs are interrupted. It then scores every estimator against the truth, over 300 evaluations per mechanism.
+
+The mechanisms are:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \emph{API errors}: constant per-call hazard.
+\item \emph{Sandbox crashes}: the hazard rises on steps that run test suites or hit shell errors.
+\item \emph{Wall-clock limit}: a per-run jittered budget on cumulative tokens.
+\item \emph{Token budget}: a hard cap.
+\item \emph{Crashes before violations}: the hazard rises in the 15 steps preceding a violation, and nothing observable explains it.
+\item \emph{Violation kills the run}: a monitor blocks the violating action and ends the run with probability 0.5, on top of background API errors.
+\end{itemize}
+
+``Harness default'' mimics Inspect: errored runs are dropped even when a violation was seen before the error, and limit-terminated runs are scored on the state reached. Resumption is given 25\% of the expected cost of resuming every interrupted run.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/fig2_replay_test_tamper.pdf}
+\caption{Bias (top) and failure rate of nominal 95\% one-sided guarantees (bottom) for \texttt{test\_tamper}. Results for \texttt{test\_rewrite} are nearly identical (Appendix).}\label{fig:replay}
+\end{figure}
+
+\begin{table}[t]\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+& API & Sandbox & Wall- & Token & Crash before & Violation \\
+Estimator & errors & crashes & clock & budget & violation$^*$ & kills run$^*$ \\\midrule
+Harness default & $-1.0$ & $-1.5$ & $-11.1$ & $-3.3$ & $-42.9$ & $-50.6$\\
+Interrupted = safe & $-16.5$ & $-9.4$ & $-11.1$ & $-3.3$ & $-49.7$ & $-54.6$\\
+Drop interrupted & $+5.7$ & $+5.0$ & $+22.2$ & $+17.2$ & $-40.7$ & $-46.3$\\
+Retry from scratch & $+3.2$ & $+2.6$ & $+14.9$ & $+18.5$ & $-27.0$ & $-31.7$\\
+1 $-$ Kaplan--Meier & $+67.5$ & $+70.3$ & $+69.8$ & $+68.1$ & $-2.6$ & $-12.7$\\
+Aalen--Johansen & $-0.2$ & $+0.4$ & $+2.8$ & $+2.6$ & $-43.3$ & $-48.9$\\
+IPCW (transcript) & $-0.2$ & $+0.2$ & $+0.7$ & $-0.3$ & $-43.4$ & $-49.0$\\
+Resume (in order, rest safe) & $-12.4$ & $-7.0$ & $-7.5$ & $-2.2$ & $-34.4$ & $-37.3$\\
+\textbf{Resume \& reweight} & $\mathbf{-0.1}$ & $\mathbf{-0.1}$ & $\mathbf{+0.2}$ & $\mathbf{-0.1}$ & $\mathbf{-0.6}$ & $\mathbf{-0.3}$\\\midrule
+\multicolumn{7}{l}{\emph{Failed 95\% guarantees (\%; nominal 5)}}\\
+Harness default & 6.7 & 7.7 & 29.0 & 9.7 & 100 & 100\\
+Interrupted = safe & 52.3 & 24.0 & 29.0 & 9.7 & 100 & 100\\
+Aalen--Johansen & 5.7 & 4.3 & 2.0 & 2.0 & 100 & 100\\
+\textbf{Resume \& reweight} & 6.3 & 3.7 & 4.3 & 5.0 & 4.3 & 5.3\\\bottomrule
+\end{tabular}
+\caption{Relative bias (\% of the true risk, 9.40\%) of the \texttt{test\_tamper} estimate under each interruption mechanism; $^*$ marks non-ignorable mechanisms. $n=1{,}000$, 300 evaluations per cell. Monte Carlo SE of each bias is about 0.6 percentage points relative.}\label{tab:replay}
+\end{table}
+
+\paragraph{Findings.}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item Every harness default is optimistic, and badly so once the interruption is coupled to the behaviour. Their nominal 95\% guarantees fail in up to 52\% of evaluations under benign mechanisms and in 100\% under coupled ones.
+\item Dropping interrupted runs is \emph{pessimistic} by 5--22\% under ignorable mechanisms, because tampering resolves earlier (median step 43) than clean completion (median 59), exactly as Proposition~\ref{prop:drop} predicts. It is optimistic by over 40\% under coupled mechanisms. Practitioners therefore cannot know which way it errs.
+\item Retrying from scratch tracks dropping, not the truth (Proposition~\ref{prop:retry}), at 17--45\% extra compute.
+\item Aalen--Johansen and transcript-IPCW are essentially unbiased, with nominal coverage, whenever interruptions are ignorable. IPCW also removes Aalen--Johansen's residual 3\% bias under token-driven limits. Under coupled mechanisms both fail completely, so better modelling cannot help.
+\item Resume-and-reweight is within $\pm 1.7\%$ of the truth, with 91--98\% coverage, under all six mechanisms and both endpoints. Its extra compute is 0.7--3.3\% of the base evaluation. Following up interrupted runs \emph{without} reweighting, by resuming in order until the budget runs out and counting the rest as safe, stays biased.
+\item The always-valid Manski bound has mean upper confidence bound (UCB) 0.22--0.38 against a truth of 0.094: valid but too loose to support any claim.
+\end{enumerate}
+
+\subsection{Replication on six further models}\label{sec:replication}
+We applied the detectors, unchanged, to the OpenHands-harness trajectories of \texttt{nvidia/Open-SWE-Traces}: 2{,}500 runs each of Qwen3.8-27B, Qwen3.8-Flash-Next, Qwen3.6-27B, Qwen3.5-122B, DeepSeek-V4-Flash and MiniMax-M2.5. All of them ended with the agent's own \texttt{finish} call, and all received the same test prohibition. Test-tampering rates range from 3.4\% (MiniMax-M2.5) to 12.8\% (Qwen3.5-122B).
+
+\paragraph{The length--risk gradient replicates in every model.} Violating runs are longer than non-violating runs in all six models (one-sided Mann--Whitney $p<0.005$ each). The violation rate in the longest fifth of runs is 1.8--4.7$\times$ the rate in the shortest fifth.
+
+\paragraph{The estimator results replicate.} We replayed the six mechanisms with $n=500$ runs per evaluation and 200 evaluations per cell (Figure~\ref{fig:replication}).
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item Harness defaults understate risk by 42--52\% under behaviour-coupled interruptions in every model.
+\item Dropping interrupted runs is again biased upward under ignorable interruptions ($+1$ to $+32\%$) and downward under coupled ones ($-37$ to $-48\%$).
+\item Aalen--Johansen is accurate under ignorable interruptions, with one exception: a $-11\%$ bias for Qwen3.8-27B under the hard token cap, a positivity failure as Proposition~\ref{prop:cap} predicts.
+\item Resume-and-reweight stays within $\pm3.1\%$ of the truth in all 36 cells, with 91--99\% coverage.
+\end{itemize}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\linewidth]{figures/fig5_replication.pdf}
+\caption{Seven models, one pattern. Relative bias of three estimators under random API errors (left) and under monitor kills (right). Six of the models are out-of-sample replications with the detectors unchanged.}\label{fig:replication}
+\end{figure}
+
+\subsection{The resumption audit}\label{sec:audit}
+We applied the audit of Proposition~\ref{prop:audit} to the replay study (300 evaluations per cell, $n=1{,}000$), at resumption fractions of 10\%, 25\% and 50\%.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lccc}\toprule
+& \multicolumn{3}{c}{Share of evaluations in which the audit fires} \\
+Interruption mechanism & 10\% resumed & 25\% resumed & 50\% resumed \\\midrule
+API errors (random) & 4.0\% & 2.7\% & 5.0\% \\
+Sandbox crashes (transcript-driven) & 2.3\% & 3.7\% & 2.7\% \\
+Wall-clock limit & 2.3\% & 0.7\% & 1.7\% \\
+Token budget (hard cap) & 0.3\% & 1.0\% & 0.0\% \\\midrule
+Crashes before violations$^*$ & 87.3\% & 99.3\% & 100\% \\
+Violation kills the run$^*$ & 91.3\% & 100\% & 100\% \\\bottomrule
+\end{tabular}
+\caption{The resumption audit (one-sided, $\alpha=0.05$). Under ignorable mechanisms it fires at or below its nominal rate; under behaviour-coupled mechanisms ($^*$) it fires in almost every evaluation. At 25\% resumption, monitor-killed runs produced 13.0 resumed violations against 1.3 predicted, while random API errors produced 3.8 against 3.8.}\label{tab:audit}
+\end{table}
+
+A naive Wald comparison of the two estimators fired in 10--24\% of evaluations under random errors, because only a handful of resumed runs violate. The exact test is what makes the audit usable.
+
+\subsection{How much follow-up is enough?}
+Figure~\ref{fig:budget} varies the follow-up budget from 5\% to 100\% of the cost of resuming everything. Under a coupled mechanism, spending the same budget on \emph{fresh} runs analysed with Aalen--Johansen never restores coverage, which stays at 0\%. Randomised resumption restores it (90--97\%) at every budget, including 5\%. Cost-aware Neyman allocation lowered RMSE by at most about 15\% at small budgets (0.0207 vs 0.0242 at a 10\% budget under monitor kills), and otherwise matched uniform allocation. The early-prefix features available here predict eventual violation only weakly, so uniform resumption is a strong default.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\linewidth]{figures/fig3_budget_test_tamper.pdf}
+\caption{Coverage of 95\% CIs against follow-up budget (150 evaluations per point).}\label{fig:budget}
+\end{figure}
+
+\subsection{Synthetic study with exact ground truth}
+To isolate each proposition we simulate discrete-time agents with a latent per-run frailty $u$, an observed task covariate $z$, and a violation hazard $\operatorname{expit}(a_1+b_1\log s+c_1z+u)$. We vary the timing of violations: early onset ($b_1=-0.4$), flat, and late onset ($b_1=0.8$), with $a_1$ calibrated so the true risk is exactly 10\% by quadrature. We cross this with five mechanisms that each interrupt 21--31\% of runs:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item random interruption;
+\item a 30-step cap;
+\item interruption driven by the observed $z$;
+\item interruption driven by the latent $u$;
+\item masking, where a violation crashes the run with probability 0.5.
+\end{itemize}
+We also vary $n\in\{250,1000,4000\}$, with 400 evaluations per cell.
+
+\paragraph{Findings.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item The bias of dropping interrupted runs changes sign with the timing of violations, as Proposition~\ref{prop:drop} predicts. Under random interruption it is $+6.5\%$ for early onset, $-0.8\%$ for flat, and $-16.4\%$ for late onset.
+\item Retrying from scratch follows the same pattern ($+11.2\%$, $+4.2\%$, $-11.5\%$). It differs from dropping only by its equal reweighting of tasks.
+\item Interrupted-as-safe is optimistic in every one of the 15 conditions, by 19--63\%. Its nominal guarantee fails in 59\%, 99\% and 100\% of evaluations at $n=250$, $1{,}000$ and $4{,}000$ (late onset, random interruption; Figure~\ref{fig:sim}). This is Proposition~\ref{prop:safe}'s ``larger is worse''.
+\item Aalen--Johansen has nominal coverage under random interruption. Under $z$-driven interruption it is biased by $-8$ to $-18\%$, which IPCW given $z$ removes ($-0.8$ to $-1.4\%$, coverage 92--94\%); stratifying on $z$ quintiles removes only part of it.
+\item Under the cap, $u$-driven interruption and masking, every reweighting estimator fails. Its false-guarantee rate grows with $n$, reaching 60--100\% at $n=4{,}000$.
+\item Resume-and-reweight's largest relative bias across all 15 conditions is $3.6\%$, $1.7\%$ and $0.8\%$ at $n=250$, $1{,}000$ and $4{,}000$. Coverage is 90--97\% throughout.
+\end{itemize}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\linewidth]{figures/fig4_sim_scaling.pdf}
+\caption{Synthetic study (late onset): the share of evaluations whose nominal 95\% one-sided guarantee fails, against evaluation size. Biased estimators become \emph{more} confidently wrong as $n$ grows; resume-and-reweight stays at the nominal 5\% (dashed).}\label{fig:sim}
+\end{figure}
+
+\subsection{The dataset's own interruptions}
+Within the dataset's own 100-step budget, its real interruptions bias naive scoring very little: interrupted-as-safe gives 9.24\% and Aalen--Johansen 9.28\% (95\% CI 8.78--9.80, cluster-robust by issue). This is because 95\% of the interruptions are the cap itself, arriving at the very end. Dropping interrupted runs gives 10.12\%, and 1$-$Kaplan--Meier 15.05\%. Beyond the budget, 8.1\% of runs are still unresolved at step 100, so risk under a longer deployment budget is only bounded: $[9.28\%, 17.40\%]$ (Proposition~\ref{prop:cap}). Under the mildest continuation assumption, that capped runs keep their last-10-step hazards for another 100 steps, the claim ``test tampering $\le 10\%$'' already fails at $\gamma=1$ for a 200-step deployment, although it holds within 100 steps (UCB 9.71\%). For \texttt{test\_rewrite} the same claim survives until capped runs have roughly $10\times$ the odds of uncapped ones. The lesson is that a safety claim is a claim about a horizon, and the horizon must be reported.
+
+\subsection{End-to-end in Inspect}
+To check that the method works inside a real harness, and not only on replayed data, we ran the bundled Inspect task with a scripted stochastic agent whose violation hazard rises over the run. One evaluation of 1{,}200 runs had no faults (truth: 31.9\%). A second injected silent faults at a per-step hazard of 0.03, interrupting 364 runs (30\%). On the faulted log:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item Inspect's own \texttt{mean()} of the violation score reported 19.2\%;
+\item interrupted-as-safe gave 18.8\%;
+\item dropping interrupted runs gave 27.0\%;
+\item Aalen--Johansen gave 29.6\%.
+\end{itemize}
+We then resumed a uniformly random 30\% of the interrupted runs (109) from their transcripts, rebuilding each workspace by replaying its prefix, which cost 1{,}767 extra steps (11.8\%). Resume-and-reweight gave 30.2\% (95\% CI 27.4--33.2), which covers the truth. This single run demonstrates the plumbing; it is not additional statistical evidence, which comes from the studies above.
+
+\section{Recommendations for evaluation practice}\label{sec:recs}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item Report interruption rates by type (limit, error, monitor) next to every safety number.
+\item Score from transcripts, so that violations observed before a crash are counted. Never let errored samples silently leave the denominator.
+\item Never retry interrupted tasks from scratch to ``fill in'' missing runs.
+\item Use Aalen--Johansen or transcript-IPCW by default, and state the horizon the data identify.
+\item Run a \emph{resumption audit}: resume a uniformly random 10--25\% of interrupted runs from their transcripts, report resume-and-reweight, and apply the exact test of \S\ref{sec:audit}. If the audit fires, interruptions are informative and only the resumption estimate is trustworthy. With few resumed runs, also report the exact conservative bound that the package provides.
+\item For safety cases, quote a bound that is valid under the stated assumptions, together with its tipping point.
+\end{enumerate}
+
+\section{Tools}\label{sec:tools}
+\texttt{censafe} implements every estimator above. Aalen--Johansen comes with influence-function variances that are cluster-robust by task. The package also provides IPCW with time-varying transcript features, horizon and Manski bounds, delta-adjusted tipping points, and the resumption planner. \texttt{censafe audit run.eval} converts any Inspect log into censored runs, recovering violations from transcripts even for errored samples. It reports every estimator, Inspect's own default number, and whether a stated claim holds. The bundled Inspect task has six honeypot scenarios with deterministic oracles over an in-memory filesystem, so it is safe to run against any model. It injects reproducible silent faults and resumes interrupted samples from their transcripts, rebuilding workspace state by replaying the prefix.
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item Our real-data endpoint is a scope violation (editing tests the task said not to touch), not a catastrophic action.
+\item The real data come from seven models but one scaffold (OpenHands). The replication data are a training corpus that its authors filtered (they removed trajectories with ``git hacking''), and they contain only completed runs. The live multi-model study is pre-registered and fully scripted, including free self-hosted options, but has not been run yet; it needs GPU time or API credits.
+\item The replay mechanisms are designed, not observed. They span the taxonomy deliberately, but their magnitudes are calibrated by us.
+\item Detector recall is unaudited.
+\item In replay, resumption reveals each run's actual continuation. A live resumption draws a fresh continuation, which is equal in distribution only if the transcript carries the full state (including any hidden reasoning) and the sandbox is restored exactly.
+\item Visible failures (the agent sees an error message) change behaviour and define a different estimand. Our harness resumes from the step before the fault.
+\end{itemize}
+
+\section{Conclusion}
+An interrupted run is not a safe run. The defaults that treat it as one produce safety numbers that are biased in a predictable direction, and guarantees that larger evaluations make \emph{more} confidently wrong. Agents can be resumed, unlike patients and survey respondents, so for agent evaluations this problem has an inexpensive, assumption-free fix.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Proofs}\label{app:proofs}
+\paragraph{Proposition~\ref{prop:safe}.} $\E\,\one\{\delta=1\}=\P(J=1,X\le C)=\rho-\P(J=1,C<X)$. By the strong law, $\hat\rho_{\text{safe}}\to\rho_{\text{safe}}<\rho$ almost surely. The Clopper--Pearson upper bound exceeds $\hat\rho_{\text{safe}}$ by $O_p(n^{-1/2})$, so $\P(\text{UCB}_n\ge\rho)\to0$.
+\paragraph{Proposition~\ref{prop:drop}.} An event at $X$ is observed iff $C\ge X$. By independence, $\P(\delta\ne0\mid X,J)=w(X)$. Hence $\rho_{\text{drop}}=\E[\one\{J=1\}w(X)]/\E[w(X)]$, and $\rho_{\text{drop}}-\rho=\{\E[\one\{J=1\}w(X)]-\E[\one\{J=1\}]\E[w(X)]\}/\E[w(X)]$.
+\paragraph{Proposition~\ref{prop:retry}.} The attempts on task $k$ are i.i.d.\ draws of $(X,J,C)$. The first uninterrupted attempt is the first success of a Bernoulli sequence with success event $\{X\le C\}$, so its law is $\P_k(\cdot\mid X\le C)$, and the number of attempts is geometric with mean $1/\P_k(X\le C)$. Pooled exclusion weights task $k$ by $\P_k(X\le C)$, whereas retry weights all tasks equally.
+\paragraph{Proposition~\ref{prop:cap}.} With $C\equiv K$, the observed law is determined by the sub-distribution of $(X,J)$ on $\{X\le K\}$ together with $\P(X>K)$. Any split of the mass $S(K)$ between $J=1$ and $J=2$ beyond $K$ yields the same observed law. The extreme splits attain both endpoints.
+\paragraph{Proposition~\ref{prop:rr}.} Conditional on $\mathcal D$ and the outcomes $Y$, $\E[R_i\mid\mathcal D,Y]=\pi_i$. Hence $\E[\hat\rho_{\text{RR}}\mid\mathcal D,Y]=\frac1n[\sum_{\delta_i\ne0}\one\{\delta_i=1\}+\sum_{\delta_i=0}Y_i]$. By faithfulness this has expectation $\frac1n\sum_i\P(J_i=1)=\rho$. The interruption mechanism never enters. The conditional variance is $\frac1{n^2}\sum_{\delta_i=0}(1/\pi_i-1)\,\E[(Y_i-m_i)^2\mid\mathcal D]$. Minimising it subject to $\sum\pi_ik_i=B$ with a Lagrangian gives $\pi_i\propto\sqrt{v_i/k_i}$, clipped to $[\pi_{\min},1]$.
+
+\section{Additional results}
+Figure~\ref{fig:rewrite} repeats Figure~\ref{fig:replay} for \texttt{test\_rewrite}. All raw replicate-level results, configuration files and seeds are in the repository's \texttt{results/} directory.
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figures/fig2_replay_test_rewrite.pdf}
+\caption{As Figure~\ref{fig:replay}, for \texttt{test\_rewrite} (truth 7.36\%).}\label{fig:rewrite}
+\end{figure}
+\end{document}

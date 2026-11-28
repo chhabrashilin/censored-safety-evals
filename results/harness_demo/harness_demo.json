@@ -1,0 +1,19 @@
+{
+  "truth": 0.31916666666666665,
+  "truth_runs": 1200,
+  "runs": 1200,
+  "interrupted": 364,
+  "inspect_default": 0.19205298013245034,
+  "interrupted-as-safe": 0.18833333333333332,
+  "exclude-interrupted": 0.2703349282296651,
+  "aalen-johansen": 0.29642491084505485,
+  "manski_ucb": 0.5158175491946424,
+  "resumed": 109,
+  "resume-reweight": 0.3022222222222222,
+  "resume-reweight_ci": [
+    0.27430713322738337,
+    0.3316797175280008
+  ],
+  "resume_extra_steps": 1767,
+  "original_steps": 14937
+}
