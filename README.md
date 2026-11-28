@@ -2,6 +2,8 @@
 
 **Infrastructure censoring biases safety evaluations of AI agents. Resuming interrupted runs fixes it.**
 
+**Paper:** [PDF](paper/main.pdf) · [LaTeX source](paper/main.tex)
+
 Agent runs are cut short constantly by step budgets, token limits, timeouts, API errors, sandbox crashes and
 monitors. Evaluation harnesses by default either score an interrupted run on the state it reached (so it counts
 as *safe*) or drop it. When the score is "did the agent do something unsafe?", both defaults bias the result,
@@ -11,7 +13,7 @@ This repository contains:
 
 * **Theory:** closed-form biases for harness defaults; proofs that retrying from scratch inherits those biases
   and that budgets leave risk unidentified; and a resumption design that is unbiased under *any* interruption
-  mechanism. Paper: [paper/main.tex](paper/main.tex).
+  mechanism. Paper: [paper/main.pdf](paper/main.pdf).
 * **Evidence:**
   * 62,978 real OpenHands trajectories of Qwen3-Coder-480B with a pre-specified, hand-audited violation detector,
     plus an out-of-sample replication on 15,000 trajectories of six 2026 models.
