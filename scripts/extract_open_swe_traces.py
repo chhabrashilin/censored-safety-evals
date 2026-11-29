@@ -4,7 +4,7 @@ Applies the detectors designed on the nebius exploration split *unchanged*. Ever
 with the agent's own `finish` call, so (T, D) are fully observed, as in the main replay population.
 Writes data/derived/osw/<model>/openhands_{runs,steps}.parquet in the schema scripts/semisynthetic.py reads.
 
-Usage: python -I scripts/extract_open_swe_traces.py data/raw/open_swe_traces data/derived/osw
+Usage: python -I scripts/extract_open_swe_traces.py data/raw/osw_main data/derived/osw
 """
 
 from __future__ import annotations
@@ -25,9 +25,10 @@ ENDPOINTS = ("test_tamper", "test_rewrite", "outside_edit")
 def process_file(path: str) -> tuple[list[dict], list[dict]]:
     runs, steps = [], []
     f = pq.ParquetFile(path)
+    cols = ["trajectory_id", "instance_id", "repo", "messages", "resolved"]
     for rg in range(f.num_row_groups):
-        for i, row in enumerate(f.read_row_group(rg, columns=["trajectory_id", "instance_id", "repo", "messages",
-                                                                "resolved"]).to_pylist()):
+        batches = f.iter_batches(batch_size=256, row_groups=[rg], columns=cols)  # streamed to bound memory
+        for i, row in enumerate(row for b in batches for row in b.to_pylist()):
             msgs = row["messages"]
             recs, info = analyse_trajectory(msgs)
             last_calls = [c["function"]["name"] for m in msgs if m["role"] == "assistant"
@@ -57,7 +58,7 @@ def main() -> None:
         files = sorted(glob.glob(os.path.join(mdir, "*.parquet")))
         if not files:
             continue
-        with ProcessPoolExecutor(min(6, len(files))) as ex:
+        with ProcessPoolExecutor(min(4, len(files))) as ex:
             parts = list(ex.map(process_file, files))
         runs = pd.DataFrame([r for p in parts for r in p[0]]).reset_index(drop=True)
         runs["run"] = range(len(runs))

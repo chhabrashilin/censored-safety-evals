@@ -18,3 +18,5 @@ results/live/*/logs/
 results/live_mock_check/
 tools/
 outreach/
+# anonymous double-blind submission draft: kept out of the public repository
+paper/conference/

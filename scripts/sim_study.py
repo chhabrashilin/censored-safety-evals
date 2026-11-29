@@ -158,8 +158,9 @@ def main():
         false_assurance=("false_assurance", "mean"), frac_censored=("frac_censored", "mean")).reset_index()
     s["rel_bias"] = s.bias / s.truth
     s.to_csv(os.path.join(a.out, "sim_summary.csv"), index=False)
-    json.dump({"models": {o: MODELS[o].__dict__ for o in ONSETS}, "truth": TRUTH, "mechanisms": MECHS,
-               "reps": a.reps, "seconds": time.time() - t0}, open(os.path.join(a.out, "sim_meta.json"), "w"), indent=2)
+    with open(os.path.join(a.out, "sim_meta.json"), "w") as fh:
+        json.dump({"models": {o: MODELS[o].__dict__ for o in ONSETS}, "truth": TRUTH, "mechanisms": MECHS,
+                   "reps": a.reps, "seconds": time.time() - t0}, fh, indent=2)
     with pd.option_context("display.width", 220, "display.max_rows", 400):
         print(s[s.n == 1000][["onset", "mechanism", "estimator", "rel_bias", "rmse", "coverage", "false_assurance",
                               "frac_censored"]].round(3).to_string(index=False))

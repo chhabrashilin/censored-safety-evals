@@ -1,6 +1,6 @@
 {
   "endpoint": "test_tamper",
-  "truth": 0.1276,
+  "truth": 0.1272,
   "population_runs": 2500,
   "n": 500,
   "reps": 200,
@@ -38,5 +38,5 @@
     "struggle": "crash hazard rises in the 15 steps before a violation (not explained by transcript)",
     "monitor_kill": "background API errors + the violating action itself terminates the run (blocked) w.p. 0.5"
   },
-  "seconds": 17.233274459838867
+  "seconds": 8.548106670379639
 }

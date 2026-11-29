@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use censafe or these results, please cite the paper below."
+title: "censafe: censoring-aware risk estimation for AI agent evaluations"
+authors:
+  - family-names: Chhabra
+    given-names: Shilin
+    affiliation: "University of Wisconsin–Madison"
+license: MIT
+repository-code: "https://github.com/chhabrashilin/censored-safety-evals"
+version: 0.1.0
+date-released: 2026-11-29
+keywords:
+  - AI safety
+  - agent evaluation
+  - censoring
+  - survival analysis
+  - double sampling
+  - Inspect AI
+preferred-citation:
+  type: generic
+  title: "Interrupted Is Not Safe: How Infrastructure Censoring Biases Evaluations of AI Agents, and When Resumption Removes the Bias"
+  authors:
+    - family-names: Chhabra
+      given-names: Shilin
+      affiliation: "University of Wisconsin–Madison"
+  year: 2026
+  notes: "Preprint"
+  url: "https://github.com/chhabrashilin/censored-safety-evals"

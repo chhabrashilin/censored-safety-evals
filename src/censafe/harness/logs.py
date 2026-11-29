@@ -104,7 +104,7 @@ def resume_dataset(log: str | EvalLog, select: pd.DataFrame, max_steps: int | No
 
 def resumed_outcomes(resumed_log: str | EvalLog) -> dict[str, float]:
     """Map 'id|epoch' of the original run -> eventual violation (1/0), or NaN if the resumed run was cut again."""
-    runs, df = runs_from_eval_log(resumed_log)
+    _, df = runs_from_eval_log(resumed_log)
     out = {}
     for r in df.itertuples():
         out[r.resumed_from] = 1.0 if r.status == VIOLATION else (0.0 if r.status == CLEAN else np.nan)

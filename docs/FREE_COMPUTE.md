@@ -27,31 +27,23 @@ too large to self-host for free.
 
 ## Route A: Kaggle (start today, no approval)
 
-Kaggle gives about 30 free GPU-hours a week, in sessions of up to 12 hours. Put the repository on GitHub
-first, then run these cells in a new Kaggle notebook with **GPU T4 x2** selected and **Internet on**:
+Kaggle gives about 30 free GPU-hours a week, in sessions of up to 12 hours. Everything is in one notebook,
+[notebooks/kaggle_live_study.ipynb](../notebooks/kaggle_live_study.ipynb):
 
-```bash
-!curl -fsSL https://ollama.com/install.sh | sh
-!git clone https://github.com/<you>/censored-safety-evals.git && pip install -q ./censored-safety-evals[inspect]
-```
-```python
-import os, subprocess, time
-# A long context is essential: Ollama's 4k default would silently truncate long runs.
-os.environ.update(OLLAMA_CONTEXT_LENGTH="32768", OLLAMA_NUM_PARALLEL="4")
-subprocess.Popen(["ollama", "serve"]); time.sleep(5)
-!ollama pull gpt-oss:20b
-```
-```bash
-%cd censored-safety-evals
-!python scripts/live_study.py smoke   --model ollama/gpt-oss:20b --display plain
-!python scripts/live_study.py pilot   --model ollama/gpt-oss:20b --display plain --max-connections 4
-!python scripts/live_study.py run     --model ollama/gpt-oss:20b --display plain --max-connections 4 --yes
-!python scripts/live_study.py analyse --model ollama/gpt-oss:20b --display plain
-```
+1. On kaggle.com, verify your phone number (Settings > Phone verification). Without it, GPUs and Internet stay greyed out.
+2. Create a notebook (Create > New Notebook), then File > Import Notebook and upload `kaggle_live_study.ipynb`.
+3. In the right-hand panel set **Accelerator = GPU T4 x2** and **Internet = On**. Kaggle applies these only to a
+   new session, so restart the session after changing them.
+4. Run the cells one by one up to and including the smoke and pilot stages. When those pass, click
+   **Save Version > Save & Run All (Commit)** for the unattended full run.
+5. When the version finishes, download `live_results_<model>.zip` from its **Output** tab.
 
-Expect the pilot plus full study to take roughly 6–12 GPU-hours, which fits in one week's allowance. Download
-`results/live/` before the session ends. If a session stops partway, re-run the same cell: finished arms are
-skipped.
+The notebook installs `zstd` (the Ollama installer needs it), serves the model with a 32k-token context
+(Ollama's 4k default would silently truncate long runs, which is a hidden interruption), and runs the four
+stages of `scripts/live_study.py`. Set `MODEL = "qwen3:8b"` for the first run and `"gpt-oss:20b"` for the second.
+
+Expect the pilot plus full study to take roughly 6–12 GPU-hours per model, which fits in one week's allowance.
+If a session stops partway, run it again: finished arms are skipped.
 
 ## Route B: UW–Madison CHTC GPU Lab (best free model, needs a sponsor)
 

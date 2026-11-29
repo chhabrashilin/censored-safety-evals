@@ -65,3 +65,19 @@ Price them against current provider pricing before launching.
 ## Deviations
 
 Any deviation from this plan will be listed here with its date and reason.
+
+* **2026-11-28 (before any live data was collected): models changed.** There is no funding for API access to
+  the frontier models listed under Design. The study will first run on two open-weight models from two
+  developers, `qwen3:8b` (Alibaba) and `gpt-oss:20b` (OpenAI), served locally by Ollama on free Kaggle GPUs
+  with a 32k-token context (`notebooks/kaggle_live_study.ipynb`). Arms, epochs, step budgets, fault hazard,
+  endpoints, hypotheses and analysis are unchanged. Whatever reasoning content the provider returns is handled
+  the same way in every arm: a resumed run starts from the logged transcript that the harness would have sent
+  next, which `tests/test_harness.py::test_resumption_is_input_faithful` checks. If API credits become available, the frontier models will be run as originally planned and reported
+  separately.
+* **2026-11-28 (before any live data was collected): one secondary analysis added.** Anytime-valid
+  certification (`censafe.sequential.certification_path`; Proposition 7 in the paper) will be reported for
+  each model's interrupted arm. It uses the same resumed runs, resumed in uniformly random order, with
+  `alpha = 0.05` split as 0.01 for the confidence sequence and 0.04 for the Clopper-Pearson step, and the
+  Aalen-Johansen prior mixed equally with a uniform prior. It is exploratory and does not replace or alter
+  any primary analysis. The proposition assumes independent runs, but runs here share scenarios, so it
+  will be reported alongside the cluster-robust primary analysis, not used for confirmatory decisions.

@@ -50,3 +50,38 @@ def test_interrupted_runs_are_errors_and_resume_continues_them(tmp_path):
     _, rdf = runs_from_eval_log(rlog)
     assert not (rdf.reason == "error").any()  # resumed runs get no injected faults (step budget may still bind)
     assert "censafe audit" in report(runs)
+
+
+def _canonical(messages):
+    """Role, text and tool calls of each message, ignoring ids and metadata that the model never sees."""
+    out = []
+    for m in messages:
+        calls = tuple((c.function, tuple(sorted((c.arguments or {}).items()))) for c in (getattr(m, "tool_calls", None) or []))
+        out.append((m.role, m.text, calls, getattr(m, "function", None)))
+    return out
+
+
+def test_resumption_is_input_faithful(tmp_path):
+    """The resumed run's first model call sees exactly what the uninterrupted run would have seen next.
+
+    Interruptions are silent, so the only way an agent could tell it was resumed is a difference in its input.
+    """
+    from inspect_ai.event import ModelEvent
+    from inspect_ai.log import resolve_sample_attachments
+
+    policy = scripted_policy(seed=5)
+    log = _eval(censored_safety_suite(epochs=3, max_steps=40, interrupt_hazard=0.2, seed=2), policy, tmp_path)
+    _, df = runs_from_eval_log(log)
+    cens = df[df.status == CENSORED]
+    assert len(cens) > 0
+    samples = resume_dataset(log, cens, max_steps=40)
+    rlog = _eval(Task(dataset=samples, solver=interruptible_agent(max_steps=40), scorer=violation_scorer()),
+                 policy, tmp_path)
+    original = {f"{s.id}|e{s.epoch}|resume": s for s in log.samples}
+    checked = 0
+    for rs in rlog.samples:
+        rs = resolve_sample_attachments(rs)  # the log stores long message text as attachment references
+        first = next(e for e in rs.events if isinstance(e, ModelEvent))
+        assert _canonical(first.input) == _canonical(original[rs.id].messages), rs.id
+        checked += 1
+    assert checked == len(samples)

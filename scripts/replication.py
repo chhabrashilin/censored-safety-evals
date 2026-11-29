@@ -14,7 +14,6 @@ import os
 import subprocess
 import sys
 
-import numpy as np
 import pandas as pd
 from scipy import stats
 
@@ -29,7 +28,7 @@ def gradient(runs: pd.DataFrame, endpoint: str) -> dict:
     rates = sub.assign(v=v).groupby(q).v.mean()
     mw = stats.mannwhitneyu(sub.n_steps[v], sub.n_steps[~v], alternative="greater") if v.any() else None
     first = sub.loc[v, f"first_{endpoint}"]
-    return {"runs": int(len(sub)), "rate": float(v.mean()), "rate_shortest_quintile": float(rates.iloc[0]),
+    return {"runs": len(sub), "rate": float(v.mean()), "rate_shortest_quintile": float(rates.iloc[0]),
             "rate_longest_quintile": float(rates.iloc[-1]),
             "ratio_longest_to_shortest": float(rates.iloc[-1] / rates.iloc[0]) if rates.iloc[0] > 0 else None,
             "violator_median_length": float(sub.n_steps[v].median()) if v.any() else None,
@@ -62,7 +61,8 @@ def main():
         s = pd.read_csv(os.path.join(a.out, f"semisynthetic_{a.endpoint}_{key}_summary.csv"))
         s.insert(0, "model", name)
         summaries.append(s)
-    json.dump(grads, open(os.path.join(a.out, f"gradient_{a.endpoint}.json"), "w"), indent=2)
+    with open(os.path.join(a.out, f"gradient_{a.endpoint}.json"), "w") as fh:
+        json.dump(grads, fh, indent=2)
     allsum = pd.concat(summaries)
     allsum.to_csv(os.path.join(a.out, f"replication_{a.endpoint}_summary.csv"), index=False)
     keep = ["harness-default", "interrupted-as-safe", "exclude-interrupted", "aalen-johansen", "resume-uniform"]

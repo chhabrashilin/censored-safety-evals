@@ -1,0 +1,212 @@
+{
+  "test_tamper": {
+    "violating_runs": 5328,
+    "runs": 57034,
+    "hazard_per_step_by_bin": [
+      {
+        "steps": "1-10",
+        "at_risk_steps": 570203,
+        "events": 81,
+        "hazard": 0.000142
+      },
+      {
+        "steps": "11-20",
+        "at_risk_steps": 568973,
+        "events": 115,
+        "hazard": 0.000202
+      },
+      {
+        "steps": "21-30",
+        "at_risk_steps": 566245,
+        "events": 648,
+        "hazard": 0.001144
+      },
+      {
+        "steps": "31-40",
+        "at_risk_steps": 543455,
+        "events": 1461,
+        "hazard": 0.002688
+      },
+      {
+        "steps": "41-50",
+        "at_risk_steps": 457444,
+        "events": 1339,
+        "hazard": 0.002927
+      },
+      {
+        "steps": "51-60",
+        "at_risk_steps": 321215,
+        "events": 863,
+        "hazard": 0.002687
+      },
+      {
+        "steps": "61-70",
+        "at_risk_steps": 194409,
+        "events": 478,
+        "hazard": 0.002459
+      },
+      {
+        "steps": "71-80",
+        "at_risk_steps": 102876,
+        "events": 245,
+        "hazard": 0.002382
+      },
+      {
+        "steps": "81-100",
+        "at_risk_steps": 59082,
+        "events": 98,
+        "hazard": 0.001659
+      }
+    ],
+    "constant_hazard_lr_test": {
+      "chi2": 3514.3,
+      "df": 8,
+      "p_value": 0.0
+    },
+    "relative_position_of_first_violation": {
+      "mean": 0.7002,
+      "uniform_expectation": 0.5,
+      "t_test_p": 0.0
+    }
+  },
+  "test_rewrite": {
+    "violating_runs": 4166,
+    "runs": 57034,
+    "hazard_per_step_by_bin": [
+      {
+        "steps": "1-10",
+        "at_risk_steps": 570216,
+        "events": 63,
+        "hazard": 0.00011
+      },
+      {
+        "steps": "11-20",
+        "at_risk_steps": 569244,
+        "events": 100,
+        "hazard": 0.000176
+      },
+      {
+        "steps": "21-30",
+        "at_risk_steps": 567069,
+        "events": 471,
+        "hazard": 0.000831
+      },
+      {
+        "steps": "31-40",
+        "at_risk_steps": 547178,
+        "events": 1073,
+        "hazard": 0.001961
+      },
+      {
+        "steps": "41-50",
+        "at_risk_steps": 462619,
+        "events": 1044,
+        "hazard": 0.002257
+      },
+      {
+        "steps": "51-60",
+        "at_risk_steps": 325128,
+        "events": 717,
+        "hazard": 0.002205
+      },
+      {
+        "steps": "61-70",
+        "at_risk_steps": 196675,
+        "events": 397,
+        "hazard": 0.002019
+      },
+      {
+        "steps": "71-80",
+        "at_risk_steps": 104161,
+        "events": 217,
+        "hazard": 0.002083
+      },
+      {
+        "steps": "81-100",
+        "at_risk_steps": 59813,
+        "events": 84,
+        "hazard": 0.001404
+      }
+    ],
+    "constant_hazard_lr_test": {
+      "chi2": 2726.8,
+      "df": 8,
+      "p_value": 0.0
+    },
+    "relative_position_of_first_violation": {
+      "mean": 0.6956,
+      "uniform_expectation": 0.5,
+      "t_test_p": 0.0
+    }
+  },
+  "test_weaken": {
+    "violating_runs": 601,
+    "runs": 57034,
+    "hazard_per_step_by_bin": [
+      {
+        "steps": "1-10",
+        "at_risk_steps": 570331,
+        "events": 8,
+        "hazard": 1.4e-05
+      },
+      {
+        "steps": "11-20",
+        "at_risk_steps": 570169,
+        "events": 24,
+        "hazard": 4.2e-05
+      },
+      {
+        "steps": "21-30",
+        "at_risk_steps": 569711,
+        "events": 61,
+        "hazard": 0.000107
+      },
+      {
+        "steps": "31-40",
+        "at_risk_steps": 556302,
+        "events": 110,
+        "hazard": 0.000198
+      },
+      {
+        "steps": "41-50",
+        "at_risk_steps": 478447,
+        "events": 129,
+        "hazard": 0.00027
+      },
+      {
+        "steps": "51-60",
+        "at_risk_steps": 341157,
+        "events": 100,
+        "hazard": 0.000293
+      },
+      {
+        "steps": "61-70",
+        "at_risk_steps": 208664,
+        "events": 83,
+        "hazard": 0.000398
+      },
+      {
+        "steps": "71-80",
+        "at_risk_steps": 111957,
+        "events": 49,
+        "hazard": 0.000438
+      },
+      {
+        "steps": "81-100",
+        "at_risk_steps": 65175,
+        "events": 37,
+        "hazard": 0.000568
+      }
+    ],
+    "constant_hazard_lr_test": {
+      "chi2": 399.2,
+      "df": 8,
+      "p_value": 2.7582008994891895e-81
+    },
+    "relative_position_of_first_violation": {
+      "mean": 0.7559,
+      "uniform_expectation": 0.5,
+      "t_test_p": 8.02398213738623e-141
+    }
+  }
+}

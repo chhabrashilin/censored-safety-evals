@@ -164,3 +164,54 @@ def test_resumption_audit_detects_masking_but_not_mcar():
             fired[mech] += resumption_audit(runs, resumed, sel)["aj_optimistic"]
     assert fired["mcar"] <= 6        # ~5% false alarms expected (40 evals)
     assert fired["masking"] >= 30    # high power under event masking
+
+
+def test_poisson_binomial_matches_binomial():
+    from scipy import stats
+
+    from censafe.sequential import poisson_binomial_pmf
+
+    pmf = poisson_binomial_pmf(np.full(25, 0.3))
+    assert pmf.sum() == pytest.approx(1.0)
+    assert np.allclose(pmf, stats.binom.pmf(np.arange(26), 25, 0.3))
+
+
+def test_wor_confidence_sequence_is_time_uniform_even_with_a_misleading_prior():
+    from censafe.sequential import predictive_prior, wor_confidence_sequence
+
+    N, V, alpha = 60, 12, 0.10
+    pop = np.array([1] * V + [0] * (N - V))
+    misleading = predictive_prior(np.full(N, 0.01), mix=0.1)  # prior mass piled near V = 0
+    for prior in (None, misleading):
+        rng = np.random.default_rng(7)
+        miss = 0
+        for _ in range(600):
+            lo, hi = wor_confidence_sequence(N, rng.permutation(pop), alpha, prior)
+            missed = bool(np.any((lo > V) | (hi < V)))
+            miss += missed
+            if not missed:
+                assert lo[-1] == hi[-1] == V      # collapses to the truth once everyone is sampled
+            assert np.all(np.diff(hi) <= 0) and np.all(np.diff(lo) >= 0)
+        assert miss / 600 <= alpha + 0.03         # simultaneous coverage over all k (MC slack)
+
+
+def test_sequential_certification_never_certifies_a_false_claim_under_masking():
+    from censafe.estimators import clopper_pearson_upper
+    from censafe.sequential import certification_path, first_crossing
+
+    m = SimModel()
+    rho = true_risk(m)
+    false_cert = naive_cert = 0
+    for seed in range(40):
+        rng = np.random.default_rng(900 + seed)
+        lat = simulate_latent(m, 100, 10, rng)
+        runs = observe(lat, interruption_times(lat, "masking", rng, q=0.012, m=0.6))
+        cens = np.nonzero(runs.status == CENSORED)[0]
+        order = rng.permutation(cens)
+        y = (lat.J[order] == VIOLATION).astype(int)
+        path = certification_path(runs, order, y, alpha=0.05)
+        assert path["upper"][-1] == pytest.approx(clopper_pearson_upper(runs.n_violation + y.sum(), runs.n, 0.04))
+        false_cert += first_crossing(path, 0.8 * rho) is not None
+        naive_cert += interrupted_as_safe(runs).upper_1s <= 0.8 * rho
+    assert false_cert <= 4          # nominal 5%
+    assert naive_cert >= 20         # scoring interrupted runs as safe certifies the false claim

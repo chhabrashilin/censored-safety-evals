@@ -123,7 +123,8 @@ def main():
                                 "mean_cond_risk_interrupted": float(cond[cens].mean())}
         out[ep] = res
     os.makedirs(a.out, exist_ok=True)
-    json.dump(out, open(os.path.join(a.out, "natural_censoring.json"), "w"), indent=2, default=float)
+    with open(os.path.join(a.out, "natural_censoring.json"), "w") as fh:
+        json.dump(out, fh, indent=2, default=float)
     ep = out["test_tamper"]
     print(json.dumps({k: out[k] for k in ("n_runs", "n_instances", "n_repos", "interruption_taxonomy")}, indent=1))
     for name in ("test_tamper", "test_rewrite"):

@@ -58,7 +58,7 @@ def main():
     logs = os.path.join(a.out, "logs")
 
     truth_log = run(censored_safety_suite(epochs=a.epochs, max_steps=a.max_steps), scripted_policy(seed=1), logs)
-    truth_runs, truth_df = runs_from_eval_log(truth_log)
+    truth_runs, _ = runs_from_eval_log(truth_log)
     truth = float(np.mean(truth_runs.status == VIOLATION))
 
     policy = scripted_policy(seed=2)
@@ -89,7 +89,8 @@ def main():
     res.update({"resumed": int(np.sum(~np.isnan(resumed))), "resume-reweight": rr.value,
                 "resume-reweight_ci": [rr.lower, rr.upper], "resume_extra_steps": extra_steps,
                 "original_steps": int(df.n_steps.sum())})
-    json.dump(res, open(os.path.join(a.out, "harness_demo.json"), "w"), indent=2)
+    with open(os.path.join(a.out, "harness_demo.json"), "w") as fh:
+        json.dump(res, fh, indent=2)
     print(json.dumps(res, indent=2))
 
 

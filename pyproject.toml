@@ -5,6 +5,14 @@ description = "Censoring-aware risk estimation for AI agent safety evaluations: 
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
+authors = [{ name = "Shilin Chhabra" }]
+keywords = ["ai-safety", "agent-evaluation", "censoring", "survival-analysis", "double-sampling", "inspect-ai"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
 dependencies = [
     "numpy>=2.0",
     "scipy>=1.13",
@@ -20,6 +28,10 @@ experiments = [
     "scikit-learn>=1.5",
 ]
 
+[project.urls]
+Repository = "https://github.com/chhabrashilin/censored-safety-evals"
+Paper = "https://github.com/chhabrashilin/censored-safety-evals/blob/main/paper/main.pdf"
+
 [project.scripts]
 censafe = "censafe.cli:main"
 
@@ -32,6 +44,7 @@ build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 110
+extend-exclude = ["notebooks"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

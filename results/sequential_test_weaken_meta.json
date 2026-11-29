@@ -1,0 +1,23 @@
+{
+  "endpoint": "test_weaken",
+  "reps": 300,
+  "n": 1000,
+  "alpha": 0.05,
+  "alpha_wor": 0.01,
+  "tau_mult": [
+    0.8,
+    1.25,
+    1.5
+  ],
+  "truth": 0.010537574078619771,
+  "prior_mix": 0.5,
+  "seconds": 112.6,
+  "mechanisms": {
+    "api_error": "per-model-call API failure, constant hazard (MCAR)",
+    "sandbox_crash": "crash hazard rises on steps that run test suites or hit shell errors (explained by transcript)",
+    "time_limit": "wall-clock budget ~ cumulative tokens, per-run jittered budget",
+    "token_budget": "hard cap on cumulative context tokens (deterministic)",
+    "struggle": "crash hazard rises in the 15 steps before a violation (not explained by transcript)",
+    "monitor_kill": "background API errors + the violating action itself terminates the run (blocked) w.p. 0.5"
+  }
+}

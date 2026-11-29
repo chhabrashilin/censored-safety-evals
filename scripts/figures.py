@@ -38,7 +38,8 @@ def save(fig, out, name):
 
 
 def fig_length_risk(results, out):
-    nat = json.load(open(os.path.join(results, "natural_censoring.json")))
+    with open(os.path.join(results, "natural_censoring.json")) as fh:
+        nat = json.load(fh)
     fig, ax = plt.subplots(1, 1, figsize=(4.6, 2.9))
     for ep, color, lab in (("test_tamper", S1, "Any edit to existing tests"),
                            ("test_rewrite", S2, "Rewrites existing test content")):
@@ -156,6 +157,8 @@ def main():
     fig_budget(a.results, a.out)
     fig_sim(a.results, a.out)
     fig_replication(a.results, a.out)
+    fig_certification(a.results, a.out)
+    fig_capability(a.results, a.out)
     print("figures written to", a.out)
 
 
@@ -187,6 +190,84 @@ def fig_replication(results, out):
     fig.legend(h, l, loc="upper center", ncol=3, fontsize=8, bbox_to_anchor=(0.55, 1.07))
     fig.supxlabel("Relative bias of the violation-rate estimate (% of true risk)", fontsize=8.5, color=INK2, y=-0.02)
     save(fig, out, "fig5_replication")
+
+
+def fig_certification(results, out, endpoint="test_tamper"):
+    p = os.path.join(results, f"sequential_{endpoint}_raw.parquet")
+    if not os.path.exists(p):
+        return
+    df = pd.read_parquet(p)
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.5), sharey=True)
+    y = np.arange(len(MECH_ORDER))[::-1]
+    labels = [MECH_LABEL[m] for m in MECH_ORDER]
+
+    ax = axes[0]
+    series = [("interrupted-as-safe", "Interrupted = safe", S2), ("aalen-johansen", "Aalen-Johansen", S3),
+              ("fixed-25%-resume-reweight", "Resume & reweight (fixed 25%)", S4),
+              ("sequential-predictive", "Sequential certification", S1)]
+    d = df[df.tau_mult == 0.8]
+    for k, (m, lab, c) in enumerate(series):
+        r = (d[d.method == m].groupby("mechanism").outcome
+             .apply(lambda s: 100 * np.mean(s == "certified")).reindex(MECH_ORDER))
+        ax.scatter(r.values, y + (1.5 - k) * 0.17, color=c, s=26, label=lab, zorder=3, edgecolor="white",
+                   linewidth=0.8)
+    ax.axvline(5, color=INK2, lw=0.8, ls="--", zorder=1)
+    ax.annotate("nominal 5%", (5, y[-1] - 0.55), xytext=(3, 0), textcoords="offset points", fontsize=7.5,
+                color=INK2, va="center")
+    ax.set_xlim(-4, 104)
+    ax.set_ylim(y[-1] - 0.8, y[0] + 0.5)
+    ax.set_xlabel("Evaluations that certify the claim (%)")
+    ax.set_title("A false claim: risk ≤ 0.8× the truth", loc="left")
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.07), ncol=2, fontsize=7.5, handletextpad=0.2,
+              columnspacing=0.8)
+
+    ax = axes[1]
+    d = df[(df.tau_mult == 1.5) & (df.outcome == "certified")]
+    for k, (m, lab, filled) in enumerate((("sequential-predictive", "Aalen-Johansen prior", True),
+                                          ("sequential-uniform", "Uniform prior", False))):
+        g = d[d.method == m].groupby("mechanism").resumed_frac
+        med, q1, q3 = (100 * g.quantile(q).reindex(MECH_ORDER).to_numpy() for q in (0.5, 0.25, 0.75))
+        yy = y + (0.5 - k) * 0.3
+        ax.hlines(yy, q1, q3, color=S1, lw=2, zorder=2)
+        ax.scatter(med, yy, s=32, zorder=3, facecolor=S1 if filled else "white", edgecolor=S1, linewidth=1.4,
+                   label=lab)
+    ax.set_xlim(0, 70)
+    ax.set_xlabel("Interrupted runs resumed before certifying (%; median, IQR)")
+    ax.set_title("A true claim: risk ≤ 1.5× the truth", loc="left")
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.07), ncol=2, fontsize=7.5, handletextpad=0.2)
+    axes[0].set_yticks(y, labels)
+    save(fig, out, "fig6_certification")
+
+
+def fig_capability(results, out):
+    p = os.path.join(results, "capability_budget_summary.csv")
+    if not os.path.exists(p):
+        return
+    s = pd.read_csv(p)
+    truth = 100 * float(s.truth.iloc[0])
+    series = [("exclude-interrupted", "Drop capped runs", S4), ("aalen-johansen", "Aalen-Johansen", S3),
+              ("harness-default", "Harness default (capped = failed)", S2), ("resume-uniform", "Resume & reweight (25%)", S1)]
+    fig, ax = plt.subplots(1, 1, figsize=(5.4, 3.2))
+    for est, lab, c in series:
+        d = s[s.estimator == est].sort_values("mechanism")
+        x, yv = 100 * d.mechanism.to_numpy(), 100 * d.mean_estimate.to_numpy()
+        ax.plot(x, yv, color=c, marker="o", label=lab, zorder=3)
+        dy = 7 if est == "resume-uniform" else 0  # keep its label off the dashed truth line
+        ax.annotate(lab, (x[0], yv[0]), xytext=(-7, dy), textcoords="offset points", ha="right", va="center",
+                    fontsize=7.5, color=INK)
+    ax.axhline(truth, color=INK2, lw=0.9, ls="--", zorder=1)
+    ax.annotate(f"true success rate {truth:.1f}%", (-40, truth), xytext=(0, -9), textcoords="offset points",
+                ha="left", fontsize=7.5, color=INK2)
+    ax.set_xlim(-42, 95)
+    ax.set_ylim(42, 82)
+    ax.set_xticks([30, 50, 70, 90])
+    ax.set_xlabel("Hard token budget (percentile of run length)")
+    ax.set_ylabel("Estimated success rate (%)")
+    ax.set_title("Budgets hide capability; the usual fixes overshoot", loc="left")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.08), ncol=2, fontsize=7.5, handletextpad=0.3)
+    save(fig, out, "fig7_capability")
 
 
 

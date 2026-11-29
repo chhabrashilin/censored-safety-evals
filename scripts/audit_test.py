@@ -20,10 +20,10 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import semisynthetic as S  # noqa: E402
+import semisynthetic as S
 
-from censafe import CENSORED, VIOLATION  # noqa: E402
-from censafe.estimators import _aj_influence, cif_curve, cluster_se  # noqa: E402
+from censafe import CENSORED, VIOLATION
+from censafe.estimators import _aj_influence, cif_curve, cluster_se
 
 
 def poisson_binomial_upper_tail(p: np.ndarray, k: int) -> float:
@@ -96,7 +96,8 @@ def main():
         print(s.pivot(index="mechanism", columns="frac", values="reject_rate").round(3).to_string())
         print("observed vs predicted resumed violations (frac 0.25):")
         print(s[s.frac == 0.25][["mechanism", "n_resumed", "observed", "predicted"]].round(2).to_string(index=False))
-    json.dump({"reps": a.reps, "n": a.n, "endpoint": a.endpoint}, open(os.path.join(a.out, "audit_test_meta.json"), "w"))
+    with open(os.path.join(a.out, "audit_test_meta.json"), "w") as fh:
+        json.dump({"reps": a.reps, "n": a.n, "endpoint": a.endpoint}, fh)
 
 
 if __name__ == "__main__":

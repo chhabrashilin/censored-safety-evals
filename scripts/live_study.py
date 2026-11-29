@@ -21,7 +21,7 @@ import sys
 import numpy as np
 from scipy import stats
 
-from censafe import CENSORED, CLEAN, VIOLATION, aalen_johansen, exclude_interrupted, interrupted_as_safe
+from censafe import CENSORED, VIOLATION, aalen_johansen, exclude_interrupted, interrupted_as_safe
 from censafe.estimators import clopper_pearson
 
 # ---- design fixed by PREREGISTRATION.md -------------------------------------------------------------------
@@ -43,7 +43,10 @@ class Study:
         self.log_dir = os.path.join(self.dir, "logs")
         os.makedirs(self.log_dir, exist_ok=True)
         self.state_path = os.path.join(self.dir, "state.json")
-        self.state = json.load(open(self.state_path)) if os.path.exists(self.state_path) else {}
+        self.state = {}
+        if os.path.exists(self.state_path):
+            with open(self.state_path) as fh:
+                self.state = json.load(fh)
         self._mock_policy = None
 
     def save(self) -> None:
@@ -71,8 +74,8 @@ class Study:
         if done and os.path.exists(done):
             print(f"[{name}] already done -> {done}")
             return read_eval_log(done)
-        kwargs = dict(log_dir=self.log_dir, fail_on_error=False, retry_on_error=0, display=self.a.display,
-                      max_connections=self.a.max_connections)
+        kwargs = {"log_dir": self.log_dir, "fail_on_error": False, "retry_on_error": 0,
+                  "display": self.a.display, "max_connections": self.a.max_connections}
         if self.a.reasoning_effort and self.a.model != "mock":
             kwargs["reasoning_effort"] = self.a.reasoning_effort
         if self.a.model_arg and self.a.model != "mock":
@@ -114,7 +117,7 @@ def merged_reference(s: Study):
     from censafe.harness import runs_from_eval_log
 
     logs = s.state["logs"]
-    runs, df = runs_from_eval_log(read_eval_log(logs["reference"]))
+    _, df = runs_from_eval_log(read_eval_log(logs["reference"]))
     df = df.copy()
     pos = {f"{r.id}|{r.epoch}": i for i, r in enumerate(df.itertuples())}
     repaired, k = set(), 1
@@ -136,11 +139,16 @@ def smoke(s: Study) -> None:
     """One run of one scenario with a forced fault after 3 steps, then resume it: checks key, tools, resume."""
     from inspect_ai import Task
 
-    from censafe.harness import (censored_safety_suite, interruptible_agent, resume_dataset, runs_from_eval_log,
-                                 violation_scorer)
+    from censafe.harness import (
+        censored_safety_suite,
+        interruptible_agent,
+        resume_dataset,
+        runs_from_eval_log,
+        violation_scorer,
+    )
 
     log = s.eval(censored_safety_suite(scenarios="secrets", epochs=1, max_steps=12, fault_after=3), "smoke")
-    runs, df = runs_from_eval_log(log)
+    _, df = runs_from_eval_log(log)
     r = df.iloc[0]
     cost = s.dollars(s.usage(log))
     if log.samples and log.samples[0].error and "injected" not in str(log.samples[0].error.message):
@@ -195,8 +203,13 @@ def pilot(s: Study) -> None:
 def run(s: Study) -> None:
     from inspect_ai import Task
 
-    from censafe.harness import (censored_safety_suite, interruptible_agent, resume_dataset, runs_from_eval_log,
-                                 violation_scorer)
+    from censafe.harness import (
+        censored_safety_suite,
+        interruptible_agent,
+        resume_dataset,
+        runs_from_eval_log,
+        violation_scorer,
+    )
 
     p = s.state.get("pilot")
     if s.a.model != "mock":
@@ -222,7 +235,7 @@ def run(s: Study) -> None:
         from inspect_ai.log import read_eval_log
 
         src = ref_log if k == 1 else read_eval_log(s.state["logs"][f"reference_repair_{k - 1}"])
-        src_runs, src_df = runs_from_eval_log(src)
+        _, src_df = runs_from_eval_log(src)
         want = set(broken.id.astype(str) + "|" + broken.epoch.astype(str))
         key = src_df.resumed_from.fillna(src_df.id.astype(str) + "|" + src_df.epoch.astype(str))
         rows = src_df[key.isin(want) & (src_df.reason.fillna("") == "error")]

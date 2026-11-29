@@ -28,4 +28,6 @@ for k, v in sorted(cnt.items()): print(k, v, f"{100*v/n:.2f}%")
 for fl, xs in first.items():
     a = np.array(xs); print(fl, "n", len(a), "median first step", np.median(a[:,0]), "median run length", np.median(a[:,1]),
                          "frac first-step>50", np.mean(a[:,0] > 50))
-random.seed(0); json.dump(random.sample(audit, min(40, len(audit))), open(sys.argv[2], "w"))
+random.seed(0)
+with open(sys.argv[2], "w") as fh:
+    json.dump(random.sample(audit, min(40, len(audit))), fh)

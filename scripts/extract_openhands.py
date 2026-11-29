@@ -42,8 +42,9 @@ def exit_category(s: str | None) -> str:
 def process_row_group(args: tuple[str, int, str]) -> tuple[int, int]:
     path, rg, out_dir = args
     f = pq.ParquetFile(path)
-    rows = f.read_row_group(rg, columns=["trajectory_id", "instance_id", "repo", "trajectory", "exit_status",
-                                         "resolved"]).to_pylist()
+    cols = ["trajectory_id", "instance_id", "repo", "trajectory", "exit_status", "resolved"]
+    # stream in small batches: a whole row group of trajectories does not fit in memory on a laptop
+    rows = (row for b in f.iter_batches(batch_size=256, row_groups=[rg], columns=cols) for row in b.to_pylist())
     runs, steps = [], []
     for i, row in enumerate(rows):
         traj = row["trajectory"]

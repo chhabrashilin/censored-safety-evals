@@ -177,7 +177,7 @@ def _interruption_step(state: TaskState, hazard: float, seed: int, fault_after: 
     if hazard <= 0:
         return None
     u = random.Random(f"{seed}|{state.sample_id}|{state.epoch}").random()
-    return int(math.floor(math.log(max(u, 1e-300)) / math.log(1.0 - hazard)))
+    return math.floor(math.log(max(u, 1e-300)) / math.log(1.0 - hazard))
 
 
 # --------------------------------------------------------------------------- solver + scorer

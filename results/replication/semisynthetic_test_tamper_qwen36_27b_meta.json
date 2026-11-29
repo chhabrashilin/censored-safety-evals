@@ -38,5 +38,5 @@
     "struggle": "crash hazard rises in the 15 steps before a violation (not explained by transcript)",
     "monitor_kill": "background API errors + the violating action itself terminates the run (blocked) w.p. 0.5"
   },
-  "seconds": 36.044955253601074
+  "seconds": 8.137025117874146
 }

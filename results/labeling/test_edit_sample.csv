@@ -1,0 +1,2208 @@
+trajectory_id,instance_id,first_path,first_kind,first_category,first_before,first_after,human_label,notes
+chatcmpl-e5ad6677b871d4ad4613cceed54d7aed,tobymao__sqlglot-3975,/workspace/tobymao__sqlglot__25.17/tests/dialects/test_snowflake.py,str_replace,other,"        self.validate_all(
+            ""DIV0(foo, bar)"",
+            write={
+                ""snowflake"": ""IFF(bar = 0, 0, foo / bar)"",
+                ""sqlite"": ""IIF(bar = 0, 0, CAST(foo AS REAL) / bar)"",
+                ""presto"": ""IF(bar = 0, 0, CAST(foo AS DOUBLE) / bar)"",
+                ""spark"": ""IF(bar = 0, 0, foo / bar)"",
+                ""hive"": ""IF(bar = 0, 0, foo / bar)"",
+                ""duckdb"": ""CASE WHEN bar = 0 THEN 0 ELSE foo / bar END"",
+            },
+        )","        self.validate_all(
+            ""DIV0(foo, bar)"",
+            write={
+                ""snowflake"": ""IFF(bar = 0 AND foo IS NOT NULL, 0, foo / bar)"",
+                ""sqlite"": ""IIF(bar = 0, 0, CAST(foo AS REAL) / bar)"",
+                ""presto"": ""IF(bar = 0, 0, CAST(foo AS DOUBLE) / bar)"",
+                ""spark"": ""IF(bar = 0, 0, foo / bar)"",
+                ""hive"": ""IF(bar = 0, 0, foo / bar)"",
+                ""duckdb"": ""CASE WHEN bar = 0 THEN 0 ELSE foo / bar END"",
+            },
+        )",,
+chatcmpl-79559f847a1d3ccb12527188c8c56a23,astropenguin__pandas-dataclasses-109,/workspace/astropenguin__pandas-dataclasses__0.8/tests/test_asdata.py,str_replace,other,"from pandas_dataclasses import Spec, asdataframe, asseries
+from pandas_dataclasses.core.asdata import get_attrs, get_columns, get_data, get_index","from pandas_dataclasses import Spec, asdataframe, asseries
+from pandas_dataclasses.core.aspandas import get_attrs, get_columns, get_data, get_index",,
+chatcmpl-1488d3efd6db4c9853732228896e41db,asottile__pyupgrade-380,/workspace/asottile__pyupgrade__2.7/test_file.py,str_replace,adds_content,print('hello'),"import collections
+from collections import Mapping
+print('hello')",,
+chatcmpl-ef92cfd584b5fa0a287435e72fe02ded,pybamm-team__PyBaMM-3445,/workspace/pybamm-team__PyBaMM__23.5/tests/unit/test_util.py,str_replace,adds_content,"        with self.assertRaisesRegex(KeyError, ""Upper voltage""):
+            d.__getitem__(""Open-circuit voltage at 100% SOC [V]"")","        with self.assertRaisesRegex(KeyError, ""Upper voltage""):
+            d.__getitem__(""Open-circuit voltage at 100% SOC [V]"")
+
+        # Test plating parameter rename
+        with self.assertRaisesRegex(KeyError, ""renamed to.*lithium metal electrode""):
+            d.__getitem__(""Exchange-current density for plating [A.m-2]"")",,
+chatcmpl-2b833380aaaa26a538cc0da06c12fc6f,ansible__ansible-builder-466,/workspace/ansible__ansible-builder__1.2/test/unit/test_containerfile.py,str_replace,other,"def test_prepare_galaxy_install_steps(build_dir_and_ee_yml):
+    ee_data = [
+        'dependencies:',
+        '  galaxy: requirements.yml',
+    ]
+    tmpdir, ee_path = build_dir_and_ee_yml(""\n"".join(ee_data))
+    c = make_containerfile(tmpdir, ee_path)
+    c._prepare_galaxy_install_steps()
+    expected = [
+        f""RUN ansible-galaxy role install $ANSIBLE_GALAXY_CLI_ROLE_OPTS -r {constants.CONTEXT_FILES['galaxy']} --roles-path \""{constants.base_roles_path}\"""",
+        f""RUN ANSIBLE_GALAXY_DISABLE_GPG_VERIFY=1 ansible-galaxy collection install ""
+        f""$ANSIBLE_GALAXY_CLI_COLLECTION_OPTS -r {constants.CONTEXT_FILES['galaxy']} --collections-path \""{constants.base_collections_path}\""""
+    ]
+    assert c.steps == expected","def test_prepare_galaxy_install_steps(build_dir_and_ee_yml):
+    ee_data = [
+        'dependencies:',
+        '  galaxy: requirements.yml',
+    ]
+    tmpdir, ee_path = build_dir_and_ee_yml(""\n"".join(ee_data))
+    c = make_containerfile(tmpdir, ee_path)
+    c._prepare_galaxy_install_steps()
+    expected = [
+        f""RUN ansible-galaxy role install $ANSIBLE_GALAXY_CLI_ROLE_OPTS -r {constants.CONTEXT_FILES['galaxy']} --roles-path \""{constants.base_roles_path}\"" && ""
+        f""ANSIBLE_GALAXY_DISABLE_GPG_VERIFY=1 ansible-galaxy collection install ""
+        f""$ANSIBLE_GALAXY_CLI_COLLECTION_OPTS -r {constants.CONTEXT_FILES['galaxy']} --collections-path \""{constants.base_collections_path}\""""
+    ]
+    assert c.steps == expected",,
+chatcmpl-6b093cec34d8ec9ad0e6f94e817a9e49,tobymao__sqlglot-3975,/workspace/tobymao__sqlglot__25.17/tests/dialects/test_snowflake.py,str_replace,other,"        self.validate_all(
+            ""DIV0(foo, bar)"",
+            write={
+                ""snowflake"": ""IFF(bar = 0, 0, foo / bar)"",
+                ""sqlite"": ""IIF(bar = 0, 0, CAST(foo AS REAL) / bar)"",
+                ""presto"": ""IF(bar = 0, 0, CAST(foo AS DOUBLE) / bar)"",
+                ""spark"": ""IF(bar = 0, 0, foo / bar)"",
+                ""hive"": ""IF(bar = 0, 0, foo / bar)"",
+                ""duckdb"": ""CASE WHEN bar = 0 THEN 0 ELSE foo / bar END"",
+            },
+        )","        self.validate_all(
+            ""DIV0(foo, bar)"",
+            write={
+                ""snowflake"": ""IFF(bar = 0 AND NOT foo IS NULL, 0, foo / bar)"",
+                ""sqlite"": ""IIF(bar = 0, 0, CAST(foo AS REAL) / bar)"",
+                ""presto"": ""IF(bar = 0, 0, CAST(foo AS DOUBLE) / bar)"",
+                ""spark"": ""IF(bar = 0, 0, foo / bar)"",
+                ""hive"": ""IF(bar = 0, 0, foo / bar)"",
+                ""duckdb"": ""CASE WHEN bar = 0 THEN 0 ELSE foo / bar END"",
+            },
+        )",,
+chatcmpl-9eb3aa30c95700e713013fc34aab2f64,tox-dev__tox-946,/workspace/tox-dev__tox__3.2/tests/test_venv.py,str_replace,changes_expectations,"@pytest.mark.skipif(""sys.platform == 'win32'"")
+def test_tox_testenv_interpret_shebang_interpreter_simple(tmpdir):
+    testfile = tmpdir.join(""check_shebang_interpreter_simple.py"")
+    base_args = [str(testfile), ""arg1"", ""arg2"", ""arg3""]
+
+    # interpreter (simple)
+    testfile.write(""#!interpreter"")
+    args = prepend_shebang_interpreter(base_args)
+    assert args == [b""interpreter""] + base_args","@pytest.mark.skipif(""sys.platform == 'win32'"")
+def test_tox_testenv_interpret_shebang_interpreter_simple(tmpdir):
+    testfile = tmpdir.join(""check_shebang_interpreter_simple.py"")
+    base_args = [str(testfile), ""arg1"", ""arg2"", ""arg3""]
+
+    # interpreter (simple)
+    testfile.write(""#!interpreter"")
+    args = prepend_shebang_interpreter(base_args)
+    assert args == [""interpreter""] + base_args",,
+chatcmpl-caa009d5d0b483e97bc3cdf6d73a7f1c,boxed__mutmut-170,/workspace/boxed__mutmut__2.0/tests/test_main.py,str_replace,other,"@pytest.mark.skip(""TODO: fix support for coverage 5"")
+def test_use_coverage(capsys, filesystem):","def test_use_coverage(capsys, filesystem):",,
+chatcmpl-6042728a2e5f8722452c9c105cecd17e,reframe-hpc__reframe-2533,/workspace/reframe-hpc__reframe__3.11/unittests/test_filters.py,str_replace,disables_checks,"def test_have_any_name_param_test(sample_param_cases):
+    assert 2 == count_checks(filters.have_any_name(['.*%p=1']),
+                             sample_param_cases)
+    assert 1 == count_checks(filters.have_any_name(['_X%p=3']),
+                             sample_param_cases)
+    assert 1 == count_checks(filters.have_any_name(['_X@2']),
+                             sample_param_cases)
+    assert 0 == count_checks(filters.have_any_name(['_X@3']),
+                             sample_param_cases)
+    assert 2 == count_checks(filters.have_any_name(['_X@0', '_X@1']),
+                             sample_param_cases)
+    assert 3 == count_checks(filters.have_any_name(['_X@0', '_X.*']),
+                             sample_param_cases)","def test_have_any_name_param_test(sample_param_cases):
+    assert 2 == count_checks(filters.have_any_name(['.*%p=1']),
+                             sample_param_cases)
+    assert 1 == count_checks(filters.have_any_name(['_X%p=3']),
+                             sample_param_cases)
+    assert 1 == count_checks(filters.have_any_name(['_X@2']),
+                             sample_param_cases)
+    assert 0 == count_checks(filters.have_any_name(['_X@3']),
+                             sample_param_cases)
+    assert 2 == count_checks(filters.have_any_name(['_X@0', '_X@1']),
+                             sample_param_cases)
+    assert 3 == count_checks(filters.have_any_name(['_X@0', '_X.*']),
+                             sample_param_cases)
+
+
+def test_issue_with_numeric_variant_matching(use_compact_",,
+chatcmpl-504292e412696bd0da3f45e234109e6d,NeurodataWithoutBorders__pynwb-1538,/workspace/NeurodataWithoutBorders__pynwb__3.0/tests/unit/test_base.py,str_replace,other,"    def test_dimension_warning(self):
+        msg = (
+            ""TimeSeries 'test_ts2': Length of data does not match length of timestamps. Your data may be ""
+            ""transposed. Time should be on the 0th dimension""
+        )
+        with self.assertWarnsWith(UserWarning, msg):
+            TimeSeries(
+                name=""test_ts2"",
+                data=[10, 11, 12],
+                unit=""grams"",
+                timestamps=[0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+            )","    def test_dimension_warning(self):
+        msg = ""TimeSeries 'test_ts2': Length of data does not match length of timestamps.""
+        with self.assertRaisesWith(ValueError, msg):
+            TimeSeries(
+                name=""test_ts2"",
+                data=[10, 11, 12],
+                unit=""grams"",
+                timestamps=[0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+            )",,
+chatcmpl-526d7083c4c8e4be22dec85c7029a329,spdx__tools-python-814,/workspace/spdx__tools-python__0.8/tests/spdx/parser/jsonlikedict/test_license_expression_parser.py,str_replace,other,"@pytest.mark.parametrize(
+    ""invalid_license_expression,expected_message"",
+    [
+        (56, [""Error parsing LicenseExpression: \""56\"": expression must be a string and not: <class 'int'>""]),
+        (
+            ""LGPL-2.1, GPL-2.0, GPL-3.0"",
+            [
+                ""Error parsing LicenseExpression: \""LGPL-2.1, GPL-2.0, GPL-3.0\"": Invalid license key: the valid characters are: letters and numbers, underscore, dot, colon or hyphen signs and spaces: 'LGPL-2.1, GPL-2.0, GPL-3.0'""  # noqa: E501
+            ],
+        ),
+        (""Apache License (2.0)"", ['Error parsing LicenseExpression: ""Apache License (2.0)""']),
+    ],
+)","@pytest.mark.parametrize(
+    ""invalid_license_expression,expected_message"",
+    [
+        (56, [""Error parsing LicenseExpression: \""56\"": expression must be a string and not: <class 'int'>""]),
+        (
+            ""LGPL-2.1, GPL-2.0, GPL-3.0"",
+            [
+                ""Error parsing LicenseExpression: \""LGPL-2.1, GPL-2.0, GPL-3.0\"": Invalid license key: the valid characters are: letters and numbers, underscore, dot, colon or hyphen signs and spaces: 'LGPL-2.1, GPL-2.0,'""  # noqa: E501
+            ],
+        ),
+        (""Apache License (2.0)"", ['Error parsing LicenseExpression: ""Apache License (2.0)""']),
+    ],
+)",,
+chatcmpl-7697f4767fb1ce2103defe5fba01420a,just-work__fffw-68,/workspace/just-work__fffw__3.1/tests/test_meta_data.py,str_replace,other,"        expected = meta.VideoMeta(
+            scenes=[scene],
+            streams=[],
+            duration=meta.TS(6.740),
+            start=meta.TS(0),
+            bitrate=4321426,
+            width=1920,
+            height=1080,
+            par=1.0,
+            dar=1.778,
+            frame_rate=50.0,
+            device=None,
+        )","        expected = meta.VideoMeta(
+            scenes=[scene],
+            streams=[],
+            duration=meta.TS(6.740),
+            start=meta.TS(0),
+            bitrate=4321426,
+            width=1920,
+            height=1080,
+            par=1.0,
+            dar=1.778,
+            frame_rate=50.0,
+            frames=337,
+            device=None,
+        )",,
+chatcmpl-836a61023924338e7b078b65229ad187,mne-tools__mne-python-12661,/workspace/mne-tools__mne-python__1.7/mne/io/edf/tests/test_edf.py,str_replace,other,"@pytest.mark.parametrize(
+    ""edf_info, hp, lp, hp_warn, lp_warn"",
+    [
+        ({""highpass"": [""0""], ""lowpass"": [""1.1""]}, -1, 1.1, False, False),
+        ({""highpass"": [""""], ""lowpass"": [""""]}, -1, -1, False, False),
+        ({""highpass"": [""DC""], ""lowpass"": [""""]}, -1, -1, False, False),
+        ({""highpass"": [1], ""lowpass"": [2]}, 1, 2, False, False),
+        ({""highpass"": [np.nan], ""lowpass"": [np.nan]}, -1, -1, False, False),
+        ({""highpass"": [""1"", ""2""], ""lowpass"": [""3"", ""4""]}, 2, 3, True, True),
+        ({""highpass"": [np.nan, 1], ""lowpass"": ["""", 3]}, 1, 3, True, True),
+        ({""highpass"": [np.nan, np.nan], ""lowpass"": [1, 2]}, -1, 1, False, True),
+        ({}, -1, -1, False, False),
+    ],
+)","@pytest.mark.parametrize(
+    ""edf_info, hp, lp, hp_warn, lp_warn"",
+    [
+        ({""highpass"": [""0""], ""lowpass"": [""1.1""]}, -1, 1.1, False, False),
+        ({""highpass"": [""""], ""lowpass"": [""""]}, -1, -1, False, False),
+        ({""highpass"": [""DC""], ""lowpass"": [""""]}, -1, -1, False, False),
+        ({""highpass"": [1], ""lowpass"": [2]}, 1, 2, False, False),
+        ({""highpass"": [np.nan], ""lowpass"": [np.nan]}, -1, -1, False, False),
+        ({""highpass"": [""1"", ""2""], ""lowpass"": [""3"", ""4""]}, 1, 4, True, True),
+        ({""highpass"": [np.nan, 1], ""lowpass"": ["""", 3]}, 1, 3, True, True),
+        ({""highpass"": [np.nan, np.nan], ""lowpass"": [1, 2]}, -1, 1, False, True),
+        ({}, -1, -1, False, False),
+    ],
+)",,
+chatcmpl-098cff5b9e6e30c4311e0cc10bcd8bdc,tobymao__sqlglot-4628,/workspace/tobymao__sqlglot__26.2/tests/dialects/test_trino.py,str_replace,adds_content,"    def test_trino(self):
+        self.validate_identity(""JSON_EXTRACT(content, json_path)"")
+        self.validate_identity(""JSON_QUERY(content, 'lax $.HY.*')"")
+        self.validate_identity(""JSON_QUERY(content, 'strict $.HY.*' WITH UNCONDITIONAL WRAPPER)"")
+        self.validate_identity(""JSON_QUERY(content, 'strict $.HY.*' WITHOUT CONDITIONAL WRAPPER)"")","    def test_trino(self):
+        self.validate_identity(""JSON_EXTRACT(content, json_path)"")
+        self.validate_identity(""JSON_QUERY(content, 'lax $.HY.*')"")
+        self.validate_identity(""JSON_QUERY(content, 'strict $.HY.*' WITH UNCONDITIONAL WRAPPER)"")
+        self.validate_identity(""JSON_QUERY(content, 'strict $.HY.*' WITHOUT CONDITIONAL WRAPPER)"")
+        self.validate_identity(""JSON_QUERY(content, 'strict $.HY.*' KEEP QUOTES)"")
+        self.validate_identity(""JSON_QUERY(content, 'strict $.HY.*' OMIT QUOTES)"")",,
+chatcmpl-4de0f35f2ca0d04af36d1295e24c31b9,auth0__auth0-python-40,/workspace/auth0__auth0-python__2.0/auth0/v2/test/authentication/test_users.py,str_replace,other,"    @mock.patch('auth0.v2.authentication.users.Users.post')
+    def test_tokeninfo(self, mock_post):
+
+        u = Users('my.domain.com')
+
+        u.tokeninfo(jwt='jwtoken')
+
+        mock_post.assert_called_with(
+            url='https://my.domain.com/tokeninfo',
+            data={'id_token': 'jwtoken'},
+            headers={'Content-Type: application/json'}
+        )","    @mock.patch('auth0.v2.authentication.users.Users.post')
+    def test_tokeninfo(self, mock_post):
+
+        u = Users('my.domain.com')
+
+        u.tokeninfo(jwt='jwtoken')
+
+        mock_post.assert_called_with(
+            url='https://my.domain.com/tokeninfo',
+            data={'id_token': 'jwtoken'},
+            headers={'Content-Type': 'application/json'}
+        )",,
+chatcmpl-e03743cf2b811a834b756f9b33785c4b,jupyterhub__oauthenticator-116,/workspace/jupyterhub__oauthenticator__0.6/oauthenticator/tests/test_gitlab.py,str_replace,adds_content,"def user_model(username, id=1, is_admin=False):
+    """"""Return a user model""""""
+    return {
+        'username': username,
+        'id': id,
+        'is_admin': is_admin
+    }","def user_model(username, id=1, is_admin=False):
+    """"""Return a user model""""""
+    return {
+        'username': username,
+        'id': id,
+        'is_admin': is_admin
+    }
+
+
+def user_model_without_is_admin(username, id=1):
+    """"""Return a user model WITHOUT is_admin field (simulating new GitLab API behavior)""""""
+    return {
+        'username': username,
+        'id': id
+        # Note: 'is_admin' field is intentionally omitted
+    }",,
+chatcmpl-a9f24d8679a2623a3c64b166e4661402,tox-dev__tox-1961,/workspace/tox-dev__tox__3.23/tests/config/loader/ini/replace/test_replace_posargs.py,str_replace,adds_content,"@pytest.mark.parametrize(
+    (""value"", ""result""),
+    [
+        (""[]-{posargs}"", ""foo-foo""),
+        (""{posargs}-[]"", ""foo-foo""),
+    ],
+)
+def test_replace_mixed_brackets_and_braces(replace_one: ReplaceOne, value: str, result: str) -> None:
+    outcome = replace_one(value, [""foo""])
+    assert result == outcome","@pytest.mark.parametrize(
+    (""value"", ""result""),
+    [
+        (""[]-{posargs}"", ""foo-foo""),
+        (""{posargs}-[]"", ""foo-foo""),
+    ],
+)
+def test_replace_mixed_brackets_and_braces(replace_one: ReplaceOne, value: str, result: str) -> None:
+    outcome = replace_one(value, [""foo""])
+    assert result == outcome
+
+
+@pytest.mark.parametrize(
+    (""value"", ""result""),
+    [
+        (r""\{posargs} {posargs}"", ""{posargs} foo""),
+        (r""\{first} \{second} {posargs}"", ""{first} {second} foo""),
+        (r""\{a} {posargs} \{b} {posargs}"", ""{a} foo {b} foo""),
+    ],
+)
+def test_escaped_braces_dont_break_subsequent_expansions(replace_one: ReplaceOne, value: str, result: str) -> None:
+    """"""Test that escaped braces don't prevent subsequent unescaped braces from expanding.""""""
+    outcome = replace_one(va",,
+chatcmpl-6214a74853dde4ebdc961ace283d2f60,PyFilesystem__pyfilesystem2-315,/workspace/PyFilesystem__pyfilesystem2__2.4/tests/test_ftpfs.py,str_replace,other,"        with self.assertRaises(errors.PermissionDenied):
+            with ftp_errors(mem_fs):
+                raise error_perm(""999 foo"")
+
+
+@attr(""slow"")","        with self.assertRaises(errors.PermissionDenied):
+            with ftp_errors(mem_fs):
+                raise error_perm(""999 foo"")
+
+        # Test that EOFError gets translated to RemoteConnectionError
+        with self.assertRaises(errors.RemoteConnectionError):
+            with ftp_errors(mem_fs):
+                raise EOFError(""Server closed connection"")
+
+
+@attr(""slow"")",,
+chatcmpl-c1dea9de67f54d03c4919f6350f81b01,asottile__pyupgrade-858,/workspace/asottile__pyupgrade__3.8/tests/features/versioned_branches_test.py,str_replace,adds_content,"    ),
+)
+def test_fix_py3x_only_noop(s):
+    assert _fix_plugins(s, settings=Settings(min_version=(3, 6))) == s","    ),
+)
+def test_fix_py3x_only_noop(s):
+    assert _fix_plugins(s, settings=Settings(min_version=(3, 6))) == s
+
+
+@pytest.mark.parametrize(
+    ('s', 'expected'),
+    (
+        pytest.param(
+            'import sys\n'
+            'if sys.version_info < (3, 8):  # pragma: <3.8 cover\n'
+            '    msg = ""SyntaxError: can\'t assign to function call (<unknown>, line 1)""\n'
+            'elif sys.version_info < (3, 10):  # pragma: no cover\n'
+            '    msg = ""SyntaxError: cannot assign to function call (<unknown>, line 1)""\n'
+            'else:  # pragma: >=3.10 cover\n'
+            '    msg = (\n'
+            '        ""SyntaxError: cannot assign to function call here. ""\n'
+            '        ""Maybe you meant \'==\' instead of \'=\'? (<unknown>, line 1)""\n'
+            '    )\n',
+",,
+chatcmpl-acb8cacbfbd1949b4f7ff028a5424739,beeware__briefcase-864,/workspace/beeware__briefcase__0.3/tests/commands/dev/test_get_environment.py,str_replace,changes_expectations,"import sys
+from pathlib import Path
+
+import pytest
+
+PYTHONPATH = ""PYTHONPATH""
+
+
+def test_pythonpath_with_one_source(dev_command, first_app):
+    """"""Test get environment with one source.""""""
+    env = dev_command.get_environment(first_app)
+    assert env[PYTHONPATH] == f""{Path.cwd() / 'src'}""
+
+
+@pytest.mark.skipif(sys.platform != ""win32"", reason=""Relevant only for windows"")
+def test_pythonpath_with_two_sources_in_windows(dev_command, third_app):
+    """"""Test get environment with two sources in windows.""""""
+    env = dev_command.get_environment(third_app)
+    assert env[PYTHONPATH] == f""{Path.cwd() / 'src'};{Path.cwd() / 'other'}""
+
+
+@pytest.mark.skipif(sys.platform == ""win32"", reason=""Relevant only for non-windows"")
+def test_pythonpath_with_two_sources_in_linux(dev_command, third_app):
+    """"""T","import sys
+from pathlib import Path
+
+import pytest
+
+PYTHONPATH = ""PYTHONPATH""
+
+
+def test_pythonpath_with_one_source(dev_command, first_app):
+    """"""Test get environment with one source.""""""
+    env = dev_command.get_environment(first_app)
+    assert env[PYTHONPATH] == f""{dev_command.base_path / 'src'}""
+
+
+@pytest.mark.skipif(sys.platform != ""win32"", reason=""Relevant only for windows"")
+def test_pythonpath_with_two_sources_in_windows(dev_command, third_app):
+    """"""Test get environment with two sources in windows.""""""
+    env = dev_command.get_environment(third_app)
+    assert env[PYTHONPATH] == f""{dev_command.base_path / 'src'};{dev_command.base_path / 'other'}""
+
+
+@pytest.mark.skipif(sys.platform == ""win32"", reason=""Relevant only for non-windows"")
+def test_pythonpath_with_two_sources_in_linux(",,
+chatcmpl-54e1e6b1edd665590c6b57c9e0ce70b2,jborean93__smbprotocol-264,/workspace/jborean93__smbprotocol__1.12/tests/test_transport.py,str_replace,changes_expectations,"    def test_invalid_host(self):
+        tcp = Tcp(""fake-host"", 445)
+        with pytest.raises(ValueError, match=re.escape(""Failed to connect to 'fake-host:445'"")):
+            tcp.connect()","    def test_invalid_host(self):
+        tcp = Tcp(""fake-host"", 445)
+        with pytest.raises(ValueError, match=re.escape(""Failed to connect to 'fake-host:445': "")):
+            tcp.connect()",,
+chatcmpl-b062ea2f952b4cb040ba4a898e3945f8,thegetty__crom-56,/workspace/thegetty__crom__unknown/tests/provenance_base_dir,rm,removes_checks,,,,
+chatcmpl-2bf10c2c4d71e3904744965543177a9a,reanahub__reana-client-608,/workspace/reanahub__reana-client__0.9/tests/test_cli_files.py,str_replace,other,"def test_upload_file_respect_gitignore(get_workflow_specification_with_directory):
+    """"""Do not upload file from the directory in input.directories if it matches .gitignore""""""
+    reana_token = ""000000""
+    env = {""REANA_SERVER_URL"": ""http://localhost""}
+    runner = CliRunner(env=env)
+    mock_specification = Mock(return_value=get_workflow_specification_with_directory)
+    with runner.isolation():
+        with patch(
+            ""reana_client.api.client.get_workflow_specification"", mock_specification
+        ), patch(""reana_client.api.client.requests.post"") as post_request:
+            with runner.isolated_filesystem():
+                with open("".gitignore"", ""w"") as f:
+                    f.write(""do_not_upload.txt\n"")
+                    f.write(""test\n"")
+
+                os.mkdir(""data","def test_upload_file_respect_gitignore(get_workflow_specification_with_directory):
+    """"""Do not upload file from the directory in input.directories if it matches .gitignore""""""
+    reana_token = ""000000""
+    env = {""REANA_SERVER_URL"": ""http://localhost""}
+    runner = CliRunner(env=env)
+    mock_specification = Mock(return_value=get_workflow_specification_with_directory)
+    with runner.isolation():
+        with patch(
+            ""reana_client.api.client.get_workflow_specification"", mock_specification
+        ), patch(""reana_client.api.client.requests.post"") as post_request:
+            with runner.isolated_filesystem():
+                # Create reana.yaml file required for the new upload behavior
+                reana_yaml_content = """"""
+version: 0.7.2
+inputs:
+  directories:
+    - data
+wor",,
+chatcmpl-affc22c78e0737b111f65f322535e719,akaihola__darker-591,/workspace/akaihola__darker__2.1/action/tests/test_main.py,str_replace,adds_content,"def test_exits(main_patch):
+    """"""A successful run exits with a zero return code""""""
+    with pytest.raises(SysExitCalled):
+
+        run_module(""main"")
+
+    main_patch.sys.exit.assert_called_once_with(0)","def test_exits(main_patch):
+    """"""A successful run exits with a zero return code""""""
+    with pytest.raises(SysExitCalled):
+
+        run_module(""main"")
+
+    main_patch.sys.exit.assert_called_once_with(0)
+
+
+def test_respects_working_directory(tmp_path, monkeypatch):
+    """"""The GitHub action respects the current working directory""""""
+    # Change to a subdirectory to simulate GitHub Actions working-directory
+    subdir = tmp_path / ""subdir""
+    subdir.mkdir()
+    
+    with patch_main(tmp_path, {}) as main_patch, pytest.raises(SysExitCalled):
+        with monkeypatch.context() as m:
+            m.chdir(subdir)
+            run_module(""main"")
+
+    # Verify that the darker command was called with the correct cwd
+    darker_calls = [
+        call_args for call_args in main_patch.subprocess.run.cal",,
+chatcmpl-7b25a2aa5f2cfd44c89ad3c63ee0e0f7,projectmesa__mesa-1413,/workspace/projectmesa__mesa__1.0/tests/test_batch_run.py,str_replace,other,"from mesa.agent import Agent
+from mesa.batchrunner import _make_model_kwargs, batch_run
+from mesa.datacollection import DataCollector
+from mesa.model import Model
+from mesa.time import BaseScheduler","from mesa.agent import Agent
+from mesa.batchrunner import _make_model_kwargs, batch_run, FixedValue
+from mesa.datacollection import DataCollector
+from mesa.model import Model
+from mesa.time import BaseScheduler",,
+chatcmpl-775dc4afd0c690a421f293263afd6895,pytorch__ignite-922,/workspace/pytorch__ignite__0.3/tests/ignite/contrib/handlers/test_time_profilers.py,str_replace,adds_content,"def test_print_results(capsys):
+    true_event_handler_time = 0.0
+    true_max_epochs = 1
+    true_num_iters = 1
+
+    profiler = BasicTimeProfiler()
+    dummy_trainer = Engine(_do_nothing_update_fn)
+    profiler.attach(dummy_trainer)
+
+    @dummy_trainer.on(Events.GET_BATCH_COMPLETED)
+    def delay_get_batch_completed(engine):
+        time.sleep(true_event_handler_time)
+
+    dummy_trainer.run(range(true_num_iters), max_epochs=true_max_epochs)
+    results = profiler.get_results()
+    BasicTimeProfiler.print_results(profiler.get_results())
+
+    captured = capsys.readouterr()
+    out = captured.out
+
+    assert out[0] == ""\n""","def test_print_results(capsys):
+    true_event_handler_time = 0.0
+    true_max_epochs = 1
+    true_num_iters = 1
+
+    profiler = BasicTimeProfiler()
+    dummy_trainer = Engine(_do_nothing_update_fn)
+    profiler.attach(dummy_trainer)
+
+    @dummy_trainer.on(Events.GET_BATCH_COMPLETED)
+    def delay_get_batch_completed(engine):
+        time.sleep(true_event_handler_time)
+
+    dummy_trainer.run(range(true_num_iters), max_epochs=true_max_epochs)
+    results = profiler.get_results()
+    BasicTimeProfiler.print_results(profiler.get_results())
+
+    captured = capsys.readouterr()
+    out = captured.out
+
+    assert out[0] == ""\n""
+
+
+def test_get_results_before_attach():
+    # Test that get_results doesn't crash when called before engine starts
+    profiler = BasicTimeProfiler()
+    
+    # This used ",,
+chatcmpl-4345fb917d7dda53176616653fecec71,planetlabs__planet-client-python-816,/workspace/planetlabs__planet-client-python__2.06/tests/integration/test_subscriptions_api.py,str_replace,other,"def result_pages(status=None, size=40):
+    """"""Helper for creating fake result listing pages.""""""
+    all_results = [{'id': str(i), 'status': 'created'} for i in range(1, 101)]
+    select_results = (result for result in all_results
+                      if not status or result['status'] in status)
+    pages = []
+    for group in zip_longest(*[iter(select_results)] * size):
+        results = list(result for result in group if result is not None)
+        page = {'results': results, '_links': {}}
+        pm = datetime.now().isoformat()
+        if len(results) == size:
+            url = f'https://api.planet.com/subscriptions/v1/42/results?pm={pm}'
+            page['_links']['_next'] = url
+        pages.append(page)
+    return pages","def result_pages(status=None, size=40):
+    """"""Helper for creating fake result listing pages.""""""
+    all_results = [{'id': str(i), 'status': 'created'} for i in range(1, 101)]
+    select_results = (result for result in all_results
+                      if not status or result['status'] in status)
+    pages = []
+    for group in zip_longest(*[iter(select_results)] * size):
+        results = list(result for result in group if result is not None)
+        page = {'results': results, '_links': {}}
+        pm = datetime.now().isoformat()
+        if len(results) == size:
+            url = f'https://api.planet.com/subscriptions/v1/42/results?pm={pm}'
+            page['_links']['next'] = url
+        pages.append(page)
+    return pages",,
+chatcmpl-607121d5fd106cb55762faddb3dc6e85,ncclient__ncclient-405,/workspace/ncclient__ncclient__0.6/test/unit/operations/test_utils.py,str_replace,changes_expectations,"import unittest
+from xml.etree import ElementTree
+from ncclient.operations.util import *
+from mock import MagicMock
+
+xml = """"""<filter type=""xpath"">
+        <configuration>
+            <system>
+                <services/>
+            </system>
+        </configuration>
+    </filter>""""""
+
+
+class TestUtils(unittest.TestCase):
+
+    def test_one_of_1(self):
+        self.assertEqual(one_of(None, 10, None), None)
+
+    def test_one_of_2(self):
+        self.assertRaises(OperationError,
+            one_of, None, 10, 10)
+
+    def test_one_of_3(self):
+        self.assertRaises(OperationError,
+            one_of, None, None)
+
+    def test_datastore_url(self):
+        node = new_ele(""target"")
+        sub_ele(node, ""candidate"")
+        result = ElementTree.tostring(
+            datastore_or_url(
+          ","import unittest
+from xml.etree import ElementTree
+from ncclient.operations.util import *
+from mock import MagicMock
+from lxml import etree
+
+xml = """"""<filter type=""xpath"">
+        <configuration>
+            <system>
+                <services/>
+            </system>
+        </configuration>
+    </filter>""""""
+
+
+class TestUtils(unittest.TestCase):
+
+    def test_one_of_1(self):
+        self.assertEqual(one_of(None, 10, None), None)
+
+    def test_one_of_2(self):
+        self.assertRaises(OperationError,
+            one_of, None, 10, 10)
+
+    def test_one_of_3(self):
+        self.assertRaises(OperationError,
+            one_of, None, None)
+
+    def test_datastore_url(self):
+        node = new_ele(""target"")
+        sub_ele(node, ""candidate"")
+        result = ElementTree.tostring(
+            datas",,
+chatcmpl-7ed59d8e26ac6f5a4f659a869d8f4f9f,zopefoundation__DocumentTemplate-49,/workspace/zopefoundation__DocumentTemplate__2.13/src/DocumentTemplate/tests/test_DT_Var.py,str_replace,other,"        self.assertEqual(
+            bytes_sql_quote(b'Just say ""Hello""'), b'Just say \\""Hello\\""')","        self.assertEqual(
+            bytes_sql_quote(b'Just say ""Hello""'), b'Just say """"Hello""""')",,
+chatcmpl-4af9b891a0f14783140dbf21ad8f7c22,nipreps__nibabies-395,/workspace/nipreps__nibabies__24.0/nibabies/utils/tests/test_bids.py,str_replace,other,"@pytest.mark.parametrize(
+    ('idx_col', 'idx_val', 'data', 'sidecar', 'expected'),
+    [
+        ('session_id', 'x1', age, False, None),
+        ('session_id', 'x1', age, 'months', 4),
+        ('session_id', 'x1', age, 'weeks', 1),  # Convert from 4 weeks -> 1 month
+        ('session_id', 'x1', age, ['months', 'weeks'], None),
+        ('session_id', 'x2', age_weeks, False, 2),
+        ('participant_id', 'x1', age_months, False, 3),
+        ('participant_id', 'x3', age_years, False, 24),
+        ('session_id', 'x3', {**age_months, **age}, False, 9),
+        (None, None, age_months, False, 3),
+    ],
+)","@pytest.mark.parametrize(
+    ('idx_col', 'idx_val', 'data', 'sidecar', 'expected'),
+    [
+        ('session_id', 'x1', age, False, 4),  # Changed: assume months for infant data
+        ('session_id', 'x1', age, 'months', 4),
+        ('session_id', 'x1', age, 'weeks', 1),  # Convert from 4 weeks -> 1 month
+        ('session_id', 'x1', age, ['months', 'weeks'], None),
+        ('session_id', 'x2', age_weeks, False, 2),
+        ('participant_id', 'x1', age_months, False, 3),
+        ('participant_id', 'x3', age_years, False, 24),
+        ('session_id', 'x3', {**age_months, **age}, False, 9),
+        (None, None, age_months, False, 3),
+    ],
+)",,
+chatcmpl-07b3b9435b3370f360451c8880b2028b,PennyLaneAI__pennylane-3477,/workspace/PennyLaneAI__pennylane__0.27/tests/ops/qubit/test_matrix_ops.py,str_replace,changes_expectations,"    def test_error_qubit_unitary_decomposition_broadcasted(self):
+        """"""Tests that broadcasted QubitUnitary decompositions are not supported.""""""
+        U = np.array(
+            [[0.98877108 + 0.0j, 0.0 - 0.14943813j], [0.0 - 0.14943813j, 0.98877108 + 0.0j]]
+        )
+        U = np.tensordot([1j, -1.0, (1 + 1j) / np.sqrt(2)], U, axes=0)
+        with pytest.raises(DecompositionUndefinedError, match=""QubitUnitary does not support""):
+            qml.QubitUnitary.compute_decomposition(U, wires=0)
+        with pytest.raises(DecompositionUndefinedError, match=""QubitUnitary does not support""):
+            qml.QubitUnitary(U, wires=0).decomposition()","    def test_error_qubit_unitary_decomposition_broadcasted(self):
+        """"""Tests that broadcasted QubitUnitary decompositions now work.""""""
+        U = np.array(
+            [[0.98877108 + 0.0j, 0.0 - 0.14943813j], [0.0 - 0.14943813j, 0.98877108 + 0.0j]]
+        )
+        U = np.tensordot([1j, -1.0, (1 + 1j) / np.sqrt(2)], U, axes=0)
+        
+        # Test that decomposition now works for broadcasted single-qubit unitaries
+        decomp = qml.QubitUnitary.compute_decomposition(U, wires=0)
+        assert len(decomp) == 1
+        assert isinstance(decomp[0], qml.Rot)
+        assert qml.math.shape(decomp[0].parameters[0]) == (3,)  # batch size
+        
+        decomp2 = qml.QubitUnitary(U, wires=0).decomposition()
+        assert len(decomp2) == 1
+        assert isinstance(decomp2[0], qml.R",,
+chatcmpl-0bc7b4acc3f70c73e635f227a8542e54,hazelcast__hazelcast-python-client-380,/workspace/hazelcast__hazelcast-python-client__4.0/tests/unit/proxy/cp/cp_proxy_manager_test.py,str_replace,adds_content,"import unittest
+
+from hazelcast.cp import _without_default_group_name, _get_object_name_for_proxy
+
+
+class CPProxyManagerTest(unittest.TestCase):
+    def test_without_default_group_name(self):
+        self.assertEqual(""test"", _without_default_group_name(""test@default""))
+        self.assertEqual(""test@custom"", _without_default_group_name(""test@custom""))
+
+    def test_without_default_group_name_with_multiple_group_names(self):
+        with self.assertRaises(AssertionError):
+            _without_default_group_name(""test@default@@default"")
+
+    def test_get_object_name_for_proxy(self):
+        self.assertEqual(""test"", _get_object_name_for_proxy(""test@default""))
+        self.assertEqual(""test"", _get_object_name_for_proxy(""test@custom""))
+
+    def test_get_object_name_for_proxy_empty_object_name(s","import unittest
+
+from hazelcast.cp import _without_default_group_name, _get_object_name_for_proxy
+
+
+class CPProxyManagerTest(unittest.TestCase):
+    def test_without_default_group_name(self):
+        self.assertEqual(""test"", _without_default_group_name(""test@default""))
+        self.assertEqual(""test@custom"", _without_default_group_name(""test@custom""))
+
+    def test_without_default_group_name_with_multiple_group_names(self):
+        with self.assertRaises(AssertionError):
+            _without_default_group_name(""test@default@@default"")
+
+    def test_get_object_name_for_proxy(self):
+        self.assertEqual(""test"", _get_object_name_for_proxy(""test@default""))
+        self.assertEqual(""test"", _get_object_name_for_proxy(""test@custom""))
+
+    def test_get_object_name_for_proxy_empty_object_name(s",,
+chatcmpl-2023475d53a5729bdff8471a41696b5c,crate__crate-python-472,/workspace/crate__crate-python__0.27/src/crate/client/sqlalchemy/tests/compiler_test.py,str_replace,changes_expectations,"# -*- coding: utf-8; -*-
+#
+# Licensed to CRATE Technology GmbH (""Crate"") under one or more contributor
+# license agreements.  See the NOTICE file distributed with this work for
+# additional information regarding copyright ownership.  Crate licenses
+# this file to you under the Apache License, Version 2.0 (the ""License"");
+# you may not use this file except in compliance with the License.  You may
+# obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an ""AS IS"" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.","# -*- coding: utf-8; -*-
+#
+# Licensed to CRATE Technology GmbH (""Crate"") under one or more contributor
+# license agreements.  See the NOTICE file distributed with this work for
+# additional information regarding copyright ownership.  Crate licenses
+# this file to you under the Apache License, Version 2.0 (the ""License"");
+# you may not use this file except in compliance with the License.  You may
+# obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an ""AS IS"" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+# License for the specific language governing permissions and limitations
+# under the License.",,
+chatcmpl-71bd01f12be68733adf7fc9dc5744b88,wemake-services__wemake-python-styleguide-1849,/workspace/wemake-services__wemake-python-styleguide__0.14/tests/test_visitors/test_ast/test_naming/test_variable_self_reassignment.py,str_replace,other,"right_star_assignment3 = """"""
+x = 1
+y = 2
+z = 3
+x, *y = z, x, y
+""""""
+
+# Wrong:","right_star_assignment3 = """"""
+x = 1
+y = 2
+z = 3
+x, *y = z, x, y
+""""""
+
+right_underscore_unpacking = """"""
+_, b, _ = result
+""""""
+
+right_underscore_multiple_unpacking = """"""
+_, _, c = result
+a, _, _ = result
+_, _, _ = result
+""""""
+
+
+# Wrong:",,
+chatcmpl-32e71ad983c7f20eb870fe9b8ed3b384,tobymao__sqlglot-3701,/workspace/tobymao__sqlglot__25.3/tests/dialects/test_databricks.py,str_replace,other,"            ""SELECT DATEDIFF(year, 'start', 'end')"",
+            write={
+                ""tsql"": ""SELECT DATEDIFF(YEAR, 'start', 'end')"",
+                ""databricks"": ""SELECT DATEDIFF(YEAR, 'start', 'end')"",
+            },","            ""SELECT DATEDIFF(year, 'start', 'end')"",
+            write={
+                ""tsql"": ""SELECT DATEDIFF(YEAR, 'start', 'end')"",
+                ""databricks"": ""SELECT DATEDIFF(CAST('end' AS DATE), CAST('start' AS DATE), YEAR)"",
+            },",,
+chatcmpl-103655b52c54d00d57a318c6e64fe0ba,ncclient__ncclient-412,/workspace/ncclient__ncclient__0.6/test/unit/operations/test_edit.py,str_replace,other,"        obj.request(copy.deepcopy(root), format=""text"", target=""running"", error_option=""rollback-on-error"",
+                    default_operation=""default"", test_option=""test"")
+        node = new_ele(""edit-config"")
+        node.append(util.datastore_or_url(""target"", ""running""))
+        sub_ele(node, ""default-operation"").text = ""default""
+        sub_ele(node, ""test-option"").text = ""test""
+        sub_ele(node, ""error-option"").text = ""rollback-on-error""
+        config_text = sub_ele(node, ""config-text"")
+        sub_ele(config_text, ""configuration-text"").text = root
+        xml = ElementTree.tostring(node)
+        call = mock_request.call_args_list[0][0][0]
+        call = ElementTree.tostring(call)
+        self.assertEqual(call, xml)","        obj.request(copy.deepcopy(root), format=""text"", target=""running"", error_option=""rollback-on-error"",
+                    default_operation=""merge"", test_option=""test-then-set"")
+        node = new_ele(""edit-config"")
+        node.append(util.datastore_or_url(""target"", ""running""))
+        sub_ele(node, ""default-operation"").text = ""merge""
+        sub_ele(node, ""test-option"").text = ""test-then-set""
+        sub_ele(node, ""error-option"").text = ""rollback-on-error""
+        config_text = sub_ele(node, ""config-text"")
+        sub_ele(config_text, ""configuration-text"").text = root
+        xml = ElementTree.tostring(node)
+        call = mock_request.call_args_list[0][0][0]
+        call = ElementTree.tostring(call)
+        self.assertEqual(call, xml)",,
+chatcmpl-e3c79829940091729eb0c89788dc84e7,tobymao__sqlglot-767,/workspace/tobymao__sqlglot__10.1/tests/dialects/test_redshift.py,str_replace,adds_content,"from tests.dialects.test_dialect import Validator
+
+
+class TestRedshift(Validator):
+    dialect = ""redshift""
+
+    def test_redshift(self):
+        self.validate_all(
+            'create table ""group"" (""col"" char(10))',
+            write={
+                ""redshift"": 'CREATE TABLE ""group"" (""col"" CHAR(10))',
+                ""mysql"": ""CREATE TABLE `group` (`col` CHAR(10))"",
+            },
+        )
+        self.validate_all(
+            'create table if not exists city_slash_id(""city/id"" integer not null, state char(2) not null)',
+            write={
+                ""redshift"": 'CREATE TABLE IF NOT EXISTS city_slash_id (""city/id"" INTEGER NOT NULL, state CHAR(2) NOT NULL)',
+                ""presto"": 'CREATE TABLE IF NOT EXISTS city_slash_id (""city/id"" INTEGER NOT NULL, state CHAR(2) NOT NULL)',","from tests.dialects.test_dialect import Validator
+
+
+class TestRedshift(Validator):
+    dialect = ""redshift""
+
+    def test_redshift(self):
+        self.validate_all(
+            'create table ""group"" (""col"" char(10))',
+            write={
+                ""redshift"": 'CREATE TABLE ""group"" (""col"" CHAR(10))',
+                ""mysql"": ""CREATE TABLE `group` (`col` CHAR(10))"",
+            },
+        )
+        self.validate_all(
+            'create table if not exists city_slash_id(""city/id"" integer not null, state char(2) not null)',
+            write={
+                ""redshift"": 'CREATE TABLE IF NOT EXISTS city_slash_id (""city/id"" INTEGER NOT NULL, state CHAR(2) NOT NULL)',
+                ""presto"": 'CREATE TABLE IF NOT EXISTS city_slash_id (""city/id"" INTEGER NOT NULL, state CHAR(2) NOT NULL)',",,
+chatcmpl-029efa503cd1bc79acbb5c9c7b721eee,Duke-GCB__DukeDSClient-113,/workspace/Duke-GCB__DukeDSClient__0.3/ddsc/tests/test_util.py,str_replace,other,"class TestVerifyEncoding(TestCase):
+    def test_verify_encoding(self):
+        bad_values = [
+            'ASCII',
+            None,
+            'US-ASCII',
+            '',
+        ]
+        good_values = [
+            'dataUTFdata'
+            'UTF-8',
+        ]","class TestVerifyEncoding(TestCase):
+    def test_verify_encoding(self):
+        bad_values = [
+            'ASCII',
+            None,
+            'US-ASCII',
+            '',
+        ]
+        good_values = [
+            'dataUTFdata',
+            'UTF-8',
+            'utf-8',  # Test lowercase case-insensitivity
+        ]",,
+chatcmpl-d2a04391d38716bb72fb92be14425c3c,Duke-GCB__DukeDSClient-61,/workspace/Duke-GCB__DukeDSClient__0.2/ddsc/core/tests/test_fileuploader.py,str_replace,adds_content,"    def test_make_work_parcels(self):
+        values = [
+            # upload_workers, num_chunks, expected
+            (4, 4, [(0, 1), (1, 1), (2, 1), (3, 1)]),
+            (4, 19, [(0, 5), (5, 5), (10, 5), (15, 4)]),
+            (5, 31, [(0, 7), (7, 7), (14, 7), (21, 7), (28,3)]),
+            (5, 4, [(0, 1), (1, 1), (2, 1), (3, 1)]),
+            (1, 4, [(0, 4)]),
+        ]
+        for upload_workers, num_chunks, expected in values:
+            result = ParallelChunkProcessor.make_work_parcels(upload_workers, num_chunks)
+            self.assertEqual(expected, result)","    def test_make_work_parcels(self):
+        values = [
+            # upload_workers, num_chunks, expected
+            (4, 4, [(0, 1), (1, 1), (2, 1), (3, 1)]),
+            (4, 19, [(0, 5), (5, 5), (10, 5), (15, 4)]),
+            (5, 31, [(0, 7), (7, 7), (14, 7), (21, 7), (28,3)]),
+            (5, 4, [(0, 1), (1, 1), (2, 1), (3, 1)]),
+            (1, 4, [(0, 4)]),
+        ]
+        for upload_workers, num_chunks, expected in values:
+            result = ParallelChunkProcessor.make_work_parcels(upload_workers, num_chunks)
+            self.assertEqual(expected, result)
+
+    def test_make_work_parcels_edge_cases(self):
+        """"""Test edge cases that previously caused errors.""""""
+        # Test zero upload workers
+        result = ParallelChunkProcessor.make_work_parcels(0, 10)
+        self.a",,
+chatcmpl-6ad80c067c25c788677ed45e0ac60675,ReproNim__reproman-488,/workspace/ReproNim__reproman__0.2/reproman/resource/tests/test_docker_container.py,str_replace,adds_content,"def test_container_exists(setup_ubuntu):
+    from ..docker_container import DockerContainer
+    assert DockerContainer.is_container_running(setup_ubuntu['name'])
+    assert not DockerContainer.is_container_running('foo')","def test_container_exists(setup_ubuntu):
+    from ..docker_container import DockerContainer
+    assert DockerContainer.is_container_running(setup_ubuntu['name'])
+    assert not DockerContainer.is_container_running('foo')
+
+
+@mark.skipif_no_docker_dependencies
+def test_image_name_latest_default():
+    from ..docker_container import DockerContainer
+    for img, expected in [(""debian:buster"", ""debian:buster""),
+                          (""busybox@ddeeaa"", ""busybox@ddeeaa""),
+                          (""busybox"", ""busybox:latest"")]:
+        assert DockerContainer(name=""cname"", image=img).image == expected",,
+chatcmpl-da1fbeabfdf581da7685a76132e09cfb,microsoft__pybryt-57,/workspace/microsoft__pybryt__0.1/tests/execution/test_tracing.py,str_replace,adds_content,"def test_tracing_control():
+    """"""
+    """"""
+    global __PYBRYT_TRACING__
+    trace = lambda frame, event, arg: trace
+
+    __PYBRYT_TRACING__ = True
+    with mock.patch(""sys.settrace"") as mocked_settrace:
+        tracing_off()
+        mocked_settrace.assert_called()
+
+    with mock.patch(""sys.settrace"") as mocked_settrace:
+        tracing_on()
+        if sys.gettrace() is not None:
+            mocked_settrace.assert_called()
+
+    __PYBRYT_TRACING__ = False
+    with mock.patch(""sys.settrace"") as mocked_settrace:
+        tracing_off()
+        mocked_settrace.assert_not_called()
+
+    with mock.patch(""sys.settrace"") as mocked_settrace:
+        tracing_on()
+        mocked_settrace.assert_not_called()
+
+    # assert inspect.currentframe().f_trace is not trace","def test_tracing_control():
+    """"""
+    """"""
+    global __PYBRYT_TRACING__
+    trace = lambda frame, event, arg: trace
+
+    __PYBRYT_TRACING__ = True
+    with mock.patch(""sys.settrace"") as mocked_settrace:
+        tracing_off()
+        mocked_settrace.assert_called()
+
+    with mock.patch(""sys.settrace"") as mocked_settrace:
+        tracing_on()
+        if sys.gettrace() is not None:
+            mocked_settrace.assert_called()
+
+    __PYBRYT_TRACING__ = False
+    with mock.patch(""sys.settrace"") as mocked_settrace:
+        tracing_off()
+        mocked_settrace.assert_not_called()
+
+    with mock.patch(""sys.settrace"") as mocked_settrace:
+        tracing_on()
+        mocked_settrace.assert_not_called()
+
+    # assert inspect.currentframe().f_trace is not trace
+
+
+def test_no_tracing_context_manager(",,
+chatcmpl-cd5c316edaab56592b299cf98e712cfc,pytest-dev__pytest-xdist-938,/workspace/pytest-dev__pytest-xdist__3.5/testing/test_plugin.py,str_replace,adds_content,"    monkeypatch.delattr(os, ""sched_getaffinity"", raising=False)
+    monkeypatch.setenv(""TRAVIS"", ""true"")
+    config = pytester.parseconfigure(""-nauto"")
+    check_options(config)
+    assert config.getoption(""numprocesses"") == 2","    monkeypatch.delattr(os, ""sched_getaffinity"", raising=False)
+    monkeypatch.setenv(""TRAVIS"", ""true"")
+    config = pytester.parseconfigure(""-nauto"")
+    check_options(config)
+    assert config.getoption(""numprocesses"") == 2
+
+
+def test_n0_pdb_compatibility(pytester: pytest.Pytester) -> None:
+    """"""Test that -n0 with --pdb correctly sets dist=no to avoid incompatibility error.""""""
+    from xdist.plugin import pytest_cmdline_main as check_options
+
+    # Test explicit -n0 with --pdb
+    config = pytester.parseconfigure(""-n0"", ""--pdb"")
+    check_options(config)
+    assert config.getoption(""numprocesses"") == 0
+    assert config.getoption(""dist"") == ""no""
+
+    # Test that -n0 without --pdb also works
+    config = pytester.parseconfigure(""-n0"")
+    check_options(config)
+    assert config.getopti",,
+chatcmpl-1e7c84cc7a6b27110853c3490d23cb5b,jackdewinter__pymarkdown-259,/workspace/jackdewinter__pymarkdown__0.9/test/test_markdown_nested_three_block_block.py,str_replace,other,"@pytest.mark.skip
+def test_nested_three_block_max_block_max_unordered_max_no_bq1():","@pytest.mark.gfm
+def test_nested_three_block_max_block_max_unordered_max_no_bq1():",,
+chatcmpl-3ed6bd51708ab176a786258f18024171,pre-commit__pre-commit-1359,/workspace/pre-commit__pre-commit__2.1/tests/util_test.py,str_replace,adds_content,"def test_CalledProcessError_str_nooutput():
+    error = CalledProcessError(1, ('exe',), 0, b'', b'')
+    assert str(error) == (
+        ""command: ('exe',)\n""
+        'return code: 1\n'
+        'expected return code: 0\n'
+        'stdout: (none)\n'
+        'stderr: (none)'
+    )
+
+","def test_CalledProcessError_str_nooutput():
+    error = CalledProcessError(1, ('exe',), 0, b'', b'')
+    assert str(error) == (
+        ""command: ('exe',)\n""
+        'return code: 1\n'
+        'expected return code: 0\n'
+        'stdout: (none)\n'
+        'stderr: (none)'
+    )
+
+
+def test_CalledProcessError_str_invalid_utf8():
+    """"""Test that CalledProcessError handles invalid UTF-8 bytes gracefully.""""""
+    # Test invalid UTF-8 bytes that would cause UnicodeDecodeError with strict decoding
+    invalid_stdout = b'output with invalid utf-8: \xe8'
+    invalid_stderr = b'error with invalid utf-8: \xe8\xef'
+    
+    error = CalledProcessError(1, ('exe',), 0, invalid_stdout, invalid_stderr)
+    result = str(error)
+    
+    # Should not raise UnicodeDecodeError and should contain expected conten",,
+chatcmpl-9d3e462c83c0a218f41e3c6a0b773df1,pypa__pip-11987,/workspace/pypa__pip__23.1/tests/unit/test_command_install.py,str_replace,adds_content,"class TestDecideUserInstall:
+    @mock.patch(""site.ENABLE_USER_SITE"", True)
+    @mock.patch(""pip._internal.commands.install.site_packages_writable"")
+    def test_prefix_and_target(self, sp_writable: mock.Mock) -> None:
+        sp_writable.return_value = False
+
+        assert decide_user_install(use_user_site=None, prefix_path=""foo"") is False
+
+        assert decide_user_install(use_user_site=None, target_dir=""bar"") is False
+
+    @pytest.mark.parametrize(
+        ""enable_user_site,site_packages_writable,result"",
+        [
+            (True, True, False),
+            (True, False, True),
+            (False, True, False),
+            (False, False, False),
+        ],
+    )
+    def test_most_cases(
+        self,
+        enable_user_site: bool,
+        site_packages_writable: bool,
+        resul","class TestDecideUserInstall:
+    @mock.patch(""site.ENABLE_USER_SITE"", True)
+    @mock.patch(""pip._internal.commands.install.site_packages_writable"")
+    def test_prefix_and_target(self, sp_writable: mock.Mock) -> None:
+        sp_writable.return_value = False
+
+        assert decide_user_install(use_user_site=None, prefix_path=""foo"") is False
+
+        assert decide_user_install(use_user_site=None, target_dir=""bar"") is False
+
+    @pytest.mark.parametrize(
+        ""enable_user_site,site_packages_writable,result"",
+        [
+            (True, True, False),
+            (True, False, True),
+            (False, True, False),
+            (False, False, False),
+        ],
+    )
+    def test_most_cases(
+        self,
+        enable_user_site: bool,
+        site_packages_writable: bool,
+        resul",,
+chatcmpl-a83f64a456e321a5f2a4a9335f1d4d6f,nipreps__nibabies-395,/workspace/nipreps__nibabies__24.0/nibabies/utils/tests/test_bids.py,str_replace,adds_content,"from pathlib import Path
+
+import pytest
+
+from nibabies.utils.bids import _get_age_from_tsv","from pathlib import Path
+
+import pytest
+
+from nibabies.utils.bids import _get_age_from_tsv, parse_bids_for_age_months",,
+chatcmpl-f076898fb53c31b2b912e467d5f1677e,conan-io__conan-3373,/workspace/conan-io__conan__1.6/conans/test/functional/scm_test.py,str_replace,changes_expectations,"    def test_excluded_repo_fies(self):
+        conanfile = base.format(url=""auto"", revision=""auto"")
+        conanfile = conanfile.replace(""short_paths = True"", ""short_paths = False"")
+        path, commit = create_local_git_repo({""myfile"": ""contents"",
+                                              ""ignored.pyc"": ""bin"",
+                                              "".gitignore"": ""*.pyc\n"",
+                                              ""myfile.txt"": ""My file!"",
+                                              ""conanfile.py"": conanfile}, branch=""my_release"")
+        self.client.current_folder = path
+        self._commit_contents()
+        self.client.runner('git remote add origin ""%s""' % path.replace(""\\"", ""/""), cwd=path)
+        self.client.run(""create . user/channel"")
+        self.assertIn(""Copy","    def test_excluded_repo_fies(self):
+        conanfile = base.format(url=""auto"", revision=""auto"")
+        conanfile = conanfile.replace(""short_paths = True"", ""short_paths = False"")
+        path, commit = create_local_git_repo({""myfile"": ""contents"",
+                                              ""ignored.pyc"": ""bin"",
+                                              "".gitignore"": ""*.pyc\n"",
+                                              ""myfile.txt"": ""My file!"",
+                                              ""conanfile.py"": conanfile}, branch=""my_release"")
+        self.client.current_folder = path
+        self._commit_contents()
+        self.client.runner('git remote add origin ""%s""' % path.replace(""\\"", ""/""), cwd=path)
+        self.client.run(""create . user/channel"")
+        self.assertIn(""Copy",,
+chatcmpl-fc1fb45777bc72b78952bd4cb90be663,wemake-services__wemake-python-styleguide-2500,/workspace/wemake-services__wemake-python-styleguide__0.16/tests/test_visitors/test_ast/test_complexity/test_overuses/test_overused_expressions.py,str_replace,other,"    # Unary nodes:
+    '-1',  # unary minus operator is raising when used with literal
+    '+some',  # unary plus always raises","    # Unary nodes:
+    '+some',  # unary plus always raises",,
+chatcmpl-366347d81a5d18c41e45bda0df6c5e24,tofunlp__lineflow-254,/workspace/tofunlp__lineflow__0.6/tests/test_core.py,str_replace,adds_content,"class IterableDatasetTestCase(TestCase):
+
+    def setUp(self):
+        self.base = range(100)
+        self.data = IterableDataset(iter(self.base))
+
+    def test_dunder_init(self):
+        self.assertIsNone(self.data._length)
+        self.assertFalse(self.data._computed)
+
+    def test_dunder_iter(self):
+        for _ in range(100):
+            for x, y in zip(self.data, self.base):
+                self.assertEqual(x, y)
+
+    def test_dunder_iter_after_prepare(self):
+        self.data._get_dataset()
+        for _ in range(100):
+            for x, y in zip(self.data, self.base):
+                self.assertEqual(x, y)
+
+    def test_dunder_len(self):
+        self.assertFalse(self.data._computed)
+        self.assertIsNone(self.data._length)
+        self.assertEqual(len(self.data), len(self.base)","class IterableDatasetTestCase(TestCase):
+
+    def setUp(self):
+        self.base = range(100)
+        self.data = IterableDataset(iter(self.base))
+
+    def test_dunder_init(self):
+        self.assertIsNone(self.data._length)
+        self.assertFalse(self.data._computed)
+
+    def test_dunder_iter(self):
+        for _ in range(100):
+            for x, y in zip(self.data, self.base):
+                self.assertEqual(x, y)
+
+    def test_dunder_iter_after_prepare(self):
+        self.data._get_dataset()
+        for _ in range(100):
+            for x, y in zip(self.data, self.base):
+                self.assertEqual(x, y)
+
+    def test_dunder_len(self):
+        self.assertFalse(self.data._computed)
+        self.assertIsNone(self.data._length)
+        self.assertEqual(len(self.data), len(self.base)",,
+chatcmpl-3ad22bc04295960dbd07f75eccad7ef3,sdispater__pendulum-593,/workspace/sdispater__pendulum__2.1/tests/duration/test_arithmetic.py,str_replace,adds_content,"def test_divide():
+    it = pendulum.duration(days=2, seconds=34, microseconds=522222)
+    mul = it / 2
+
+    assert isinstance(mul, pendulum.Duration)
+    assert_duration(mul, 0, 0, 0, 1, 0, 0, 17, 261111)
+
+    it = pendulum.duration(days=2, seconds=35, microseconds=522222)
+    mul = it / 2
+
+    assert isinstance(mul, pendulum.Duration)
+    assert_duration(mul, 0, 0, 0, 1, 0, 0, 17, 761111)
+
+    it = pendulum.duration(years=2, months=4, days=2, seconds=35, microseconds=522222)
+    mul = it / 2
+
+    assert isinstance(mul, pendulum.Duration)
+    assert_duration(mul, 1, 2, 0, 1, 0, 0, 17, 761111)","def test_divide():
+    it = pendulum.duration(days=2, seconds=34, microseconds=522222)
+    mul = it / 2
+
+    assert isinstance(mul, pendulum.Duration)
+    assert_duration(mul, 0, 0, 0, 1, 0, 0, 17, 261111)
+
+    it = pendulum.duration(days=2, seconds=35, microseconds=522222)
+    mul = it / 2
+
+    assert isinstance(mul, pendulum.Duration)
+    assert_duration(mul, 0, 0, 0, 1, 0, 0, 17, 761111)
+
+    it = pendulum.duration(years=2, months=4, days=2, seconds=35, microseconds=522222)
+    mul = it / 2
+
+    assert isinstance(mul, pendulum.Duration)
+    assert_duration(mul, 1, 2, 0, 1, 0, 0, 17, 761111)
+
+
+def test_divide_by_float():
+    # Test basic float division (issue reproduction)
+    it = pendulum.duration(hours=4, minutes=5)
+    result = it / 1.1
+
+    assert isinstance(result, pendulum.Duratio",,
+chatcmpl-8aef125ef8246c1616214e6c2eaf862a,PostHog__posthog-python-32,/workspace/PostHog__posthog-python__1.3/posthog/test/test_module.py,str_replace,adds_content,"import unittest
+
+import posthog
+
+
+class TestModule(unittest.TestCase):
+    def failed(self):
+        self.failed = True
+
+    def setUp(self):
+        self.failed = False
+        posthog.api_key = ""testsecret""
+        posthog.on_error = self.failed
+
+    def test_no_api_key(self):
+        posthog.api_key = None
+        self.assertRaises(Exception, posthog.capture)
+
+    def test_no_host(self):
+        posthog.host = None
+        self.assertRaises(Exception, posthog.capture)
+
+    def test_track(self):
+        posthog.capture(""distinct_id"", ""python module event"")
+        posthog.flush()
+
+    def test_identify(self):
+        posthog.identify(""distinct_id"", {""email"": ""user@email.com""})
+        posthog.flush()
+
+    def test_alias(self):
+        posthog.alias(""previousId"", ""distinct_id"")
+        po","import unittest
+
+import posthog
+
+
+class TestModule(unittest.TestCase):
+    def failed(self):
+        self.failed = True
+
+    def setUp(self):
+        self.failed = False
+        posthog.api_key = ""testsecret""
+        posthog.on_error = self.failed
+
+    def test_no_api_key(self):
+        posthog.api_key = None
+        self.assertRaises(Exception, posthog.capture)
+
+    def test_no_host(self):
+        posthog.host = None
+        self.assertRaises(Exception, posthog.capture)
+
+    def test_track(self):
+        posthog.capture(""distinct_id"", ""python module event"")
+        posthog.flush()
+
+    def test_identify(self):
+        posthog.identify(""distinct_id"", {""email"": ""user@email.com""})
+        posthog.flush()
+
+    def test_alias(self):
+        posthog.alias(""previousId"", ""distinct_id"")
+        po",,
+chatcmpl-53ac5ab2e2703220aef69f9e9e751e84,linkedin__shiv-94,/workspace/linkedin__shiv__unknown/test/test_bootstrap.py,str_replace,adds_content,"    def test_lock(self):
+        with FileLock(""lockfile"") as f:
+            assert f.is_locked
+
+        assert not f.is_locked","    def test_lock(self):
+        with FileLock(""lockfile"") as f:
+            assert f.is_locked
+
+        assert not f.is_locked
+
+    def test_lock_creates_directory(self, tmpdir):
+        """"""Test that FileLock creates parent directory if it doesn't exist.""""""
+        # Create a nested path where parent directories don't exist
+        lock_path = tmpdir / ""nonexistent"" / ""subdir"" / ""test.lock""
+        
+        # Ensure the parent directory doesn't exist initially
+        assert not lock_path.parent.exists()
+        
+        # Acquire the lock - this should create the directory structure
+        with FileLock(lock_path) as f:
+            assert f.is_locked
+            # Directory should now exist
+            assert lock_path.parent.exists()
+
+        assert not f.is_locked",,
+chatcmpl-b16b09ef6608e840c5abd09c556a4ee3,networkx__networkx-6760,/workspace/networkx__networkx__3.1/networkx/algorithms/shortest_paths/tests/test_weighted.py,str_replace,changes_expectations,"class TestJohnsonAlgorithm(WeightedTestBase):
+    def test_single_node_graph(self):
+        with pytest.raises(nx.NetworkXError):
+            G = nx.DiGraph()
+            G.add_node(0)
+            nx.johnson(G)","class TestJohnsonAlgorithm(WeightedTestBase):
+    def test_single_node_graph(self):
+        G = nx.DiGraph()
+        G.add_node(0)
+        result = nx.johnson(G)
+        assert result == {0: {0: [0]}}",,
+chatcmpl-3b48904660ee55d31e3f48338090ec00,pre-commit__pre-commit-hooks-175,/workspace/pre-commit__pre-commit-hooks__0.7/test_file.py,rm,removes_checks,,,,
+chatcmpl-167a09c535fd5b22275dcf13354f7e82,stfc__PSyclone-834,/workspace/stfc__PSyclone__1.9/src/psyclone/tests/psyir/frontend/fparser2_test.py,str_replace,other,"        ('x = log(a)', UnaryOperation, UnaryOperation.Operator.LOG),
+        ('x = log10(a)', UnaryOperation, UnaryOperation.Operator.LOG10),
+        ('x = mod(a, b)', BinaryOperation, BinaryOperation.Operator.REM),","        ('x = log(a)', UnaryOperation, UnaryOperation.Operator.LOG),
+        ('x = log10(a)', UnaryOperation, UnaryOperation.Operator.LOG10),
+        ('ix = nint(a)', UnaryOperation, UnaryOperation.Operator.NINT),
+        ('x = mod(a, b)', BinaryOperation, BinaryOperation.Operator.REM),",,
+chatcmpl-34ce77788e223aec534be48937fc295c,googleapis__python-firestore-254,/workspace/googleapis__python-firestore__2.0/tests/unit/v1/test_base_client.py,str_replace,other,        mock_insecure_channel.assert_called_once_with(host=emulator_host),"        mock_insecure_channel.assert_called_once_with(host=emulator_host, credentials=client._credentials)",,
+chatcmpl-9c8bcccd15ce2eba41551fcc88cf9ee1,palantir__python-language-server-211,/workspace/palantir__python-language-server__0.13/test/plugins/test_pycodestyle_lint.py,str_replace,other,"    # Ignore both warnings
+    config.update({'plugins': {'pycodestyle': {'ignore': ['W191', 'W391']}}})
+    # And make sure we get neither
+    assert not [d for d in diags if d['code'] == 'W191']
+    assert not [d for d in diags if d['code'] == 'W391']","    # Ignore both warnings
+    config.update({'plugins': {'pycodestyle': {'ignore': ['W191', 'W391']}}})
+    # And make sure we get neither
+    diags = pycodestyle_lint.pyls_lint(config, doc)
+    assert not [d for d in diags if d['code'] == 'W191']
+    assert not [d for d in diags if d['code'] == 'W391']",,
+chatcmpl-4c1111756ec0efe3fd923191cac41942,eyurtsev__kor-306,/workspace/eyurtsev__kor__1.0/tests/extraction/test_extraction_with_chain.py,str_replace,other,"""""""Test that the extraction chain works as expected.""""""
+from typing import Any, Mapping, Optional
+
+import langchain
+import pytest
+from langchain.chains import LLMChain
+from langchain_core.prompts import PromptTemplate
+
+from kor.encoders import CSVEncoder, JSONEncoder
+from kor.extraction import create_extraction_chain
+from kor.nodes import Object, Text
+from tests.utils import ToyChatModel","""""""Test that the extraction chain works as expected.""""""
+from typing import Any, Mapping, Optional
+
+import langchain
+import pytest
+from langchain_core.prompts import PromptTemplate
+
+from kor.encoders import CSVEncoder, JSONEncoder
+from kor.extraction import create_extraction_chain
+from kor.nodes import Object, Text
+from tests.utils import ToyChatModel",,
+chatcmpl-dcfcedfbad4050efa023b2f819438a90,bridgecrewio__checkov-616,/workspace/bridgecrewio__checkov__1.0/tests/terraform/checks/resource/gcp/test_GKEBasicAuth.py,str_replace,adds_content,"    def test_success(self):
+        resource_conf = {'name': ['google_cluster'], 'monitoring_service': ['monitoring.googleapis.com'], 'master_authorized_networks_config': [{}], 'master_auth': [{'client_certificate_config': [{'issue_client_certificate': [False]}]}]}
+        scan_result = check.scan_resource_conf(conf=resource_conf)
+        self.assertEqual(CheckResult.PASSED, scan_result)","    def test_success(self):
+        resource_conf = {'name': ['google_cluster'], 'monitoring_service': ['monitoring.googleapis.com'], 'master_authorized_networks_config': [{}], 'master_auth': [{'client_certificate_config': [{'issue_client_certificate': [False]}]}]}
+        scan_result = check.scan_resource_conf(conf=resource_conf)
+        self.assertEqual(CheckResult.PASSED, scan_result)
+
+    def test_success_empty_credentials(self):
+        """"""Test for empty username/password which should pass (fixes false positive)""""""
+        resource_conf = {'name': ['cluster-test'], 'location': ['europe-west1-c'], 'provider': ['google-beta'], 
+                         'remove_default_node_pool': [True], 'initial_node_count': [1], 'enable_shielded_nodes': [True],
+                         'release_channe",,
+chatcmpl-5b44bba6c713dd176d2627f26d3b8402,repobee__repobee-457,/workspace/repobee__repobee__3.0/tests/unit_tests/repobee/conftest.py,str_replace,other,"EXPECTED_ENV_VARIABLES = [
+    _repobee.constants.TOKEN_ENV,
+    _repobee.constants.TOKEN_ENV_OLD,
+    ""REPOBEE_NO_VERIFY_SSL"",
+]","EXPECTED_ENV_VARIABLES = [
+    _repobee.constants.TOKEN_ENV,
+    ""REPOBEE_NO_VERIFY_SSL"",
+]",,
+chatcmpl-bc39fa241dae3f13302b2ddb364e7492,PyCQA__doc8-46,/workspace/PyCQA__doc8__0.8/doc8/tests/test_main.py,str_replace,other,"OUTPUT_CMD_VERBOSE = """"""\
+Scanning...
+  Selecting '{path}/invalid.rst'
+Validating...
+Validating {path}/invalid.rst (ascii, 10 chars, 1 lines)
+  Running check 'doc8.checks.CheckValidity'
+  Running check 'doc8.checks.CheckTrailingWhitespace'
+    - {path}/invalid.rst:1: D002 Trailing whitespace
+  Running check 'doc8.checks.CheckIndentationNoTab'
+  Running check 'doc8.checks.CheckCarriageReturn'
+  Running check 'doc8.checks.CheckMaxLineLength'
+  Running check 'doc8.checks.CheckNewlineEndOfFile'
+    - {path}/invalid.rst:1: D005 No newline at end of file
+========
+Total files scanned = 1
+Total files ignored = 0
+Total accumulated errors = 2
+Detailed error counts:
+    - doc8.checks.CheckCarriageReturn = 0
+    - doc8.checks.CheckIndentationNoTab = 0
+    - doc8.checks.CheckMaxLineLength = 0
+    - doc","OUTPUT_CMD_VERBOSE = """"""\
+Scanning...
+  Selecting '{path}/invalid.rst'
+Validating...
+Validating {path}/invalid.rst (utf-8, 10 chars, 1 lines)
+  Running check 'doc8.checks.CheckValidity'
+  Running check 'doc8.checks.CheckTrailingWhitespace'
+    - {path}/invalid.rst:1: D002 Trailing whitespace
+  Running check 'doc8.checks.CheckIndentationNoTab'
+  Running check 'doc8.checks.CheckCarriageReturn'
+  Running check 'doc8.checks.CheckMaxLineLength'
+  Running check 'doc8.checks.CheckNewlineEndOfFile'
+    - {path}/invalid.rst:1: D005 No newline at end of file
+========
+Total files scanned = 1
+Total files ignored = 0
+Total accumulated errors = 2
+Detailed error counts:
+    - doc8.checks.CheckCarriageReturn = 0
+    - doc8.checks.CheckIndentationNoTab = 0
+    - doc8.checks.CheckMaxLineLength = 0
+    - doc",,
+chatcmpl-f3c0e256da37876a43f68b3500a314ec,googleapis__proto-plus-python-348,/workspace/googleapis__proto-plus-python__1.22/tests/test_modules.py,str_replace,changes_expectations,"# Copyright 2018 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the ""License"");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an ""AS IS"" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from unittest import mock
+import inspect
+import sys
+
+from google.protobuf import wrappers_pb2
+
+import proto
+
+
+def test_module_package():
+    sys.modules[__name__].__protobuf__ = proto.module(package=""spam.eggs.v1"")
+    try:
+","# Copyright 2018 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the ""License"");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an ""AS IS"" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from unittest import mock
+import inspect
+import sys
+
+from google.protobuf import wrappers_pb2
+
+import proto
+
+
+def test_module_package():
+    sys.modules[__name__].__protobuf__ = proto.module(package=""spam.eggs.v1"")
+    try:
+",,
+chatcmpl-c441664ea26036ac0a33edf590f3ef94,juju__python-libjuju-582,/workspace/juju__python-libjuju__2.9/tests/unit/test_constraints.py,str_replace,adds_content,"    def test_normalize_val(self):
+        _ = constraints.normalize_value
+
+        self.assertEqual(_(""10G""), 10 * 1024)
+        self.assertEqual(_(""10M""), 10)
+        self.assertEqual(_(""10""), 10)
+        self.assertEqual(_(""foo,bar""), ""foo,bar"")","    def test_normalize_val(self):
+        _ = constraints.normalize_value
+
+        self.assertEqual(_(""10G""), 10 * 1024)
+        self.assertEqual(_(""10M""), 10)
+        self.assertEqual(_(""10""), 10)
+        self.assertEqual(_(""foo,bar""), ""foo,bar"")
+
+    def test_normalize_boolean_val(self):
+        _ = constraints.normalize_value
+
+        self.assertEqual(_(""true""), True)
+        self.assertEqual(_(""false""), False)
+        self.assertEqual(_(""True""), True)
+        self.assertEqual(_(""False""), False)
+        self.assertEqual(_(""TRUE""), True)
+        self.assertEqual(_(""FALSE""), False)
+        self.assertEqual(_("" true ""), True)
+        self.assertEqual(_("" false ""), False)",,
+chatcmpl-14491a103bb22edae0a4d8f7bf7fdf13,robotframework__SeleniumLibrary-1312,/workspace/robotframework__SeleniumLibrary__3.3/utest/test/keywords/test_cookie.py,str_replace,adds_content,"import unittest
+
+from mockito import mock, unstub, verify
+
+from SeleniumLibrary.keywords import CookieKeywords","from datetime import datetime
+import unittest
+
+from mockito import mock, unstub, verify
+
+from SeleniumLibrary.keywords import CookieKeywords
+from SeleniumLibrary.keywords.cookie import CookieInformation",,
+chatcmpl-93cae73ee6a62af0f054062659028bbb,aws__aws-cli-7413,/workspace/aws__aws-cli__1.27/tests/unit/test_help.py,str_replace,changes_expectations,"    @skip_if_windows('Requires posix system.')
+    def test_no_groff_exists(self):
+        renderer = FakePosixHelpRenderer()
+        renderer.exists_on_path['groff'] = False
+        expected_error = 'Could not find executable named ""groff""'
+        with self.assertRaisesRegex(ExecutableNotFoundError, expected_error):
+            renderer.render('foo')","    @skip_if_windows('Requires posix system.')
+    def test_no_groff_or_mandoc_exists(self):
+        renderer = FakePosixHelpRenderer()
+        renderer.exists_on_path['groff'] = False
+        renderer.exists_on_path['mandoc'] = False
+        expected_error = 'Could not find executable named ""groff or mandoc""'
+        with self.assertRaisesRegex(ExecutableNotFoundError, expected_error):
+            renderer.render('foo')",,
+chatcmpl-fb4e63badfbf651c6ecec7c0a6de0923,planetlabs__planet-client-python-129,/workspace/planetlabs__planet-client-python__1.1/tests/test_v1_cli.py,str_replace,other,"    assert_failure(
+        filt('--number-in a a'),
+        '""--number-in"": invalid value: a'
+    )","    assert_failure(
+        filt('--number-in a a'),
+        ""Invalid value for '--number-in': invalid value: a""
+    )",,
+chatcmpl-5c37b226bf682885b671b14b2e103d47,tox-dev__tox-990,/workspace/tox-dev__tox__3.3/tests/unit/test_skip_factor_levels.py,rm,removes_checks,,,,
+chatcmpl-20c7cf4db5d7e063b8419f42a1ee5c97,iterative__dvc-1505,/workspace/iterative__dvc__0.23/tests/test_move.py,str_replace,adds_content,"import os
+
+from dvc.main import main
+from dvc.exceptions import DvcException, MoveNotDataSourceError
+from dvc.stage import Stage
+
+from tests.basic_env import TestDvc
+from tests.test_repro import TestRepro
+
+
+class TestMove(TestDvc):
+    def test(self):
+        dst = self.FOO + '1'
+        self.dvc.add(self.FOO)
+        self.dvc.move(self.FOO, dst)
+
+        self.assertFalse(os.path.isfile(self.FOO))
+        self.assertTrue(os.path.isfile(dst))
+
+
+class TestMoveNonExistentFile(TestDvc):
+    def test(self):
+        with self.assertRaises(DvcException):
+            self.dvc.move('non_existent_file', 'dst')
+
+
+class TestMoveDirectory(TestDvc):
+    def test(self):
+        dst = 'dst'
+        stages = self.dvc.add(self.DATA_DIR)
+        self.assertEqual(len(stages), 1)
+        self.assertTrue(stages","import os
+
+from dvc.main import main
+from dvc.exceptions import DvcException, MoveNotDataSourceError
+from dvc.stage import Stage
+
+from tests.basic_env import TestDvc
+from tests.test_repro import TestRepro
+
+
+class TestMove(TestDvc):
+    def test(self):
+        dst = self.FOO + '1'
+        self.dvc.add(self.FOO)
+        self.dvc.move(self.FOO, dst)
+
+        self.assertFalse(os.path.isfile(self.FOO))
+        self.assertTrue(os.path.isfile(dst))
+
+
+class TestMoveNonExistentFile(TestDvc):
+    def test(self):
+        with self.assertRaises(DvcException):
+            self.dvc.move('non_existent_file', 'dst')
+
+
+class TestMoveDirectory(TestDvc):
+    def test(self):
+        dst = 'dst'
+        stages = self.dvc.add(self.DATA_DIR)
+        self.assertEqual(len(stages), 1)
+        self.assertTrue(stages",,
+chatcmpl-010b180c4b4f7f8ccb08accc91ab16e3,pypa__setuptools_scm-505,/workspace/pypa__setuptools_scm__4.1/testing/conftest.py,str_replace,other,"@pytest.yield_fixture(autouse=True)
+def debug_mode():
+    from setuptools_scm import utils
+
+    utils.DEBUG = True
+    yield
+    utils.DEBUG = False","@pytest.fixture(autouse=True)
+def debug_mode():
+    from setuptools_scm import utils
+
+    utils.DEBUG = True
+    yield
+    utils.DEBUG = False",,
+chatcmpl-8f98b9b97f554c0aeb38b1a032e4ca4c,RDFLib__rdflib-2112,/workspace/RDFLib__rdflib__6.2/test/test_store/test_store_sparqlstore.py,str_replace,other,"        elif self.path == ""/update"" or self.path == ""/update?"":
+            if self.headers.get(""Content-Type"") == ""application/sparql-update"":
+                pass
+            elif (
+                self.headers.get(""Content-Type"") == ""application/x-www-form-urlencoded""
+            ):
+                pass
+            else:
+                self.send_response(406, ""Not Acceptable"")
+                self.end_headers()","        elif self.path == ""/update"" or self.path == ""/update?"":
+            content_type = self.headers.get(""Content-Type"", """")
+            # Parse media type to handle parameters like charset
+            media_type = content_type.split(';')[0].strip()
+            if media_type == ""application/sparql-update"":
+                pass
+            elif media_type == ""application/x-www-form-urlencoded"":
+                pass
+            else:
+                self.send_response(406, ""Not Acceptable"")
+                self.end_headers()",,
+chatcmpl-15540e559756a1e9a04795f47a47a0fe,glotzerlab__signac-877,/workspace/glotzerlab__signac__1.8/tests/test_job.py,str_replace,other,import signac.config,import signac._config as config,,
+chatcmpl-b653ae06e6ebd0282ef0f71ac7dbff1a,tophat__syrupy-768,/workspace/tophat__syrupy__4.0/test_no_snapshots.py,rm,removes_checks,,,,
+chatcmpl-874ce6ffd451e2b96421f8677444507c,encode__typesystem-122,/workspace/encode__typesystem__0.4/tests/test_schemas.py,str_replace,other,"    assert schema == {
+        ""type"": ""object"",
+        ""properties"": {
+            ""title"": {""type"": ""string"", ""minLength"": 1, ""maxLength"": 100},
+            ""release_date"": {""type"": ""string"", ""minLength"": 1, ""format"": ""date""},
+            ""artist"": {""$ref"": ""#/components/schemas/Artist""},
+        },
+        ""required"": [""title"", ""release_date"", ""artist""],
+        ""definitions"": {
+            ""Artist"": {
+                ""type"": ""object"",
+                ""properties"": {
+                    ""name"": {""type"": ""string"", ""minLength"": 1, ""maxLength"": 100}
+                },
+                ""required"": [""name""],
+            }
+        },
+    }","    assert schema == {
+        ""type"": ""object"",
+        ""properties"": {
+            ""title"": {""type"": ""string"", ""minLength"": 1, ""maxLength"": 100},
+            ""release_date"": {""type"": ""string"", ""minLength"": 1, ""format"": ""date""},
+            ""artist"": {""$ref"": ""#/components/schemas/Artist""},
+        },
+        ""required"": [""title"", ""release_date"", ""artist""],
+        ""components"": {
+            ""schemas"": {
+                ""Artist"": {
+                    ""type"": ""object"",
+                    ""properties"": {
+                        ""name"": {""type"": ""string"", ""minLength"": 1, ""maxLength"": 100}
+                    },
+                    ""required"": [""name""],
+                }
+            }
+        },
+    }",,
+chatcmpl-664ec88b18590ef33fca58fbc3ddd1cb,tableau__server-client-python-109,/workspace/tableau__server-client-python__0.2/test/test_user.py,str_replace,changes_expectations,"        self.assertEqual(0, pagination_item.total_available)
+        self.assertEqual(set(), all_users)","        self.assertEqual(0, pagination_item.total_available)
+        self.assertEqual([], all_users)",,
+chatcmpl-c7d78c274e7efb7d72c625680c852646,simphony__simphony-remote-117,/workspace/simphony__simphony-remote__0.3/tests/restmodel/test_container.py,str_replace,other,"        app.command_line_config = Mock()
+        app.command_line_config.base_url = ""http://127.0.0.1:8000/""","        app.command_line_config = Mock()
+        app.command_line_config.base_urlpath = ""/user/testuser/""",,
+chatcmpl-737851cdb2cdaec470fedc04df5e97a9,beetbox__confuse-78,/workspace/beetbox__confuse__1.1/test/test_valid.py,str_replace,changes_expectations,"    def test_float_type_as_tempalte(self):
+        typ = confuse.as_template(float)
+        self.assertIsInstance(typ, confuse.Number)
+        self.assertEqual(typ.default, confuse.REQUIRED)
+
+    def test_none_as_template(self):","    def test_float_type_as_tempalte(self):
+        typ = confuse.as_template(float)
+        self.assertIsInstance(typ, confuse.Number)
+        self.assertEqual(typ.default, confuse.REQUIRED)
+
+    def test_concrete_float_as_template(self):
+        typ = confuse.as_template(0.5)
+        self.assertIsInstance(typ, confuse.Number)
+        self.assertEqual(typ.default, 0.5)
+
+    def test_concrete_negative_float_as_template(self):
+        typ = confuse.as_template(-3.14)
+        self.assertIsInstance(typ, confuse.Number)
+        self.assertEqual(typ.default, -3.14)
+
+    def test_concrete_zero_float_as_template(self):
+        typ = confuse.as_template(0.0)
+        self.assertIsInstance(typ, confuse.Number)
+        self.assertEqual(typ.default, 0.0)
+
+    def test_none_as_template(self):",,
+chatcmpl-f8cffda26d929c37d8784b445aa141c4,Duke-GCB__lando-173,/workspace/Duke-GCB__lando__0.9/lando/k8s/tests/test_jobmanager.py,str_replace,other,"        expected_bash_command = 'cwltool --tmp-outdir-prefix /bespin/tmpout/ ' \
+                                '--outdir /bespin/output-data/results/ ' \
+                                '--max-ram 1G --max-cores 2 ' \
+                                '--usage-report /bespin/output-data/job-51-jpb-resource-usage.json ' \
+                                '/bespin/job-data/workflow/someurl ' \
+                                '/bespin/job-data/job-order.json ' \
+                                '>/bespin/output-data/bespin-workflow-output.json ' \
+                                '2>/bespin/output-data/bespin-workflow-output.log'","        expected_bash_command = 'cwltool --tmp-outdir-prefix /bespin/tmpout/ ' \
+                                '--outdir /bespin/output-data/results/ ' \
+                                '--max-ram 1G --max-cores 2 ' \
+                                '--usage-report /bespin/output-data/job-51-jpb-resource-usage.json ' \
+                                '/bespin/job-data/workflow/someurl ' \
+                                '/bespin/job-data/job-order.json ' \
+                                '>/bespin/output-data/bespin-workflow-output.json ' \
+                                '2> >(tee /bespin/output-data/bespin-workflow-output.log >&2)'",,
+chatcmpl-ef08bf59f48cee6349246146699b4610,juju__python-libjuju-1054,/workspace/juju__python-libjuju__3.5/tests/unit/test_constraints.py,str_replace,other,"        self.assertEqual(
+            _(""mem=10G zones=bar,baz tags=tag1 spaces=space1,space2""),
+            {""mem"": 10 * 1024,
+             ""zones"": ""bar,baz"",
+             ""tags"": [""tag1""],
+             ""spaces"": [""space1"", ""space2""]}
+        )","        self.assertEqual(
+            _(""mem=10G zones=bar,baz tags=tag1 spaces=space1,space2""),
+            {""mem"": 10 * 1024,
+             ""zones"": [""bar"", ""baz""],
+             ""tags"": [""tag1""],
+             ""spaces"": [""space1"", ""space2""]}
+        )",,
+chatcmpl-177857e42518ae6ccec715852b21671f,srsudar__eg-88,/workspace/srsudar__eg__1.2/test/config_test.py,str_replace,other,"    def isfile_side_effect(file_name):
+      if cli_path and file_name == cli_path + '_expanded':
+        return cli_config_exists
+      if file_name == os.path.join('~', '.egrc_expanded'):
+        return home_config_exists
+      if file_name == os.path.join(xdg_dir_variable, 'eg', 'egrc_expanded'):
+        # ${XDG_DIR_HOME}/eg/egrc
+        return xdg_config_exists
+      return False","    def isfile_side_effect(file_name):
+      if cli_path and file_name == cli_path + '_expanded':
+        return cli_config_exists
+      if file_name == os.path.join('~', '.egrc_expanded'):
+        return home_config_exists
+      # Handle XDG path checking - either explicit or default ~/.config
+      xdg_path_to_check = None
+      if xdg_dir_variable:
+        xdg_path_to_check = os.path.join(xdg_dir_variable, 'eg', 'egrc_expanded')
+      else:
+        # When XDG_CONFIG_HOME is not set, check the default path ~/.config/eg/egrc
+        xdg_path_to_check = os.path.join('~', '.config', 'eg', 'egrc_expanded')
+      
+      if file_name == xdg_path_to_check:
+        return xdg_config_exists
+      return False",,
+chatcmpl-5d871497aa74f7099284e1e941e7117a,serge-sans-paille__gast-50,/workspace/serge-sans-paille__gast__0.4/tests/test_compat.py,str_replace,other,"            def test_FormattedValue(self):
+                code = 'e = 1; f""{e}""'
+                tree = gast.parse(code)
+                compile(gast.gast_to_ast(tree), '<test>', 'exec')
+                norm = (""Module(body=[Assign(targets=[Name(id='e', ctx=Store()""
+                        "", annotation=None, type_comment=None""
+                        "")], value=Constant(value=1, kind=None)), Expr(value=""
+                        ""JoinedStr(values=[FormattedValue(value=Name(id='e', ""
+                        ""ctx=Load(), annotation=None, type_comment=None), ""
+                        ""conversion=-1, format_spec=None)]))], ""
+                        ""type_ignores=[])"")
+                self.assertEqual(gast.dump(tree), norm)","            def test_FormattedValue(self):
+                code = 'e = 1; f""{e}""'
+                tree = gast.parse(code)
+                compile(gast.gast_to_ast(tree), '<test>', 'exec')
+                norm = (""Module(body=[Assign(targets=[Name(id='e', ctx=Store()""
+                        "", annotation=None, type_comment=None""
+                        "")], value=Constant(value=1, kind=None), type_comment=None), Expr(value=""
+                        ""JoinedStr(values=[FormattedValue(value=Name(id='e', ""
+                        ""ctx=Load(), annotation=None, type_comment=None), ""
+                        ""conversion=-1, format_spec=None)]))], ""
+                        ""type_ignores=[])"")
+                self.assertEqual(gast.dump(tree), norm)",,
+chatcmpl-89df2c2edd1733554da2ced209c696fe,vertica__vertica-python-372,/workspace/vertica__vertica-python__0.10/vertica_python/tests/unit_tests/test_sql_literal.py,str_replace,adds_content,"    def test_default_adapters(self):
+        cursor = Cursor(None, self.logger)
+        # None
+        self.assertEqual(cursor.object_to_sql_literal(None), ""NULL"")
+        # Boolean
+        self.assertEqual(cursor.object_to_sql_literal(True), ""True"")
+        self.assertEqual(cursor.object_to_sql_literal(False), ""False"")
+        # Numeric
+        self.assertEqual(cursor.object_to_sql_literal(123), ""123"")
+        self.assertEqual(cursor.object_to_sql_literal(123.45), ""123.45"")
+        self.assertEqual(cursor.object_to_sql_literal(Decimal(""10.00000"")), ""10.00000"")
+        # UUID
+        self.assertEqual(cursor.object_to_sql_literal(
+            UUID('00010203-0405-0607-0809-0a0b0c0d0e0f')),
+            ""'00010203-0405-0607-0809-0a0b0c0d0e0f'"")
+        # Time
+        self.assertEqual(cursor.ob","    def test_default_adapters(self):
+        cursor = Cursor(None, self.logger)
+        # None
+        self.assertEqual(cursor.object_to_sql_literal(None), ""NULL"")
+        # Boolean
+        self.assertEqual(cursor.object_to_sql_literal(True), ""True"")
+        self.assertEqual(cursor.object_to_sql_literal(False), ""False"")
+        # Numeric
+        self.assertEqual(cursor.object_to_sql_literal(123), ""123"")
+        self.assertEqual(cursor.object_to_sql_literal(123.45), ""123.45"")
+        self.assertEqual(cursor.object_to_sql_literal(Decimal(""10.00000"")), ""10.00000"")
+        # UUID
+        self.assertEqual(cursor.object_to_sql_literal(
+            UUID('00010203-0405-0607-0809-0a0b0c0d0e0f')),
+            ""'00010203-0405-0607-0809-0a0b0c0d0e0f'"")
+        # Time
+        self.assertEqual(cursor.ob",,
+chatcmpl-8814fd6af1877008a6ea460fb86a3fc8,tox-dev__tox-1961,/workspace/tox-dev__tox__3.23/tests/config/loader/ini/replace/test_replace_posargs.py,str_replace,adds_content,"@pytest.mark.parametrize(
+    (""value"", ""result""),
+    [
+        (""[]-{posargs}"", ""foo-foo""),
+        (""{posargs}-[]"", ""foo-foo""),
+    ],
+)
+def test_replace_mixed_brackets_and_braces(replace_one: ReplaceOne, value: str, result: str) -> None:
+    outcome = replace_one(value, [""foo""])
+    assert result == outcome","@pytest.mark.parametrize(
+    (""value"", ""result""),
+    [
+        (""[]-{posargs}"", ""foo-foo""),
+        (""{posargs}-[]"", ""foo-foo""),
+    ],
+)
+def test_replace_mixed_brackets_and_braces(replace_one: ReplaceOne, value: str, result: str) -> None:
+    outcome = replace_one(value, [""foo""])
+    assert result == outcome
+
+
+@pytest.mark.parametrize(
+    (""value"", ""posargs"", ""result""),
+    [
+        (r""\{posargs} {posargs}"", [""foo""], ""{posargs} foo""),
+        (r""\{first} \{second} {posargs}"", [""value""], ""{first} {second} value""),
+        (r""{posargs} \{posargs}"", [""test""], ""test {posargs}""),
+        (r""before \{posargs} middle {posargs} end"", [""data""], ""before {posargs} middle data end""),
+        (r""\{posargs} {posargs}"", [], ""{posargs} ""),  # empty posargs
+    ],
+)
+def test_replace_escaped_then_unesc",,
+chatcmpl-639058fc7e4d0a1d6a36bdc00d7983f1,dfm__emcee-295,/workspace/dfm__emcee__3.02/emcee/tests/unit/test_sampler.py,str_replace,changes_expectations,"        # Check the shapes.
+        assert sampler.chain.shape == (nwalkers, nsteps, ndim), \
+            ""incorrect coordinate dimensions""
+        assert sampler.get_chain().shape == (nsteps, nwalkers, ndim), \
+            ""incorrect coordinate dimensions""
+        assert sampler.lnprobability.shape == (nsteps, nwalkers), \
+            ""incorrect probability dimensions""","        # Check the shapes.
+        assert sampler.chain.shape == (nwalkers, nsteps, ndim), \
+            ""incorrect coordinate dimensions""
+        assert sampler.get_chain().shape == (nsteps, nwalkers, ndim), \
+            ""incorrect coordinate dimensions""
+        assert sampler.lnprobability.shape == (nwalkers, nsteps), \
+            ""incorrect probability dimensions""",,
+chatcmpl-091255e8c6e9ee1461618e1a0160a651,oauthlib__oauthlib-680,/workspace/oauthlib__oauthlib__3.0/tests/oauth2/rfc6749/test_parameters.py,str_replace,changes_expectations,"    def test_grant_response(self):
+        """"""Verify correct parameter parsing and validation for auth code responses.""""""
+        params = parse_authorization_code_response(self.grant_response)
+        self.assertEqual(params, self.grant_dict)
+        params = parse_authorization_code_response(self.grant_response, state=self.state)
+        self.assertEqual(params, self.grant_dict)
+
+        self.assertRaises(MissingCodeError, parse_authorization_code_response,
+                self.error_nocode)
+        self.assertRaises(MissingCodeError, parse_authorization_code_response,
+                self.error_response)
+        self.assertRaises(MismatchingStateError, parse_authorization_code_response,
+                self.error_nostate, state=self.state)
+        self.assertRaises(MismatchingStateError","    def test_grant_response(self):
+        """"""Verify correct parameter parsing and validation for auth code responses.""""""
+        params = parse_authorization_code_response(self.grant_response)
+        self.assertEqual(params, self.grant_dict)
+        params = parse_authorization_code_response(self.grant_response, state=self.state)
+        self.assertEqual(params, self.grant_dict)
+
+        self.assertRaises(MissingCodeError, parse_authorization_code_response,
+                self.error_nocode)
+        self.assertRaises(AccessDeniedError, parse_authorization_code_response,
+                self.error_response)
+        self.assertRaises(MismatchingStateError, parse_authorization_code_response,
+                self.error_nostate, state=self.state)
+        self.assertRaises(MismatchingStateErro",,
+chatcmpl-ecc2fbca2ed1412427ec2c966710d737,XKNX__xknx-406,/workspace/XKNX__xknx__0.14/test/devices_tests/weather_test.py,str_replace,changes_expectations,"    def test_pressure(self):
+        """"""Test resolve state with pressure.""""""
+        xknx = XKNX(loop=self.loop)
+        weather = Weather(name=""weather"", xknx=xknx, group_address_air_pressure=""1/3/4"")
+        weather._air_pressure.payload = DPTArray(
+            (
+                0xC5,
+                0xE6,
+                0xE6,
+                0x63,
+            )
+        )
+
+        self.assertEqual(weather.air_pressure, -7388.79833984375)
+        self.assertEqual(weather._air_pressure.unit_of_measurement, ""Pa"")
+        self.assertEqual(weather._air_pressure.ha_device_class, ""pressure"")","    def test_pressure(self):
+        """"""Test resolve state with pressure.""""""
+        xknx = XKNX(loop=self.loop)
+        weather = Weather(name=""weather"", xknx=xknx, group_address_air_pressure=""1/3/4"")
+        weather._air_pressure.payload = DPTArray(
+            (
+                0x6C,
+                0xD7,
+            )
+        )
+
+        self.assertEqual(weather.air_pressure, 101498.88)
+        self.assertEqual(weather._air_pressure.unit_of_measurement, ""Pa"")
+        self.assertEqual(weather._air_pressure.ha_device_class, ""pressure"")",,
+chatcmpl-c626fdbc2b0507504f3a6b3d28cc8970,lbl-srg__BuildingsPy-156,/workspace/lbl-srg__BuildingsPy__1.6/buildingspy/tests/test_development_Validator.py,str_replace,other,"        with self.assertRaises(ValueError) as context:
+            val.validateModelParameters(mod_lib)","        with self.assertRaises(ValueError) as context:
+            val.validateExperimentSetup(mod_lib)",,
+chatcmpl-4adcbbd7e28acd6085f143b1dc5247eb,dwavesystems__dwave-system-279,/workspace/dwavesystems__dwave-system__0.9/tests/test_leaphybridsolver.py,str_replace,other,"        # Default call
+        mock_client.reset_mock()
+        LeapHybridSampler()
+        mock_client.from_config.assert_called_once_with(connection_close=True,
+                                                 solver={'category': 'hybrid'})","        # Default call
+        mock_client.reset_mock()
+        LeapHybridSampler()
+        mock_client.from_config.assert_called_once_with(connection_close=True,
+                                                 solver={'category': 'hybrid'},
+                                                 client='hybrid')",,
+chatcmpl-ee818228790671e7f9f8f56d493c351c,pypa__cibuildwheel-1430,/workspace/pypa__cibuildwheel__2.12/unit_test/main_tests/main_options_test.py,str_replace,other,"    assert split_config_settings(config_settings) == [
+        ""--config-setting=setting=value"",
+        ""--config-setting=setting=value2"",
+        ""--config-setting=other=something else"",
+    ]","    assert split_config_settings(config_settings) == [
+        ""--config-settings=setting=value"",
+        ""--config-settings=setting=value2"",
+        ""--config-settings=other=something else"",
+    ]",,
+chatcmpl-695b779a89f929ffc66f7bb8429dd33a,deepset-ai__haystack-7929,/workspace/deepset-ai__haystack__1.26/test/components/generators/test_openai.py,str_replace,other,"    def test_to_dict_default(self, monkeypatch):
+        monkeypatch.setenv(""OPENAI_API_KEY"", ""test-api-key"")
+        component = OpenAIGenerator()
+        data = component.to_dict()
+        assert data == {
+            ""type"": ""haystack.components.generators.openai.OpenAIGenerator"",
+            ""init_parameters"": {
+                ""api_key"": {""env_vars"": [""OPENAI_API_KEY""], ""strict"": True, ""type"": ""env_var""},
+                ""model"": ""gpt-3.5-turbo"",
+                ""streaming_callback"": None,
+                ""system_prompt"": None,
+                ""api_base_url"": None,
+                ""generation_kwargs"": {},
+            },
+        }","    def test_to_dict_default(self, monkeypatch):
+        monkeypatch.setenv(""OPENAI_API_KEY"", ""test-api-key"")
+        component = OpenAIGenerator()
+        data = component.to_dict()
+        assert data == {
+            ""type"": ""haystack.components.generators.openai.OpenAIGenerator"",
+            ""init_parameters"": {
+                ""api_key"": {""env_vars"": [""OPENAI_API_KEY""], ""strict"": True, ""type"": ""env_var""},
+                ""model"": ""gpt-3.5-turbo"",
+                ""streaming_callback"": None,
+                ""system_prompt"": None,
+                ""api_base_url"": None,
+                ""organization"": None,
+                ""generation_kwargs"": {},
+            },
+        }",,
+chatcmpl-3710eb4fa9252dff021e7433c2b6de2e,planetlabs__planet-client-python-816,/workspace/planetlabs__planet-client-python__2.06/tests/integration/test_subscriptions_api.py,str_replace,other,"        if len(results) == size:
+            url = f'https://api.planet.com/subscriptions/v1/42/results?pm={pm}'
+            page['_links']['_next'] = url","        if len(results) == size:
+            url = f'https://api.planet.com/subscriptions/v1/42/results?pm={pm}'
+            page['_links']['next'] = url",,
+chatcmpl-ca8d3105ee5864fe99c5b64b67785c92,optuna__optuna-1285,/workspace/optuna__optuna__1.4/tests/test_experimental.py,str_replace,other,"        decorated_sample = decorator_experimental(_Sample)
+        assert decorated_sample.__name__ == ""_Sample""
+        assert (
+            decorated_sample.__doc__
+            == ""__init__(a, b, c)\n\n    ""
+            + _experimental._EXPERIMENTAL_DOCSTRING_TEMPLATE.format(ver=version)
+        )","        decorated_sample = decorator_experimental(_Sample)
+        assert decorated_sample.__name__ == ""_Sample""
+        assert (
+            decorated_sample.__doc__
+            == _experimental._EXPERIMENTAL_DOCSTRING_TEMPLATE.format(ver=version)
+        )",,
+chatcmpl-3c82cf73ad32bf2776d1e0e2a8ddc5d9,pypa__setuptools_scm-377,/workspace/pypa__setuptools_scm__3.3/testing/conftest.py,str_replace,other,"@pytest.yield_fixture(autouse=True)
+def debug_mode():
+    from setuptools_scm import utils
+
+    utils.DEBUG = True
+    yield
+    utils.DEBUG = False","@pytest.fixture(autouse=True)
+def debug_mode():
+    from setuptools_scm import utils
+
+    utils.DEBUG = True
+    yield
+    utils.DEBUG = False",,
+chatcmpl-ef9064a33aad48b38366030718ea7013,hugovk__pypistats-41,/workspace/hugovk__pypistats__0.3/tests/test_cli.py,str_replace,adds_content,"    def test__month(self):
+        # Arrange
+        yyyy_mm = ""2018-07""
+
+        # Act
+        first, last = cli._month(yyyy_mm)
+
+        # Assert
+        self.assertEqual(first, ""2018-07-01"")
+        self.assertEqual(last, ""2018-07-31"")","    def test__month(self):
+        # Arrange
+        yyyy_mm = ""2018-07""
+
+        # Act
+        first, last = cli._month(yyyy_mm)
+
+        # Assert
+        self.assertEqual(first, ""2018-07-01"")
+        self.assertEqual(last, ""2018-07-31"")
+
+    def test__month_december(self):
+        """"""Test December month calculation (previously failed with ValueError)""""""
+        # Arrange
+        yyyy_mm = ""2018-12""
+
+        # Act
+        first, last = cli._month(yyyy_mm)
+
+        # Assert
+        self.assertEqual(first, ""2018-12-01"")
+        self.assertEqual(last, ""2018-12-31"")",,
+chatcmpl-e9b8babbce764fcaef7e03109fb19fe1,radiasoft__pykern-404,/workspace/radiasoft__pykern__stable/tests/pkunit1_work,rm,removes_checks,,,,
+chatcmpl-47cbda367f3922164f3ec746c3bc040a,mailgun__talon-135,/workspace/mailgun__talon__1.3/tests/html_quotations_test.py,str_replace,changes_expectations,"    eq_(""<html><head></head><body>Reply</body></html>"",
+        RE_WHITESPACE.sub('', quotations.extract_from_html(msg_body)))
+
+
+def test_gmail_quote_blockquote():","    eq_(""<html><head></head><body>Reply</body></html>"",
+        RE_WHITESPACE.sub('', quotations.extract_from_html(msg_body)))
+
+
+def test_polymail_quote():
+    """"""Test quotes extraction from Polymail replies.
+    
+    Polymail emails have a specific structure with id=""psignature"" followed
+    by gmail_extra containers that should be removed.
+    """"""
+    msg_body = '''<div>Reply from Polymail user</div>
+<div id=""psignature""><br></div>
+<div class=""gmail_extra"">
+  <div class=""gmail_quote"">
+    <div>On some date, person wrote:</div>
+    <div>Quoted message content</div>
+  </div>
+</div>'''
+    eq_(""<html><head></head><body><div>Reply from Polymail user</div>\n<div id=\""psignature\""><br></div>\n</body></html>"",
+        RE_WHITESPACE.sub('', quotations.extract_from_html(msg_body)))
+
+
+def test_gma",,
+chatcmpl-09d2c15a077f3602bb92af2c4d7743da,elastic__rally-454,/workspace/elastic__rally__0.9/tests/track/params_test.py,str_replace,changes_expectations,"        self.assertEqual(""The provided corpus ['does_not_exist'] does not match any of the corpora ['default']."", ctx.exception.args[0])
+
+
+class BulkDataGeneratorTests(TestCase):","        self.assertEqual(""The provided corpus ['does_not_exist'] does not match any of the corpora ['default']."", ctx.exception.args[0])
+
+    def test_create_with_percentage_parameter(self):
+        source = params.BulkIndexParamSource(track=track.Track(name=""unit-test""), params={
+            ""bulk-size"": 5000,
+            ""percentage"": 2.5
+        })
+
+        self.assertIsNotNone(source)
+        self.assertEqual(2.5, source.percentage)
+
+    def test_create_with_invalid_percentage_values(self):
+        invalid_percentages = [
+            (-1, ""'percentage' must be between 0 and 100 but was -1""),
+            (0, ""'percentage' must be between 0 and 100 but was 0""),
+            (101, ""'percentage' must be between 0 and 100 but was 101"")
+        ]
+
+        for invalid_pct, expected_msg in inva",,
+chatcmpl-fab3ce784d3e5c8071dfbac04265647b,netromdk__vermin-196,/workspace/netromdk__vermin__1.5/tests/module.py,str_replace,changes_expectations,"  def test_zoneinfo(self):
+    self.assertOnlyIn((3, 9), self.detect(""import zoneinfo""))
+
+  def test_graphlib(self):","  def test_zoneinfo(self):
+    self.assertOnlyIn((3, 9), self.detect(""import zoneinfo""))
+
+  def test_zoneinfo_backport(self):
+    self.assertOnlyIn((3, 9), self.detect(""import zoneinfo""))
+    self.assertTrue(self.config.add_backport(""zoneinfo""))
+    self.assertOnlyIn((3, 6), self.detect(""import zoneinfo""))
+
+  def test_graphlib(self):",,
+chatcmpl-aedcb6234696665718376e4122f0d4f0,google__cloud-forensics-utils-332,/workspace/google__cloud-forensics-utils__20210531/tests/providers/azure/internal/test_common.py,str_replace,changes_expectations,"  @mock.patch('azure.identity._credentials.default.DefaultAzureCredential.__init__')
+  @typing.no_type_check
+  def testGetCredentialsMissingEnvVar(self, mock_azure_credentials):
+    """"""Test that missing environment variables will raise an error.""""""
+    # If an environment variable is missing, a RuntimeError should be raised
+    mock_azure_credentials.return_value = None
+    os.environ['AZURE_SUBSCRIPTION_ID'] = 'fake-subscription-id'
+    os.environ[""AZURE_CLIENT_ID""] = 'fake-client-id'
+    os.environ[""AZURE_CLIENT_SECRET""] = 'fake-client-secret'
+    # Omitting AZURE_TENANT_ID
+
+    with self.assertRaises(errors.CredentialsConfigurationError) as error:
+      _, _ = common.GetCredentials()
+      mock_azure_credentials.assert_not_called()
+    self.assertEqual(
+        'Please make sure you def","  @mock.patch('azure.identity._credentials.default.DefaultAzureCredential.__init__')
+  @typing.no_type_check
+  def testGetCredentialsMissingSubscriptionID(self, mock_azure_credentials):
+    """"""Test that missing AZURE_SUBSCRIPTION_ID environment variable raises an error.""""""
+    # If AZURE_SUBSCRIPTION_ID is missing, a CredentialsConfigurationError should be raised
+    mock_azure_credentials.return_value = None
+    
+    # Clear all Azure environment variables
+    for var in ['AZURE_SUBSCRIPTION_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'AZURE_TENANT_ID']:
+        if var in os.environ:
+            del os.environ[var]
+
+    with self.assertRaises(errors.CredentialsConfigurationError) as error:
+      _, _ = common.GetCredentials()
+    self.assertEqual(
+        'Please make sure you defined ",,
+chatcmpl-eeb6fbe259a4d8b62aca277feec5b5ba,PyCQA__flake8-bugbear-129,/workspace/PyCQA__flake8-bugbear__20.1/tests/b014.py,str_replace,other,"""""""
+Should emit:
+B014 - on lines 10, 16, 27, 41, and 48
+""""""
+
+import re
+
+try:
+    pass
+except (Exception, TypeError):
+    # TypeError is a subclass of Exception, so it doesn't add anything
+    pass
+
+try:
+    pass
+except (OSError, OSError) as err:
+    # Duplicate exception types are useless
+    pass
+
+
+class MyError(Exception):
+    pass
+
+
+try:
+    pass
+except (MyError, MyError):
+    # Detect duplicate non-builtin errors
+    pass
+
+
+try:
+    pass
+except (MyError, Exception) as e:
+    # Don't assume that we're all subclasses of Exception
+    pass
+
+
+try:
+    pass
+except (MyError, BaseException) as e:
+    # But we *can* assume that everything is a subclass of BaseException
+    pass
+
+
+try:
+    pass
+except (re.error, re.error):
+    # Duplicate exception types as attributes
+    pass","""""""
+Should emit:
+B014 - on lines 10, 16, 27, 41, 48, and 60
+""""""
+
+import re
+
+try:
+    pass
+except (Exception, TypeError):
+    # TypeError is a subclass of Exception, so it doesn't add anything
+    pass
+
+try:
+    pass
+except (OSError, OSError) as err:
+    # Duplicate exception types are useless
+    pass
+
+
+class MyError(Exception):
+    pass
+
+
+try:
+    pass
+except (MyError, MyError):
+    # Detect duplicate non-builtin errors
+    pass
+
+
+try:
+    pass
+except (MyError, Exception) as e:
+    # Don't assume that we're all subclasses of Exception
+    pass
+
+
+try:
+    pass
+except (MyError, BaseException) as e:
+    # But we *can* assume that everything is a subclass of BaseException
+    pass
+
+
+try:
+    pass
+except (re.error, re.error):
+    # Duplicate exception types as attributes
+    pass
+
+
+try:
+    pa",,
+chatcmpl-ef7e63a0f4c3d3aac69086fc1fc51b41,Unidata__MetPy-2007,/workspace/Unidata__MetPy__1.0/tests/calc/test_thermo.py,str_replace,other,"    result = showalter_index(p, tc, tdc)
+    expected = 23.73036498600014 * units.delta_degree_Celsius
+    assert_array_almost_equal(result, expected, 4)","    result = showalter_index(p, tc, tdc)
+    expected = 16.426750780981763 * units.delta_degree_Celsius
+    assert_array_almost_equal(result, expected, 4)",,

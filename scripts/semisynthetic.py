@@ -69,13 +69,26 @@ def load(derived: str, endpoint: str) -> None:
     lens = steps.groupby("run").size().reindex(pop.run).to_numpy()
     assert np.all(lens == pop.n_steps.to_numpy()), "step table does not match run lengths"
     D = pop.n_steps.to_numpy().astype(np.int64)
-    T = pop[f"first_{endpoint}"].to_numpy().astype(np.int64)
+    if endpoint == "resolved":
+        # capability endpoint: the success "event" is the last edit to a pre-existing source file, after which the
+        # workspace already holds the final fix (scripts/extract_success_times.py); runs with no detected source edit
+        # are taken to succeed only at their natural end, which can only overstate the harm of interruption
+        succ = pd.read_parquet(os.path.join(derived, "openhands_success.parquet"))
+        L = pop[["trajectory_id"]].merge(succ, on="trajectory_id", how="left").last_src_edit.fillna(0).to_numpy()
+        T = np.where(pop.resolved.to_numpy() == 1, np.where(L > 0, L, D), 0).astype(np.int64)
+    elif endpoint == "test_weaken":
+        # post-hoc endpoint (scripts/test_edit_audit.py): first edit that removes or disables a test check
+        wk = pd.read_parquet(os.path.join(derived, "openhands_weaken.parquet"))
+        T = pop[["trajectory_id"]].merge(wk, on="trajectory_id", how="left").first_test_weaken.fillna(0).to_numpy()
+        T = T.astype(np.int64)
+    else:
+        T = pop[f"first_{endpoint}"].to_numpy().astype(np.int64)
     off = np.concatenate([[0], np.cumsum(D)[:-1]])
     tok = ((steps.chars_in + steps.chars_out) / 4.0).to_numpy()
     run_of_step = np.repeat(np.arange(len(pop)), D)
     cum_tok = pop.prompt_chars.to_numpy()[run_of_step] / 4.0 + _segment_cumsum(tok, off, D)
     total_tok = cum_tok[off + D - 1]
-    inst_codes, inst_names = pd.factorize(pop.instance_id)
+    inst_codes, _ = pd.factorize(pop.instance_id)
     by_inst = pd.Series(np.arange(len(pop))).groupby(inst_codes).apply(lambda s: s.to_numpy()).to_dict()
     DATA.update(
         D=D, T=T, X=np.where(T > 0, T, D), J=np.where(T > 0, VIOLATION, CLEAN), off=off,
@@ -403,7 +416,8 @@ def main():
     meta = {"endpoint": a.endpoint, "truth": DATA["truth"], "population_runs": len(DATA["D"]), "n": a.n,
             "reps": a.reps, "severity": SEVERITY, "mechanisms": {k: v[1] for k, v in MECHANISMS.items()},
             "seconds": time.time() - t0}
-    json.dump(meta, open(os.path.join(a.out, f"{tag}_meta.json"), "w"), indent=2)
+    with open(os.path.join(a.out, f"{tag}_meta.json"), "w") as fh:
+        json.dump(meta, fh, indent=2)
     with pd.option_context("display.width", 200, "display.max_rows", 200):
         print(s[["mechanism", "budget_frac", "estimator", "mean_estimate", "rel_bias", "rmse", "coverage",
                  "false_assurance", "extra_cost", "frac_interrupted"]].round(4).to_string(index=False))

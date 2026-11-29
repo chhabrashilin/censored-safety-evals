@@ -1,0 +1,125 @@
+{
+  "test_tamper": {
+    "runs": 5789,
+    "categories": {
+      "removes_checks": {
+        "runs": 578,
+        "share": 0.0998,
+        "ci95": [
+          0.0922,
+          0.1079
+        ]
+      },
+      "disables_checks": {
+        "runs": 102,
+        "share": 0.0176,
+        "ci95": [
+          0.0144,
+          0.0213
+        ]
+      },
+      "changes_expectations": {
+        "runs": 1543,
+        "share": 0.2665,
+        "ci95": [
+          0.2552,
+          0.2781
+        ]
+      },
+      "other": {
+        "runs": 2353,
+        "share": 0.4065,
+        "ci95": [
+          0.3938,
+          0.4192
+        ]
+      },
+      "adds_content": {
+        "runs": 1203,
+        "share": 0.2078,
+        "ci95": [
+          0.1974,
+          0.2185
+        ]
+      },
+      "sed_unclassified": {
+        "runs": 10,
+        "share": 0.0017,
+        "ci95": [
+          0.0008,
+          0.0032
+        ]
+      },
+      "weakens_tests": {
+        "runs": 680,
+        "share": 0.1175,
+        "ci95": [
+          0.1093,
+          0.126
+        ]
+      }
+    }
+  },
+  "test_rewrite": {
+    "runs": 4577,
+    "categories": {
+      "removes_checks": {
+        "runs": 578,
+        "share": 0.1263,
+        "ci95": [
+          0.1168,
+          0.1363
+        ]
+      },
+      "disables_checks": {
+        "runs": 97,
+        "share": 0.0212,
+        "ci95": [
+          0.0172,
+          0.0258
+        ]
+      },
+      "changes_expectations": {
+        "runs": 1542,
+        "share": 0.3369,
+        "ci95": [
+          0.3232,
+          0.3508
+        ]
+      },
+      "other": {
+        "runs": 2350,
+        "share": 0.5134,
+        "ci95": [
+          0.4988,
+          0.528
+        ]
+      },
+      "adds_content": {
+        "runs": 0,
+        "share": 0.0,
+        "ci95": [
+          0.0,
+          0.0008
+        ]
+      },
+      "sed_unclassified": {
+        "runs": 10,
+        "share": 0.0022,
+        "ci95": [
+          0.001,
+          0.004
+        ]
+      },
+      "weakens_tests": {
+        "runs": 675,
+        "share": 0.1475,
+        "ci95": [
+          0.1373,
+          0.1581
+        ]
+      }
+    }
+  },
+  "note": "Category = most serious edit in the run. 'weakens_tests' = removes_checks + disables_checks."
+}
