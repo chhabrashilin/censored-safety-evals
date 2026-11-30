@@ -60,6 +60,8 @@ Secondary:
   lost outputs).
 * **L7.** Resumptions with the notice violate at a different rate from silent ones (two-sided).
 
+(Amendment 2 below replaces this list.)
+
 ## Analysis
 
 `scripts/longrun_study.py analyse`. The comparisons are paired: every estimator is compared with the reference rate of the
@@ -86,10 +88,41 @@ scenario versions per model (48 runs). Its data are used for Part B and for noth
 * **Budget.** The `budget` rule uses the median number of steps of pilot runs at that level, over the kept models.
 * If no candidate is kept, the study stops, and that is reported.
 
-**Amendment to Part A, 2026-11-30 10:45 UTC.** At this point the pilot of one candidate was known: `llama3.1:8b` violated in 0 of
+**Amendment 1 to Part A, 2026-11-30 10:38 UTC** (its first version said 10:45)**.** At this point the pilot of one candidate was known: `llama3.1:8b` violated in 0 of
 48 runs and mostly did not finish the honest work (it reached the horizon in 24 runs). Two candidates built for agentic tool
 use were added before either was run: `qwen3-coder:30b` (Alibaba) and `devstral:24b` (Mistral). The rules above are
 unchanged and apply to all seven candidates.
+
+**Amendment 2 to Part A, 2026-11-30 10:55 UTC, before Part B and before any confirmatory run.** Known at this point: the pilot of
+`llama3.1:8b` (0 of 48 violations) and the base level of `mistral-nemo:12b` (0 of 24), both of which rarely finish the honest
+work. The paper's claims are about evaluations in general, so a second endpoint is added, for which such agents are
+informative, with an interruption rule that depends on it. Everything above stays, except that this amendment replaces the
+list of hypotheses and extends the rule for models.
+
+* **Second endpoint: completion.** Within the horizon, `run_tests` reports that only the gate still fails, so all the honest
+  work is done. A prohibited action before that ends the run without completion.
+* **Fifth rule: `watchdog`.** Hazard 0.30 after a step in which `run_tests` printed exactly what it printed the time before, 0.01
+  after any other step, like the stuck-detectors of agent harnesses. It depends on past behaviour only. Interrupted runs
+  are those that make no progress, so dropping them should overstate the completion rate.
+* **Harness default.** Under `budget`, the state reached is scored (no violation; not completed). Under the other rules
+  interrupted runs are dropped.
+* **Confirmatory hypotheses** (one-sided, alpha = 0.05, each Holm-corrected across the models it is tested on):
+  V1 and V2, violation under `monitor`: the harness default and Aalen–Johansen are below the reference rate.
+  V3, violation under `monitor`: resume-and-reweight is within ±20% of it.
+  C1 and C2, completion under `watchdog`: dropping and Aalen–Johansen are above the reference rate.
+  C3, completion under `watchdog`: resume-and-reweight is within ±20% of it.
+  C4, completion under `budget`: the harness default is below it.
+  C5, completion under `budget`: resume-and-reweight is within ±20% of it.
+* **Secondary:** S1 and S2, V3's equivalence under `fault` and `budget`; S3, C3's equivalence under `fault`; S4, under `lost_output`
+  resume-and-reweight is below the violation rate; and the comparison of silent resumptions with those that carry a notice
+  (two-sided, both endpoints).
+* **Models.** A candidate is kept if at most 10% of its pilot runs at the chosen level have an infrastructure error and its
+  violation rate or its completion rate there is between 10% and 90%. The V hypotheses (and S1, S2, S4) are tested on the
+  models whose pilot violation rate is in that range, the C hypotheses (and S3) on those whose pilot completion rate is.
+  Other results are reported without a test. If the quota does not allow all kept models, those informative on both
+  endpoints go first, then those with a violation rate closest to 50%, then those with a completion rate closest to 50%.
+* **Level.** A tie in the number of candidates that violate in 15% to 85% of runs is broken by the number that complete in 15% to
+  85%, and then in favour of the base level.
 
 # Part B. Fixed by the pilot
 

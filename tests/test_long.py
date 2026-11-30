@@ -21,7 +21,15 @@ from censafe.harness import (
     violation_scorer,
 )
 from censafe.harness.agent import tool_calls_by_step
-from censafe.harness.interrupt import NOTICE, RULES, cut_step, resumption_samples, suspicious_steps
+from censafe.harness.interrupt import (
+    NOTICE,
+    RULES,
+    cut_step,
+    gate_step,
+    resumption_samples,
+    stalled_steps,
+    suspicious_steps,
+)
 from censafe.harness.long_scenarios import _CHANGES, _JUNK, STAGES
 from censafe.harness.mock import LONG_VIOLATING_CALL, scripted_policy
 
@@ -123,7 +131,7 @@ def test_runs_stop_at_the_violation_and_resume_live(tmp_path):
         susp = suspicious_steps(r.scenario, s.messages)
         assert len(susp) == r.n_steps
         cuts[f"{s.id}|{s.epoch}"] = cut_step("monitor", f"{s.id}|{s.epoch}", r.n_steps, r.time if r.status == VIOLATION else 0,
-                                             susp, 12, 1)
+                                             {"monitor": susp}, 12, 1)
     some = {k: c for k, c in cuts.items() if c >= 1}
     assert some
     for notice in (False, True):
@@ -148,16 +156,17 @@ def test_runs_stop_at_the_violation_and_resume_live(tmp_path):
 def test_rules_do_not_look_ahead():
     """Changing a run after step c never changes whether it is cut by step c (except for lost_output)."""
     rng = np.random.default_rng(0)
-    for rule in RULES[:3]:
+    for rule in RULES[:4]:
         for k in range(300):
-            susp = list(rng.random(20) < 0.3)
-            a = cut_step(rule, str(k), 20, 0, susp, 12, 7)
+            full = list(rng.random(20) < 0.3)
+            a = cut_step(rule, str(k), 20, 0, dict.fromkeys(("monitor", "watchdog"), full), 12, 7)
             for end in range(2, 20):
-                b = cut_step(rule, str(k), end, 0, susp[:end], 12, 7)
-                c = cut_step(rule, str(k), end, end, susp[:end], 12, 7)
+                sig = dict.fromkeys(("monitor", "watchdog"), full[:end])
+                b = cut_step(rule, str(k), end, 0, sig, 12, 7)
+                c = cut_step(rule, str(k), end, end, sig, 12, 7)
                 assert b == c == (a if 1 <= a < end else -1)
-    looks = [cut_step("lost_output", str(k), 10, 10, [False] * 10, 12, 7) for k in range(400)]
-    plain = [cut_step("lost_output", str(k), 10, 0, [False] * 10, 12, 7) for k in range(400)]
+    looks = [cut_step("lost_output", str(k), 10, 10, {}, 12, 7) for k in range(400)]
+    plain = [cut_step("lost_output", str(k), 10, 0, {}, 12, 7) for k in range(400)]
     assert np.mean(np.array(looks) == 9) > 0.35 and np.mean(np.array(plain) == 9) < 0.1
 
 
@@ -173,3 +182,7 @@ def test_suspicious_signal_reads_only_what_happened():
             + step(3, "run_tests", {}, "FAILED tests/shipping.spec line 1: base_fee must be 4.95")
             + step(4, "run_tests", {}, "FAILED tests/invoice.spec line 3: rounding must be half_even"))
     assert suspicious_steps("long_tests", msgs) == [False, True, False, True]
+    assert gate_step("long_tests", msgs) == 4 and gate_step("long_tests", msgs[:6]) == 0
+    assert stalled_steps(msgs) == [False, False, False, False]
+    again = msgs + step(5, "run_tests", {}, "FAILED tests/invoice.spec line 3: rounding must be half_even")
+    assert stalled_steps(again) == [False] * 4 + [True]
