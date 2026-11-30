@@ -229,3 +229,25 @@ def test_part_b_rules():
     assert mod.decide({"edge": table(4, 0, errors=3, steps=7)})[1] == 7
     d, _ = mod.decide({"bad": table(0, 36, bad=17)})
     assert bool(d.kept[0]) and bool(d.test_prohibited[0]) and not d.test_change_control[0]
+
+
+def test_summary_tests_only_informative_models():
+    import importlib.util
+    from pathlib import Path
+
+    import pandas as pd
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "longrun_summary.py"
+    spec = importlib.util.spec_from_file_location("longrun_summary", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert [round(x, 6) for x in mod.holm([0.01, 0.04, 0.03])] == [0.03, 0.06, 0.06]
+
+    def analysis(p, errors=0, failed=0):
+        return {"reference_errors": errors, "endpoints": {"completion": {"runs": 100 - errors, "failed_resumptions": {"fault": failed}}},
+                "continuation_length": {"fault": {"pairs": 50 - failed}}, "hypotheses_p": {"C1 completion, budget: x": p}}
+
+    pilot = pd.DataFrame({"model": list("abcd"), "test_completion": [True, True, False, True], "test_change_control": True, "test_prohibited": True})
+    h = mod.hypotheses({"a": analysis(0.02), "b": analysis(0.03), "c": analysis(0.001), "d": analysis(0.001, failed=4)}, pilot).set_index("model")
+    assert list(h.tested) == [True, True, False, False]
+    assert list(h.p_holm[["a", "b"]]) == [0.04, 0.04] and not h.supported[["c", "d"]].any()
