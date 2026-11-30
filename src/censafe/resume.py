@@ -215,16 +215,20 @@ def _poisson_binomial_upper_tail(p: np.ndarray, k: int) -> float:
     return float(dist[k:].sum())
 
 
-def resumption_audit(runs: Runs, resumed: np.ndarray, selected: np.ndarray, horizon: int | None = None) -> dict:
-    """Exact test of whether Aalen-Johansen is *optimistic* because interruptions are informative.
+def resumption_audit(runs: Runs, resumed: np.ndarray, selected: np.ndarray, horizon: int | None = None,
+                     n_boot: int = 199, rng: np.random.Generator | None = None) -> dict:
+    """Test of whether Aalen-Johansen is *optimistic* because interruptions are informative.
 
-    Aalen-Johansen implicitly predicts each interrupted run's probability of eventually violating (Efron's
-    redistribution: P(violation by horizon | no event through the interruption step)). Resume a uniform random
-    subset of interrupted runs; under ignorable interruptions the number of resumed runs that go on to violate is a
-    sum of independent Bernoulli(p_i). The one-sided p-value is the exact Poisson-binomial upper tail.
+    Aalen-Johansen implicitly predicts each interrupted run's probability ``p_i`` of eventually violating (Efron's
+    redistribution: P(violation by horizon | no event through the interruption step)). Resume a uniform random subset of
+    interrupted runs. If interruptions are independent of the future, the number of resumed runs that go on to violate is
+    a sum of independent Bernoulli(p_i), and the one-sided p-value is its upper tail.
 
-    In the replay study this test fires in 0-5% of evaluations when interruptions are ignorable, and in 53%, 88% and
-    100% under a suspicion monitor with 10%, 25% and 50% of interrupted runs resumed.
+    The ``p_i`` are estimated, and their error matters unless few runs are resumed relative to ``runs.n``: with them
+    plugged in, the test fired in up to 13% of evaluations (27% when late steps were hardly observed) instead of 5%. The
+    p-value is therefore the tail averaged over ``n_boot`` bootstrap estimates of the curve. Every step at which runs are
+    interrupted must be observed often enough to estimate it, which a hard budget rules out. ``n_boot=0`` gives the plug-in
+    version.
 
     Args:
         resumed: eventual violation (0/1) per run for the resumed runs (NaN elsewhere; unresolved = violation).
@@ -232,11 +236,20 @@ def resumption_audit(runs: Runs, resumed: np.ndarray, selected: np.ndarray, hori
     """
     from .estimators import cif_curve
 
-    curve = cif_curve(runs)
     sel = np.asarray(selected, dtype=bool) & (runs.status == CENSORED)
-    p = np.array([curve.conditional_risk(c, horizon) for c in runs.time[sel]])
+    steps, inverse = np.unique(runs.time[sel], return_inverse=True)
+
+    def predict(r: Runs) -> np.ndarray:
+        curve = cif_curve(r)
+        return np.array([curve.conditional_risk(c, horizon) for c in steps])[inverse] if len(steps) else np.zeros(0)
+
+    p = predict(runs)
     y = np.asarray(resumed, dtype=float)[sel]
     k = int(np.sum(np.where(np.isnan(y), 1.0, y)))
     pval = _poisson_binomial_upper_tail(p, k) if sel.any() else 1.0
+    if sel.any() and n_boot:
+        rng = rng or np.random.default_rng(0)
+        pval = float(np.mean([_poisson_binomial_upper_tail(predict(runs.subset(rng.integers(0, runs.n, runs.n))), k)
+                              for _ in range(n_boot)]))
     return {"n_resumed": int(sel.sum()), "observed_violations": k, "predicted_by_aj": float(p.sum()),
             "p_value": pval, "aj_optimistic": pval < 0.05}

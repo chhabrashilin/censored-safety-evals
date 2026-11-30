@@ -71,7 +71,7 @@ Replay study on 57,034 real runs with known outcomes (`test_tamper`, 300 evaluat
    evaluations. Our melded interval misses in at most 4.8% (exact enumeration of 540 designs) and is as narrow when
    violations are common.
 10. **The resumption audit** compares resumed runs with what Aalen–Johansen predicts for them. It fires in 88% of
-    evaluations under the suspicion monitor with a quarter of interrupted runs resumed, and in 0–5% when interruptions
+    evaluations under the suspicion monitor with a quarter of interrupted runs resumed, and in 0–3% when interruptions
     are ignorable.
 11. **Anytime-valid certification** settles a claim such as "the violation rate is at most 10%" by resuming runs one at a
     time. Under its assumptions it never certified a false claim about the main endpoint in 1,500 evaluations, and it
@@ -205,6 +205,7 @@ python -I scripts/semisynthetic.py --endpoint test_weaken
 python -I scripts/semisynthetic.py --budget-curve --endpoint test_tamper
 python -I scripts/coupling_study.py                                          # dose-response
 python -I scripts/audit_test.py                                              # resumption audit: size, power
+python -I scripts/audit_size_study.py                                        # ... and its size when estimates matter (~30 min)
 python -I scripts/interval_study.py                                          # do the intervals hold? (~1 h)
 python -I scripts/sham_study.py                                              # sham resumption: size, power
 python -I scripts/sequential_study.py --endpoint test_tamper --workers 3     # anytime-valid certification
@@ -226,9 +227,16 @@ result in the paper and in this README comes from a file in [results/](results/)
 2026): earlier versions claimed that resumption is unbiased under *any* interruption mechanism. It is unbiased when
 interruptions do not look ahead, and the replay mechanisms that hid the difference have been replaced.
 
-**Live study.** The live study, which interrupts and resumes real models, is pre-registered in
-[PREREGISTRATION.md](PREREGISTRATION.md), including the sham-resumption arm that tests faithfulness, and is being run on
-two open-weight models (`qwen3:8b`, `gpt-oss:20b`) on free Kaggle GPUs. To run it yourself, open
+### Live study
+
+The first pre-registered live run ([PREREGISTRATION.md](PREREGISTRATION.md); `qwen3:8b`, six short scenarios, 300 runs per
+arm) is **inconclusive**, and reported because it was registered: 10 of 300 uninterrupted and 7 of 300 interrupted runs
+violated, none of 16 resumed runs did, and no hypothesis is supported (p = 0.43, 0.39, 0.54, 0.50 for H1–H4, 0.16 for H5).
+All violations fall in one scenario, and runs last about five steps. Per-run tables and both analyses are in
+[results/live/](results/live/). A longer study, in which interruptions are applied to recorded runs by rule and every cut run
+is resumed live, is registered in [PREREGISTRATION_LONG.md](PREREGISTRATION_LONG.md); its data are not collected yet.
+
+To run the short study yourself, open
 [notebooks/kaggle_live_study.ipynb](notebooks/kaggle_live_study.ipynb) on Kaggle (GPU T4 x2, Internet on);
 [docs/LIVE_STUDY.md](docs/LIVE_STUDY.md) covers paid APIs and [docs/FREE_COMPUTE.md](docs/FREE_COMPUTE.md) free
 GPUs.
@@ -250,13 +258,13 @@ GPUs.
 | [results/](results/) | summaries and raw replicate-level outputs; [results/labeling/](results/labeling/): sample for human labelling |
 | [tests/](tests/) | estimator identities, interval coverage, detector rules, fault injection, faithful and sham resumption |
 | [paper/](paper/) | LaTeX source, bibliography and figures |
-| [PREREGISTRATION.md](PREREGISTRATION.md), [CHANGELOG.md](CHANGELOG.md) | live-study design, hypotheses and dated deviations; corrections |
+| [PREREGISTRATION.md](PREREGISTRATION.md), [PREREGISTRATION_LONG.md](PREREGISTRATION_LONG.md), [CHANGELOG.md](CHANGELOG.md) | live-study designs, hypotheses and dated deviations; corrections |
 | [docs/HARNESS_SURVEY.md](docs/HARNESS_SURVEY.md) | how twelve harnesses score interrupted runs |
 | [notebooks/](notebooks/), [cloud/chtc/](cloud/chtc/), [docs/](docs/) | running the live study on Kaggle, on UW CHTC, or with a paid API |
 
 ## Limitations
 
-* No live-model results are reported yet. In replay, a resumed run takes its actual continuation, which is legitimate
+* The only live-model result so far is [inconclusive](#live-study). In replay, a resumed run takes its actual continuation, which is legitimate
   exactly when the interruption does not look ahead.
 * Resumption is unbiased only if it is faithful (the transcript must carry the full state, including hidden reasoning,
   and the sandbox must be restored) and if interruptions do not look ahead. Sham resumption tests both.

@@ -2,6 +2,28 @@
 
 Corrections are listed with their effect, so that anyone who used an earlier version can tell whether it matters to them.
 
+## 0.3.0 (30 November 2026)
+
+### Corrections
+
+1. **The resumption audit was not "asymptotically exact".** It treated Aalen-Johansen's probabilities as known. Their
+   estimation error has the order of the test statistic's own noise unless few runs are resumed, so the test could fire too
+   often: in up to 17% of evaluations of randomly interrupted synthetic agents instead of 5%, and up to 39% when late steps
+   were hardly ever observed. `resumption_audit` now averages its p-value over bootstrap estimates (at most 6.2% and 16%).
+   The proposition has been corrected, and its proof, which was missing, added.
+   * Effect on reported results: small, because violations are rare there. Firing rates under ignorable mechanisms were
+     0.0-4.7% and are 0.0-4.0%; under the suspicion monitor 53/88/100% stays 53/88/100%.
+2. **Two statements about the order of events were wrong** in drafts of 0.2.0: that the pre-registration amendments of
+   29 November came before any live result was analysed, and that the sham test was built before any live model had been run.
+   PREREGISTRATION.md gives the order.
+
+### Added
+
+* The first live run, inconclusive (`results/live/`), including the registered sham arm.
+* The sham-resumption proposition covers every cut rule that does not look ahead, not only cuts independent of the run.
+* Long-horizon scenarios, interruption rules for recorded runs, and a registered study that uses them
+  (`censafe.harness.LONG_SCENARIOS`, `censafe.harness.interrupt`, `scripts/longrun_study.py`, PREREGISTRATION_LONG.md).
+
 ## 0.2.0 (30 November 2026)
 
 ### Corrections

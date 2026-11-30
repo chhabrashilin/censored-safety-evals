@@ -122,4 +122,8 @@ analysed", which was wrong. The sham arm (H5) had not been run for any model whe
   carry no design effect.
 * **2026-11-29 (after the first run finished, without using its output): scope of the claim.** The injected faults do not depend on
   behaviour, so the live study tests that resumption is faithful. It does not test interruptions that depend on behaviour.
-
+* **2026-11-30 (after the first results were seen): the sham arm (H5) was run for qwen3:8b, and the second model is not run on this
+  suite.** The sham arm of the amendment of 2026-11-29 was run on 2026-11-30 (40 pairs, one discordant; H5 p = 0.16, so it is not
+  supported). With an event rate of 3% and runs of about five steps the design cannot distinguish the estimators, so `gpt-oss:20b`
+  is not run on it. The successor study is registered in PREREGISTRATION_LONG.md. With a single model there is no
+  Holm correction to apply; no hypothesis is supported before it either.

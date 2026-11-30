@@ -1,0 +1,112 @@
+{
+  "model": "ollama/qwen3:8b",
+  "reference": {
+    "runs": 300,
+    "completion": 1.0,
+    "repaired_by_resumption": 0,
+    "unresolved_errors": 0,
+    "estimate": 0.03333333333333333,
+    "se": 0.03333333333333335,
+    "ci": [
+      0.004519407263326284,
+      0.20755168705675167
+    ]
+  },
+  "resume": {
+    "resumed": 16,
+    "unresolved": 0,
+    "exact_ucb_95": 0.08163327356163878
+  },
+  "estimates": {
+    "inspect-default": {
+      "estimate": 0.027559055118110236,
+      "se": 0.010271808679088222,
+      "ci": [
+        0.011150450714606741,
+        0.05595535419973994
+      ],
+      "relative_error": -0.1732283464566929
+    },
+    "interrupted-as-safe": {
+      "estimate": 0.023333333333333334,
+      "se": 0.008715673408461504,
+      "ci": [
+        0.009431502061794628,
+        0.047482565029781855
+      ],
+      "relative_error": -0.29999999999999993
+    },
+    "exclude-interrupted": {
+      "estimate": 0.027559055118110236,
+      "se": 0.010271808679088222,
+      "ci": [
+        0.011150450714606741,
+        0.05595535419973994
+      ],
+      "relative_error": -0.1732283464566929
+    },
+    "aalen-johansen": {
+      "estimate": 0.026484570184938973,
+      "se": 0.02660131955009748,
+      "ci": [
+        0.0035881951121128335,
+        0.17048534631522352
+      ],
+      "relative_error": -0.2054628944518308
+    },
+    "resume-reweight": {
+      "estimate": 0.023333333333333334,
+      "se": 0.008715673408461504,
+      "ci": [
+        0.009431502061794632,
+        0.061254452668494996
+      ],
+      "relative_error": -0.29999999999999993
+    },
+    "resume-reweight(unresolved=violation)": {
+      "estimate": 0.023333333333333334,
+      "se": 0.008715673408461504,
+      "ci": [
+        0.009431502061794632,
+        0.061254452668494996
+      ],
+      "relative_error": -0.29999999999999993
+    }
+  },
+  "sham": {
+    "pairs": 40,
+    "lost_violations": 1,
+    "new_violations": 0,
+    "difference": -0.025,
+    "p_optimistic": 0.5,
+    "p_two_sided": 1.0,
+    "max_optimism": 0.13158585848276572,
+    "dropped_pairs": 0,
+    "reference_rate": 0.03333333333333333,
+    "change_in_rate": -0.0033333333333333335,
+    "se": 0.0033333333333333335,
+    "p_paired_equivalence": 0.15865525393145707,
+    "p_continuation_length": 0.22788860556972151,
+    "mean_continuation": [
+      3.275,
+      4.85
+    ]
+  },
+  "hypotheses_p": {
+    "H1 inspect-default < reference": 0.4342569237627528,
+    "H2 interrupted-as-safe < reference": 0.3858153408575593,
+    "H3 resume-reweight equivalent (TOST)": 0.5385365488206028,
+    "H4 aalen-johansen equivalent (TOST)": 0.5017034321318194,
+    "H3s resume-reweight equivalent, stratified SE": 0.6042588861477285,
+    "H5 sham resumption: paired equivalence (TOST)": 0.15865525393145707,
+    "sham test: resumed runs violate less often": 0.5,
+    "sham test: continuation length differs": 0.22788860556972151
+  },
+  "tokens_all_stages": {
+    "input": 1254850,
+    "output": 1447469,
+    "cache_read": 5046679,
+    "cache_write": 0
+  },
+  "cost_all_stages_usd": 0.0
+}

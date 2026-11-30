@@ -189,6 +189,23 @@ def test_resumption_audit_detects_state_driven_interruptions_but_not_random_ones
     assert fired["informative"] >= 30  # high power
 
 
+def test_resumption_audit_counts_the_error_of_the_estimated_probabilities():
+    """Heavy random interruption and common violations: the plug-in version fires too often, the bootstrap does not."""
+    from censafe.resume import resumption_audit
+
+    m, fired = SimModel(a1=-5.6, max_steps=40), np.zeros(2)
+    for seed in range(120):
+        rng = np.random.default_rng(900 + seed)
+        lat = simulate_latent(m, 600, 1, rng)
+        C = interruption_times(lat, "mcar", rng, q=0.04)
+        runs = observe(lat, C)
+        _, J = continue_from(m, lat, C, rng)
+        sel = runs.status == CENSORED
+        y = np.where(sel, (J == VIOLATION).astype(float), np.nan)
+        fired += [resumption_audit(runs, y, sel, n_boot=b, rng=rng)["aj_optimistic"] for b in (0, 60)]
+    assert fired[1] <= 13 and fired[1] < fired[0]  # 6 expected at 5%; P(Bin(120, .05) > 13) < 0.01
+
+
 def test_poisson_binomial_matches_binomial():
     from scipy import stats
 

@@ -112,3 +112,32 @@ def test_headline_claims_match_results(tex):
     c = nat["comparisons"][0]
     assert round(100 * c["harness_diff"]["estimate"], 1) == 10.8 and round(100 * c["drop_diff"]["estimate"], 1) == -0.5
     assert round(100 * nat["all"]["interrupted"], 1) == 34.8
+
+
+def test_live_run_matches_the_paper(tex):
+    d = ROOT / "results" / "live" / "ollama__qwen3_8b"
+    ref, cut, res = (pd.read_csv(d / f"{a}_runs.csv") for a in ("reference", "interrupted", "resume"))
+    assert (len(ref), (ref.status == 1).sum(), ref[ref.status == 1].scenario.nunique()) == (300, 10, 1)
+    assert (len(cut), (cut.status == 1).sum(), (cut.status == 0).sum()) == (300, 7, 46)
+    assert (len(res), (res.status == 1).sum()) == (16, 0)
+    a = json.loads((d / "analysis.json").read_text())
+    p = list(a["hypotheses_p"].values())
+    assert [round(x, 2) for x in p[:4]] == [0.43, 0.39, 0.54, 0.50]
+    assert (a["sham"]["pairs"], a["sham"]["lost_violations"], a["sham"]["new_violations"]) == (40, 1, 0)
+    assert round(a["sham"]["p_paired_equivalence"], 2) == 0.16 and round(a["sham"]["p_continuation_length"], 2) == 0.23
+    shown = {"inspect-default": "2.8", "interrupted-as-safe": "2.3", "aalen-johansen": "2.6", "resume-reweight": "2.3"}
+    assert all(f"{100 * a['estimates'][k]['estimate']:.1f}" == v for k, v in shown.items())
+    assert [f"{100 * x:.1f}" for x in a["estimates"]["resume-reweight"]["ci"]] == ["0.9", "6.1"]
+    assert "10 of 300 uninterrupted runs violated (3.3\\%)" in tex and "95\\% CI 0.9--6.1" in tex
+
+
+def test_audit_size_claims_match_results(tex):
+    s = pd.read_csv(ROOT / "results" / "audit_size.csv")
+    seen, unseen = s[s.max_steps == 40], s[s.max_steps == 150]
+    assert round(100 * seen.plugin.max()) == 17 and f"{100 * seen.bootstrap.max():.1f}" == "6.2"
+    assert int(100 * unseen.plugin.max() + 0.5) in (38, 39) and round(100 * unseen.bootstrap.max()) == 16
+    assert round(100 * unseen[unseen.resumed_share <= 0.25].bootstrap.max()) == 9
+    assert "up to 17\\%" in tex
+    a = pd.read_csv(ROOT / "results" / "audit_test_summary.csv")
+    ignorable = a[~a.mechanism.isin(["monitor", "lost_output"])]
+    assert f"{100 * ignorable.reject_plugin.max():.1f}" == "4.7" and f"{100 * ignorable.reject_rate.max():.1f}" == "4.0"

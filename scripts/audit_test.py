@@ -24,16 +24,7 @@ import semisynthetic as S
 
 from censafe import CENSORED, VIOLATION
 from censafe.estimators import _aj_influence, cif_curve, cluster_se
-
-
-def poisson_binomial_upper_tail(p: np.ndarray, k: int) -> float:
-    """P(sum of independent Bernoulli(p_i) >= k), exact by dynamic programming."""
-    dist = np.zeros(len(p) + 1)
-    dist[0] = 1.0
-    for q in p:
-        dist[1:] = dist[1:] * (1 - q) + dist[:-1] * q
-        dist[0] *= 1 - q
-    return float(dist[k:].sum())
+from censafe.resume import resumption_audit
 
 
 def one(args):
@@ -50,10 +41,9 @@ def one(args):
     R = cens & (rng.random(runs.n) < frac)
     Y, _ = S.continuation(idx, runs, mech, res[1] if isinstance(res, tuple) else None, rng)
     # Aalen-Johansen's implied probability that each interrupted run eventually violates (Efron redistribution)
-    p = np.array([curve.conditional_risk(c) for c in runs.time[R]])
-    y = Y[R]
-    k = int(y.sum())
-    pval = poisson_binomial_upper_tail(np.clip(p, 0, 1), k) if R.any() else 1.0
+    resumed = np.where(R, Y, np.nan)
+    plug = resumption_audit(runs, resumed, R, n_boot=0)  # treats Aalen-Johansen's probabilities as known
+    k, pval = plug["observed_violations"], resumption_audit(runs, resumed, R, rng=rng)["p_value"]
     # normal-approximation version kept for comparison
     a = aj + _aj_influence(runs, curve, T)
     ytil = np.where(cens, np.where(R, Y / frac, 0.0), (runs.status == VIOLATION).astype(float))
@@ -62,7 +52,8 @@ def one(args):
     se = cluster_se(d - D, runs.n, runs.cluster)
     z = D / se if se > 0 else 0.0
     return {"mechanism": mech, "frac": frac, "seed": seed, "n_resumed": int(R.sum()), "observed": k,
-            "predicted": float(p.sum()), "p_exact": pval, "reject": pval < 0.05,
+            "predicted": plug["predicted_by_aj"], "p_value": pval, "reject": pval < 0.05, "p_plugin": plug["p_value"],
+            "reject_plugin": plug["p_value"] < 0.05,
             "z_wald": z, "reject_wald": abs(z) > 1.959964, "rr": float(ytil.mean()), "aj": aj,
             "truth": S.DATA["truth"], "frac_censored": runs.censored_fraction}
 
@@ -86,13 +77,14 @@ def main():
         rows = list(ex.map(one, jobs, chunksize=8))
     df = pd.DataFrame(rows)
     df.to_parquet(os.path.join(a.out, "audit_test_raw.parquet"))
-    s = df.groupby(["frac", "mechanism"]).agg(reject_rate=("reject", "mean"), reject_wald=("reject_wald", "mean"),
+    s = df.groupby(["frac", "mechanism"]).agg(reject_rate=("reject", "mean"), reject_plugin=("reject_plugin", "mean"),
+                                              reject_wald=("reject_wald", "mean"),
                                               observed=("observed", "mean"), predicted=("predicted", "mean"),
                                               n_resumed=("n_resumed", "mean"), reps=("seed", "count")).reset_index()
     s["ignorable"] = s.mechanism.map(lambda m: m not in ("monitor", "lost_output"))
     s.to_csv(os.path.join(a.out, "audit_test_summary.csv"), index=False)
     with pd.option_context("display.width", 160):
-        print("exact one-sided audit (reject = AJ optimistic):")
+        print("one-sided audit (reject = AJ optimistic):")
         print(s.pivot(index="mechanism", columns="frac", values="reject_rate").round(3).to_string())
         print("observed vs predicted resumed violations (frac 0.25):")
         print(s[s.frac == 0.25][["mechanism", "n_resumed", "observed", "predicted"]].round(2).to_string(index=False))

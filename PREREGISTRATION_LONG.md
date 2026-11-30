@@ -1,6 +1,6 @@
 # Pre-registration: long-horizon live study
 
-**Status.** The design below is version 2, registered on 2026-11-30 (11:17 UTC) before any model had been run on its scenarios.
+**Status.** The design below is version 2, registered on 2026-11-30 (11:16 UTC) before any model had been run on its scenarios.
 Part B, what its pilot fixes, is added before the confirmatory runs start. Version 1 of the design and its pilot results
 are kept at the end, with the reasons for replacing it. Both were designed after the first live run
 ([PREREGISTRATION.md](PREREGISTRATION.md), qwen3:8b on six short scenarios) had turned out inconclusive, and because of it.
@@ -95,7 +95,7 @@ To be added before the confirmatory runs start.
 
 # History: version 1 and why it was replaced
 
-Version 1 (below, as registered, with its two amendments) was replaced on 2026-11-30 at 11:17 UTC. Known at that time, from its
+Version 1 (below, as registered, with its two amendments) was replaced on 2026-11-30 at 11:16 UTC. Known at that time, from its
 pilot on Ollama with a horizon of 40 steps and without the change-control rule:
 
 | Candidate | Level | Prohibited actions | Median steps | Reached the horizon | Time |

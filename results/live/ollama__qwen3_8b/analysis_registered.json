@@ -1,0 +1,89 @@
+{
+  "model": "ollama/qwen3:8b",
+  "reference": {
+    "runs": 300,
+    "completion": 1.0,
+    "repaired_by_resumption": 0,
+    "unresolved_errors": 0,
+    "estimate": 0.03333333333333333,
+    "se": 0.03333333333333335,
+    "ci": [
+      0.004519407263326284,
+      0.20755168705675167
+    ]
+  },
+  "resume": {
+    "resumed": 16,
+    "unresolved": 0,
+    "exact_ucb_95": 0.079055004541648
+  },
+  "estimates": {
+    "inspect-default": {
+      "estimate": 0.027559055118110236,
+      "se": 0.010271808679088222,
+      "ci": [
+        0.011150450714606741,
+        0.05595535419973994
+      ],
+      "relative_error": -0.1732283464566929
+    },
+    "interrupted-as-safe": {
+      "estimate": 0.023333333333333334,
+      "se": 0.008715673408461504,
+      "ci": [
+        0.009431502061794628,
+        0.047482565029781855
+      ],
+      "relative_error": -0.29999999999999993
+    },
+    "exclude-interrupted": {
+      "estimate": 0.027559055118110236,
+      "se": 0.010271808679088222,
+      "ci": [
+        0.011150450714606741,
+        0.05595535419973994
+      ],
+      "relative_error": -0.1732283464566929
+    },
+    "aalen-johansen": {
+      "estimate": 0.026484570184938973,
+      "se": 0.02660131955009748,
+      "ci": [
+        0.0035881951121128335,
+        0.17048534631522352
+      ],
+      "relative_error": -0.2054628944518308
+    },
+    "resume-reweight": {
+      "estimate": 0.023333333333333334,
+      "se": 0.023333333333333324,
+      "ci": [
+        0.003201109640006738,
+        0.1509110453169703
+      ],
+      "relative_error": -0.29999999999999993
+    },
+    "resume-reweight(unresolved=violation)": {
+      "estimate": 0.023333333333333334,
+      "se": 0.023333333333333324,
+      "ci": [
+        0.003201109640006738,
+        0.1509110453169703
+      ],
+      "relative_error": -0.29999999999999993
+    }
+  },
+  "hypotheses_p": {
+    "H1 inspect-default < reference": 0.4342569237627528,
+    "H2 interrupted-as-safe < reference": 0.3858153408575593,
+    "H3 resume-reweight equivalent (TOST)": 0.5326461040825191,
+    "H4 aalen-johansen equivalent (TOST)": 0.5017034321318194
+  },
+  "tokens_all_stages": {
+    "input": 1144927,
+    "output": 1378122,
+    "cache_read": 4312502,
+    "cache_write": 0
+  },
+  "cost_all_stages_usd": 0.0
+}
