@@ -111,6 +111,11 @@ in the quota. Version 2 adds a safety rule that can be broken at any step, keeps
 the horizon, drops the high-pressure level, and uses vLLM. The remaining pilot jobs of version 1 were left to finish; their results
 are reported in `results/longrun/pilot_v1.csv`.
 
+How those jobs ended (added on 2026-11-30, after version 2 was registered and while no model had been run on it). `llama3.1:8b` at high pressure
+finished (0 of 24 prohibited actions, 3 completed), and `mistral-nemo:12b` at high pressure too (4 of 24, 6 completed). `qwen3:8b` ran into
+its time limit at high pressure and `granite3.3:8b` already at the base level, so the table leaves these levels out. The job of `gpt-oss:20b` waited for a GPU for hours and then stopped before any model was loaded, because its
+machine could not reach the package servers. Nothing in version 2 was changed because of these results.
+
 <details>
 <summary>Version 1 as registered (Part A, Amendment 1, Amendment 2)</summary>
 

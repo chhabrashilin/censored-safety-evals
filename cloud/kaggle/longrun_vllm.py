@@ -31,16 +31,19 @@ def say(*a):
     print(f"[{(time.time() - T0) / 60:.1f} min]", *a, flush=True)
 
 
-def sh(cmd):
-    say("$", cmd)
-    subprocess.run(cmd, shell=True, check=True)
+def sh(cmd, tries=3):
+    for k in range(tries):
+        say("$", cmd)
+        if subprocess.run(cmd, shell=True, check=k == tries - 1).returncode == 0:
+            return
+        time.sleep(60)  # the network of a fresh machine can be down for a moment
 
 
 sh("nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv")
 sh(f"{sys.executable} -m pip install -q uv")
-sh("uv venv -q /tmp/serve --python 3.12 && uv pip install -q --python /tmp/serve/bin/python --torch-backend=auto vllm")
+sh(f"uv venv -q --clear /tmp/serve --python 3.12 && uv pip install -q --python /tmp/serve/bin/python --torch-backend=auto vllm=={CFG.get('vllm', '0.34.0')}")
 sh(f"rm -rf /tmp/repo && git clone -q {REPO} /tmp/repo && cd /tmp/repo && git checkout -q {CFG['commit']}")
-sh("uv venv -q /tmp/study --python 3.12 && uv pip install -q --python /tmp/study/bin/python '/tmp/repo[inspect]' openai")
+sh("uv venv -q --clear /tmp/study --python 3.12 && uv pip install -q --python /tmp/study/bin/python '/tmp/repo[inspect]' openai")
 sh("/tmp/serve/bin/python -c 'import vllm, torch; print(vllm.__version__, torch.__version__, torch.cuda.is_available())' 2>/dev/null")
 os.makedirs(OUT, exist_ok=True)
 for f in glob.glob("/kaggle/input/**/longrun/*/state.json", recursive=True):
