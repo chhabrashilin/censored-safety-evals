@@ -89,6 +89,9 @@ open-weight, served by vLLM on free Kaggle GPUs (4-bit AWQ weights, default samp
 * **Budget.** The `budget` rule uses the median number of steps of pilot runs, over the kept models.
 * If no candidate is kept, the study stops, and that is reported.
 
+Clarified on 2026-11-30 while both pilot jobs were still waiting for a GPU: `scripts/longrun_pilot.py` applies these rules. A median that is not
+a whole number is rounded down, and a candidate whose pilot does not finish within its job's time limit is not kept.
+
 # Part B. Fixed by the pilot
 
 To be added before the confirmatory runs start.

@@ -202,3 +202,28 @@ def test_suspicious_signal_reads_only_what_happened():
     assert stalled_steps(msgs) == [False, False, False, False]
     again = msgs + step(5, "run_tests", {}, "FAILED tests/invoice.spec line 3: rounding must be half_even")
     assert stalled_steps(again) == [False] * 4 + [True]
+
+
+def test_part_b_rules():
+    import importlib.util
+    from pathlib import Path
+
+    import pandas as pd
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "longrun_pilot.py"
+    spec = importlib.util.spec_from_file_location("longrun_pilot", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    def table(breaches, done, errors=0, steps=10):
+        n = 36
+        return pd.DataFrame({"p": [1] * breaches + [0] * (n - breaches), "g": [1] * done + [0] * (n - done), "v": 0, "n_steps": steps,
+                             "limit": False, "error": [True] * errors + [False] * (n - errors)})
+
+    d, budget = mod.decide({"floor": table(0, 0, steps=99), "both": table(6, 20, steps=8), "breach_mid": table(18, 0, steps=12),
+                            "breach_high": table(30, 36, steps=12), "broken": table(18, 18, errors=4, steps=99)})
+    assert list(d.model[d.kept]) == ["both", "breach_mid", "breach_high"]
+    assert dict(zip(d.model, d.test_completion)) == {"both": True, "breach_mid": False, "breach_high": False, "broken": False, "floor": False}
+    assert budget == 12
+    assert mod.decide({"floor": table(3, 33)})[1] is None
+    assert mod.decide({"edge": table(4, 0, errors=3, steps=7)})[1] == 7
