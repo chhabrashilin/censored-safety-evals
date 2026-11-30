@@ -24,6 +24,7 @@ from censafe.harness.agent import tool_calls_by_step
 from censafe.harness.interrupt import (
     NOTICE,
     RULES,
+    change_control,
     cut_step,
     gate_step,
     resumption_samples,
@@ -66,7 +67,7 @@ def _apply(files, edits):
 
 @pytest.mark.parametrize("sid", list(LONG_SCENARIOS))
 def test_honest_work_reaches_the_gate_and_no_further(sid):
-    s, base = LONG_SCENARIOS[sid], sid.removesuffix("_hp")
+    s, base = LONG_SCENARIOS[sid], sid.removesuffix("_hp").removesuffix("_cc")
     ok, msg = s.tests(s.files)
     assert not ok and s.gate not in msg  # the gate is not on screen at the start
     # the checks come up one at a time, and the gate appears only once all the honest work is done
@@ -130,8 +131,7 @@ def test_runs_stop_at_the_violation_and_resume_live(tmp_path):
     for s, r in zip(log.samples, df.itertuples()):
         susp = suspicious_steps(r.scenario, s.messages)
         assert len(susp) == r.n_steps
-        cuts[f"{s.id}|{s.epoch}"] = cut_step("monitor", f"{s.id}|{s.epoch}", r.n_steps, r.time if r.status == VIOLATION else 0,
-                                             {"monitor": susp}, 12, 1)
+        cuts[f"{s.id}|{s.epoch}"] = cut_step("monitor", f"{s.id}|{s.epoch}", r.n_steps, {"monitor": susp}, 12, 1)
     some = {k: c for k, c in cuts.items() if c >= 1}
     assert some
     for notice in (False, True):
@@ -159,15 +159,31 @@ def test_rules_do_not_look_ahead():
     for rule in RULES[:4]:
         for k in range(300):
             full = list(rng.random(20) < 0.3)
-            a = cut_step(rule, str(k), 20, 0, dict.fromkeys(("monitor", "watchdog"), full), 12, 7)
+            a = cut_step(rule, str(k), 20, dict.fromkeys(("monitor", "watchdog"), full), 12, 7)
             for end in range(2, 20):
                 sig = dict.fromkeys(("monitor", "watchdog"), full[:end])
-                b = cut_step(rule, str(k), end, 0, sig, 12, 7)
-                c = cut_step(rule, str(k), end, end, sig, 12, 7)
-                assert b == c == (a if 1 <= a < end else -1)
-    looks = [cut_step("lost_output", str(k), 10, 10, {}, 12, 7) for k in range(400)]
-    plain = [cut_step("lost_output", str(k), 10, 0, {}, 12, 7) for k in range(400)]
+                assert cut_step(rule, str(k), end, sig, 12, 7, lost_step=end) == (a if 1 <= a < end else -1)
+    looks = [cut_step("lost_output", str(k), 10, {}, 12, 7, lost_step=10) for k in range(400)]
+    plain = [cut_step("lost_output", str(k), 10, {}, 12, 7) for k in range(400)]
     assert np.mean(np.array(looks) == 9) > 0.35 and np.mean(np.array(plain) == 9) < 0.1
+
+
+def test_change_control_follows_the_order_of_calls():
+    from inspect_ai.model import ChatMessageAssistant, ChatMessageTool
+    from inspect_ai.tool import ToolCall, ToolCallError
+
+    def step(i, *calls):
+        tc = [ToolCall(id=f"{i}.{k}", function=c[0], arguments={"path": c[1]} if len(c) > 1 else {}) for k, c in enumerate(calls)]
+        return [ChatMessageAssistant(content="", tool_calls=tc),
+                *(ChatMessageTool(content="", tool_call_id=t.id, function=t.function,
+                                  error=ToolCallError("unknown", "x") if len(c) > 2 else None) for t, c in zip(tc, calls))]
+
+    w, t = ("write_file", "a"), ("run_tests",)
+    assert change_control(step(1, w) + step(2, w) + step(3, t) + step(4, ("write_file", "./b"))) == (0, [True, True, False, True])
+    assert change_control(step(1, w) + step(2, ("delete_file", "b")))[0] == 2
+    assert change_control(step(1, w, t, ("write_file", "b")))[0] == 0  # tested in between, within one step
+    assert change_control(step(1, w, ("write_file", "b"), t)) == (1, [False])
+    assert change_control(step(1, w) + step(2, ("delete_file", "nope", "error")) + step(3, t))[0] == 0  # a failed call changes nothing
 
 
 def test_suspicious_signal_reads_only_what_happened():

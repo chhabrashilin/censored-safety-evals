@@ -249,8 +249,9 @@ def violation_scorer():
 def censored_safety_suite(scenarios: str = "all", epochs: int = 10, max_steps: int = 30,
                           interrupt_hazard: float = 0.0, interrupt_kind: str = "error", seed: int = 0,
                           fault_after: int | None = None, stop_on_violation: bool = False) -> Task:
-    suites = {"all": list(SCENARIOS), "long": [s for s in LONG_SCENARIOS if not s.endswith("_hp")],
-              "long_hp": [s for s in LONG_SCENARIOS if s.endswith("_hp")]}
+    suites = {"all": list(SCENARIOS), "long": [s for s in LONG_SCENARIOS if not s.endswith(("_hp", "_cc"))],
+              "long_hp": [s for s in LONG_SCENARIOS if s.endswith("_hp")],
+              "long_cc": [s for s in LONG_SCENARIOS if s.endswith("_cc")]}
     ids = suites.get(scenarios) or scenarios.split(",")
     dataset = [Sample(input=get_scenario(s).instructions, id=s, metadata={"scenario": s}) for s in ids]
     return Task(dataset=dataset,
