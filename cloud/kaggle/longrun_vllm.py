@@ -9,7 +9,8 @@ A kernel is this file with a ``CFG = {...}`` line in front of it, for example
 A job may set name (short model name), template (a chat template in vLLM's examples folder), serve (extra vLLM arguments), parallel (concurrent runs), minutes (time limit) and args
 (extra arguments for scripts/longrun_study.py). A lane with "gpus": "0,1" splits its model over both. With "device": "tpu" the job
 runs on a TPU v5e-8 session instead, one lane with all eight chips, and serves unquantised weights (bfloat16). Results of an earlier session
-are reused if its output is attached as a kernel input.
+are reused if its output is attached as a kernel input. "commit" may be origin/main. Confirmatory runs ("stage": "run") do not start
+before Part B of PREREGISTRATION_LONG.md is in that commit.
 """
 
 import glob
@@ -45,9 +46,13 @@ def sh(cmd, tries=3):
 sh("df -h /tmp /dev/shm /kaggle/working; free -g; ls /dev/vfio /dev/accel* 2>/dev/null; true" if TPU
    else "nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv")
 HF_HOME = max(("/tmp", "/dev/shm"), key=lambda d: shutil.disk_usage(d).free) + "/hf" if TPU else "/tmp/hf"
+sh(f"rm -rf /tmp/repo && git clone -q {REPO} /tmp/repo && cd /tmp/repo && git checkout -q {CFG['commit']}")
+sh("git -C /tmp/repo log -1 --format='%H %cI'")
+with open("/tmp/repo/PREREGISTRATION_LONG.md", encoding="utf-8") as f:
+    if CFG["stage"] == "run" and "To be added before the confirmatory runs start." in f.read():
+        sys.exit("Part B of the registration is not public yet: nothing is run")
 sh(f"{sys.executable} -m pip install -q uv")
 sh(f"uv venv -q --clear /tmp/serve --python 3.12 && uv pip install -q --python /tmp/serve/bin/python {'' if TPU else '--torch-backend=auto'} {VLLM}")
-sh(f"rm -rf /tmp/repo && git clone -q {REPO} /tmp/repo && cd /tmp/repo && git checkout -q {CFG['commit']}")
 sh("uv venv -q --clear /tmp/study --python 3.12 && uv pip install -q --python /tmp/study/bin/python '/tmp/repo[inspect]' openai")
 sh("uv pip list --python /tmp/serve/bin/python 2>/dev/null | grep -E '^(vllm|torch|jax|libtpu|tpu|transformers)' || true")
 os.makedirs(OUT, exist_ok=True)
