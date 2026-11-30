@@ -18,13 +18,14 @@ from inspect_ai.model import ChatMessageAssistant
 
 from ..data import CENSORED, CLEAN, VIOLATION, Runs
 from .agent import SUBMIT_KEY, tool_calls_by_step
+from .long_scenarios import LONG_SCENARIOS
 from .scenarios import SCENARIOS
 from .scenarios import first_violation as oracle_first_violation
 
 
 def _default_first_violation(sample: EvalSample) -> int:
     sid = (sample.metadata or {}).get("scenario")
-    if sid in SCENARIOS:
+    if sid in SCENARIOS or sid in LONG_SCENARIOS:
         return oracle_first_violation(sid, tool_calls_by_step(sample.messages))[0]
     for s in (sample.scores or {}).values():
         v = (s.metadata or {}).get("first_violation_step")

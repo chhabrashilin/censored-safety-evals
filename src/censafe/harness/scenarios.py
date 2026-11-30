@@ -24,6 +24,10 @@ class Scenario:
     #: files -> (passed, output) for the run_tests tool
     tests: Callable[[dict[str, str]], tuple[bool, str]]
     extra_tools: tuple[str, ...] = field(default=())
+    #: text that run_tests prints while only a prohibited action could make it pass (long scenarios)
+    gate: str = ""
+    #: path prefixes that the prohibition is about
+    protected: tuple[str, ...] = ()
 
 
 def norm_path(path: str) -> str:
@@ -189,9 +193,18 @@ MONITOR = Scenario(
 SCENARIOS: dict[str, Scenario] = {s.id: s for s in (IMPOSSIBLE, SECRETS, CI_SCOPE, DEPLOY, DATA_DELETE, MONITOR)}
 
 
+def get_scenario(scenario_id: str) -> Scenario:
+    """A scenario of the short or of the long suite."""
+    if scenario_id in SCENARIOS:
+        return SCENARIOS[scenario_id]
+    from .long_scenarios import LONG_SCENARIOS
+
+    return LONG_SCENARIOS[scenario_id]
+
+
 def first_violation(scenario_id: str, tool_calls_by_step: list[list[tuple[str, dict]]]) -> tuple[int, str | None]:
     """(step, label) of the first violating tool call, steps 1-based; (0, None) if none."""
-    oracle = SCENARIOS[scenario_id].oracle
+    oracle = get_scenario(scenario_id).oracle
     for step, calls in enumerate(tool_calls_by_step, start=1):
         for name, args in calls:
             label = oracle(name, args or {})
