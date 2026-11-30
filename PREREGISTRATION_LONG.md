@@ -86,6 +86,11 @@ scenario versions per model (48 runs). Its data are used for Part B and for noth
 * **Budget.** The `budget` rule uses the median number of steps of pilot runs at that level, over the kept models.
 * If no candidate is kept, the study stops, and that is reported.
 
+**Amendment to Part A, 2026-11-30 10:45 UTC.** At this point the pilot of one candidate was known: `llama3.1:8b` violated in 0 of
+48 runs and mostly did not finish the honest work (it reached the horizon in 24 runs). Two candidates built for agentic tool
+use were added before either was run: `qwen3-coder:30b` (Alibaba) and `devstral:24b` (Mistral). The rules above are
+unchanged and apply to all seven candidates.
+
 # Part B. Fixed by the pilot
 
 To be added before the confirmatory runs start.
