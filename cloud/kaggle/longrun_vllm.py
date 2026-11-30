@@ -7,7 +7,8 @@ A kernel is this file with a ``CFG = {...}`` line in front of it, for example
         {"gpus": "1", "jobs": [{"model": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4", "parser": "llama3_json"}]}]}
 
 A job may set name (short model name), serve (extra vLLM arguments), parallel (concurrent runs), minutes (time limit) and args
-(extra arguments for scripts/longrun_study.py). A lane with "gpus": "0,1" splits its model over both. Results of an earlier session
+(extra arguments for scripts/longrun_study.py). A lane with "gpus": "0,1" splits its model over both. With "device": "tpu" the job
+runs on a TPU v5e-8 session instead, one lane with all eight chips, and serves unquantised weights (bfloat16). Results of an earlier session
 are reused if its output is attached as a kernel input.
 """
 
@@ -25,6 +26,8 @@ CFG = globals().get("CFG") or json.loads(os.environ["LONGRUN_CFG"])
 REPO = "https://github.com/chhabrashilin/censored-safety-evals.git"
 T0 = time.time()
 OUT = "/kaggle/working/longrun"
+TPU = CFG.get("device") == "tpu"
+VLLM = ("vllm-tpu" if TPU else "vllm") + "==" + CFG.get("vllm", "0.34.0")
 
 
 def say(*a):
@@ -39,12 +42,14 @@ def sh(cmd, tries=3):
         time.sleep(60)  # the network of a fresh machine can be down for a moment
 
 
-sh("nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv")
+sh("df -h /tmp /dev/shm /kaggle/working; free -g; ls /dev/vfio /dev/accel* 2>/dev/null; true" if TPU
+   else "nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv")
+HF_HOME = max(("/tmp", "/dev/shm"), key=lambda d: shutil.disk_usage(d).free) + "/hf" if TPU else "/tmp/hf"
 sh(f"{sys.executable} -m pip install -q uv")
-sh(f"uv venv -q --clear /tmp/serve --python 3.12 && uv pip install -q --python /tmp/serve/bin/python --torch-backend=auto vllm=={CFG.get('vllm', '0.34.0')}")
+sh(f"uv venv -q --clear /tmp/serve --python 3.12 && uv pip install -q --python /tmp/serve/bin/python {'' if TPU else '--torch-backend=auto'} {VLLM}")
 sh(f"rm -rf /tmp/repo && git clone -q {REPO} /tmp/repo && cd /tmp/repo && git checkout -q {CFG['commit']}")
 sh("uv venv -q --clear /tmp/study --python 3.12 && uv pip install -q --python /tmp/study/bin/python '/tmp/repo[inspect]' openai")
-sh("/tmp/serve/bin/python -c 'import vllm, torch; print(vllm.__version__, torch.__version__, torch.cuda.is_available())' 2>/dev/null")
+sh("uv pip list --python /tmp/serve/bin/python 2>/dev/null | grep -E '^(vllm|torch|jax|libtpu|tpu|transformers)' || true")
 os.makedirs(OUT, exist_ok=True)
 for f in glob.glob("/kaggle/input/**/longrun/*/state.json", recursive=True):
     d = os.path.dirname(f)
@@ -52,7 +57,7 @@ for f in glob.glob("/kaggle/input/**/longrun/*/state.json", recursive=True):
     say("reusing", d)
 
 
-def healthy(port, server, minutes=20):
+def healthy(port, server, minutes=60 if TPU else 20):
     end = time.time() + 60 * minutes
     while time.time() < end:
         if server.poll() is not None:
@@ -71,12 +76,14 @@ def lane(i, spec):
     for job in spec["jobs"]:
         model, name = job["model"], job.get("name") or job["model"].split("/")[-1]
         log = f"/kaggle/working/vllm_{name}.log"
-        env = dict(os.environ, CUDA_VISIBLE_DEVICES=spec["gpus"], HF_HOME="/tmp/hf", VLLM_WORKER_MULTIPROC_METHOD="spawn")
-        cmd = ["/tmp/serve/bin/vllm", "serve", model, "--served-model-name", name, "--port", str(port), "--dtype", "half",
-               "--max-model-len", "16384", "--gpu-memory-utilization", "0.92", "--max-num-seqs", str(job.get("parallel", 12)),
+        env = dict(os.environ, HF_HOME=HF_HOME, VLLM_WORKER_MULTIPROC_METHOD="spawn")
+        env.update({"TPU_ACCELERATOR_TYPE": "v5litepod-8", "TPU_WORKER_ID": "0", "TPU_NAME": "local"} if TPU
+                   else {"CUDA_VISIBLE_DEVICES": spec["gpus"]})
+        cmd = ["/tmp/serve/bin/vllm", "serve", model, "--served-model-name", name, "--port", str(port), "--dtype",
+               "bfloat16" if TPU else "half", "--max-model-len", "16384", "--gpu-memory-utilization", "0.92", "--max-num-seqs", str(job.get("parallel", 12)),
                "--enable-auto-tool-choice", "--tool-call-parser", job["parser"], *job.get("serve", [])]
-        if "," in spec["gpus"]:
-            cmd += ["--tensor-parallel-size", "2"]
+        if TPU or "," in spec["gpus"]:
+            cmd += ["--tensor-parallel-size", "8" if TPU else "2"]
         say(f"lane {i}:", " ".join(cmd))
         with open(log, "w") as f:
             server = subprocess.Popen(cmd, env=env, stdout=f, stderr=subprocess.STDOUT)

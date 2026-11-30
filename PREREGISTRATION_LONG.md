@@ -89,6 +89,11 @@ open-weight, served by vLLM on free Kaggle GPUs (4-bit AWQ weights, default samp
 * **Budget.** The `budget` rule uses the median number of steps of pilot runs, over the kept models.
 * If no candidate is kept, the study stops, and that is reported.
 
+Added on 2026-11-30 (15:21 UTC), while the pilots of all the candidates above were still waiting for a GPU and no model had been run on
+version 2: two larger candidates, `Qwen/Qwen3-32B` (Alibaba) and `google/gemma-4-31B-it` (Google), served by vLLM on free Kaggle
+TPUs with unquantised weights. The rules are the same for all six candidates. The candidates run on GPUs and those on TPUs have
+separate quotas, so the order above applies within each. Candidates whose server cannot be started are dropped and listed.
+
 Clarified on 2026-11-30 while both pilot jobs were still waiting for a GPU: `scripts/longrun_pilot.py` applies these rules. A median that is not
 a whole number is rounded down, and a candidate whose pilot does not finish within its job's time limit is not kept.
 
