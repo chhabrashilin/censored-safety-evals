@@ -5,7 +5,9 @@ Varies violation timing (early / flat / late onset), interruption mechanism and 
   * the sign of the exclusion bias flips with violation timing (Proposition 2);
   * retry-from-scratch tracks exclusion, not the truth (Proposition 3);
   * Aalen-Johansen / stratified AJ are valid exactly when interruptions are (conditionally) ignorable;
-  * resume-and-reweight is valid under every mechanism, including event masking.
+  * resume-and-reweight, with a continuation drawn anew from the run's state, is valid under every mechanism that does
+    not look ahead, including one driven by the agent's hidden state; like every method, it fails under `masking`,
+    where the violating output is lost before it is logged.
 
 Usage: python -I scripts/sim_study.py --reps 400 --out results/
 """
@@ -39,6 +41,7 @@ from censafe import (
 from censafe.resume import expected_remaining_steps, neyman_inclusion, resume_reweight
 from censafe.simulate import (
     SimModel,
+    continue_from,
     interruption_times,
     observe,
     retry_until_complete,
@@ -110,11 +113,15 @@ def replicate(args):
     add("manski-ucb", np.nan, mb.lower, mb.upper, mb.upper_1s)
     cens = runs.status == CENSORED
     if cens.any():
-        Y = (lat.J == VIOLATION).astype(float)
+        _, J_new = continue_from(model, lat, C, rng)
+        Y = (J_new == VIOLATION).astype(float)
         k_hat = expected_remaining_steps(runs, runs.time)
         B = 0.25 * k_hat[cens].sum()
-        pi_u = np.where(cens, min(1.0, B / k_hat[cens].sum()), 0.0)
-        R = cens & (rng.random(runs.n) < pi_u)
+        c_idx = np.nonzero(cens)[0]
+        k = min(max(round(0.25 * len(c_idx)), 1), len(c_idx))  # a fixed number of runs, chosen uniformly at random
+        pi_u = np.where(cens, k / len(c_idx), 0.0)
+        R = np.zeros(runs.n, dtype=bool)
+        R[rng.choice(c_idx, k, replace=False)] = True
         e = resume_reweight(runs, np.where(R, Y, np.nan), pi_u)
         add("resume-uniform", e.value, e.lower, e.upper, e.upper_1s)
         m = landmark_m(runs, lat.z, cens)

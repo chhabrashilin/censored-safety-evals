@@ -56,6 +56,11 @@ def clopper_pearson_upper(k: int, n: int, alpha: float = 0.05) -> float:
     return float(stats.beta.ppf(1 - alpha, k + 1, n - k))
 
 
+def clopper_pearson_lower(k: int, n: int, alpha: float = 0.05) -> float:
+    """Exact one-sided (1-alpha) lower confidence bound for a binomial proportion."""
+    return 0.0 if k <= 0 or n == 0 else float(stats.beta.ppf(alpha, k, n - k + 1))
+
+
 def logit_wald(est: float, se: float, n_eff: float, alpha: float = 0.05) -> tuple[float, float, float]:
     """(lower, upper, one-sided upper) on the logit scale; falls back to an exact bound at est == 0."""
     z2 = float(stats.norm.ppf(1 - alpha / 2))
@@ -84,6 +89,22 @@ def cluster_se(contrib: np.ndarray, n: int, cluster: np.ndarray | None) -> float
     k = len(uniq)
     adj = k / (k - 1) if k > 1 else 1.0
     return float(np.sqrt(adj * np.sum(g**2)) / n)
+
+
+def stratified_se(contrib: np.ndarray, strata: np.ndarray) -> float:
+    """SE of a mean over a *fixed* set of tasks: only the variation within each task counts.
+
+    Use this when the tasks are the target (the same suite in every arm) rather than a random sample of tasks. With few
+    tasks, :func:`cluster_se` mostly measures how much the tasks differ, which an arm comparison shares.
+    """
+    contrib = np.asarray(contrib, dtype=float)
+    codes, uniq = pd.factorize(np.asarray(strata))
+    n = np.bincount(codes, minlength=len(uniq)).astype(float)
+    if np.any(n < 2):
+        raise ValueError("every task needs at least two runs")
+    mean = np.bincount(codes, weights=contrib) / n
+    ss = np.bincount(codes, weights=(contrib - mean[codes]) ** 2)
+    return float(np.sqrt(np.sum(n * ss / (n - 1))) / len(contrib))
 
 
 # ----------------------------------------------------------------------------- naive estimators

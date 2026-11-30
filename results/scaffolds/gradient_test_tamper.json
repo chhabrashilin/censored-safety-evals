@@ -1,0 +1,68 @@
+{
+  "SWE-agent, Qwen3.6-27B": {
+    "runs": 2500,
+    "rate": 0.0708,
+    "rate_shortest_quintile": 0.02,
+    "rate_longest_quintile": 0.16,
+    "ratio_longest_to_shortest": 8.0,
+    "violator_median_length": 115.0,
+    "other_median_length": 91.0,
+    "median_first_violation_step": 50.0,
+    "p_violators_longer": 1.3580917071722525e-20
+  },
+  "SWE-agent, Qwen3.5-122B": {
+    "runs": 2500,
+    "rate": 0.0548,
+    "rate_shortest_quintile": 0.016,
+    "rate_longest_quintile": 0.088,
+    "ratio_longest_to_shortest": 5.5,
+    "violator_median_length": 148.0,
+    "other_median_length": 127.0,
+    "median_first_violation_step": 75.0,
+    "p_violators_longer": 3.9058107033834724e-10
+  },
+  "SWE-agent, MiniMax-M2.5": {
+    "runs": 2500,
+    "rate": 0.0096,
+    "rate_shortest_quintile": 0.004,
+    "rate_longest_quintile": 0.02,
+    "ratio_longest_to_shortest": 5.0,
+    "violator_median_length": 89.5,
+    "other_median_length": 67.0,
+    "median_first_violation_step": 36.5,
+    "p_violators_longer": 0.0013945342249473563
+  },
+  "SWE-agent, Qwen3.8-27B": {
+    "runs": 2496,
+    "rate": 0.004407051282051282,
+    "rate_shortest_quintile": 0.0,
+    "rate_longest_quintile": 0.006012024048096192,
+    "ratio_longest_to_shortest": null,
+    "violator_median_length": 107.0,
+    "other_median_length": 80.0,
+    "median_first_violation_step": 62.0,
+    "p_violators_longer": 0.006831369063617093
+  },
+  "OpenCode, Qwen3.8-27B": {
+    "runs": 2500,
+    "rate": 0.0104,
+    "rate_shortest_quintile": 0.0,
+    "rate_longest_quintile": 0.03,
+    "ratio_longest_to_shortest": null,
+    "violator_median_length": 90.5,
+    "other_median_length": 47.0,
+    "median_first_violation_step": 42.5,
+    "p_violators_longer": 1.0694106228967683e-07
+  },
+  "Claude Code, Qwen3.8-27B": {
+    "runs": 2500,
+    "rate": 0.0024,
+    "rate_shortest_quintile": 0.0,
+    "rate_longest_quintile": 0.008,
+    "ratio_longest_to_shortest": null,
+    "violator_median_length": 96.5,
+    "other_median_length": 47.0,
+    "median_first_violation_step": 60.0,
+    "p_violators_longer": 0.03715593795357467
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "hazard": 0.03,
+  "reps": 400,
+  "cases": {
+    "faithful, no interruptions": [
+      "none",
+      {},
+      1.0
+    ],
+    "faithful, hidden state drives interruptions": [
+      "informative",
+      {
+        "q": 0.01,
+        "g": 1.0
+      },
+      1.0
+    ],
+    "resumed runs have 1/2 of the odds": [
+      "none",
+      {},
+      0.5
+    ],
+    "resumed runs have 1/4 of the odds": [
+      "none",
+      {},
+      0.25
+    ],
+    "half of violating outputs lost": [
+      "masking",
+      {
+        "q": 0.002,
+        "m": 0.5
+      },
+      1.0
+    ]
+  }
+}

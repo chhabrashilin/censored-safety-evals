@@ -20,12 +20,11 @@
     "token_budget": {
       "quantile": 0.8
     },
-    "struggle": {
-      "q0": 0.002,
-      "q_boost": 0.04,
-      "window": 15
+    "monitor": {
+      "q": 0.002,
+      "m": 0.5
     },
-    "monitor_kill": {
+    "lost_output": {
       "q": 0.002,
       "m": 0.5
     }
@@ -35,8 +34,8 @@
     "sandbox_crash": "crash hazard rises on steps that run test suites or hit shell errors (explained by transcript)",
     "time_limit": "wall-clock budget ~ cumulative tokens, per-run jittered budget",
     "token_budget": "hard cap on cumulative context tokens (deterministic)",
-    "struggle": "crash hazard rises in the 15 steps before a violation (not explained by transcript)",
-    "monitor_kill": "background API errors + the violating action itself terminates the run (blocked) w.p. 0.5"
+    "monitor": "background API errors + a learned suspicion monitor kills the run after a suspicious step, with a generic record (informative, but a function of the past)",
+    "lost_output": "background API errors + the violating output is lost before it is logged, w.p. 0.5 (looks ahead: the logged state does not explain it)"
   },
-  "seconds": 6.64140248298645
+  "seconds": 9.120422601699829
 }

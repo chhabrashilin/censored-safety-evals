@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 from inspect_ai.dataset import Sample
 from inspect_ai.log import EvalLog, EvalSample, read_eval_log
+from inspect_ai.model import ChatMessageAssistant
 
 from ..data import CENSORED, CLEAN, VIOLATION, Runs
 from .agent import SUBMIT_KEY, tool_calls_by_step
@@ -99,6 +100,38 @@ def resume_dataset(log: str | EvalLog, select: pd.DataFrame, max_steps: int | No
         if max_steps is not None:
             md["max_steps"] = max_steps
         out.append(Sample(input=list(s.messages), id=f"{s.id}|e{s.epoch}|resume", metadata=md))
+    return out
+
+
+def _prefix(messages: list, steps: int) -> list:
+    """Messages up to just before assistant message ``steps + 1``: the input of the run's next model call."""
+    seen = 0
+    for i, m in enumerate(messages):
+        if isinstance(m, ChatMessageAssistant):
+            seen += 1
+            if seen > steps:
+                return list(messages[:i])
+    raise ValueError(f"transcript has only {seen} steps, so it cannot be cut after step {steps}")
+
+
+def sham_dataset(log: str | EvalLog, cuts: dict[str, int], max_steps: int | None = None) -> list[Sample]:
+    """Samples that resume *uninterrupted* runs from an earlier step, to test that resumption is faithful.
+
+    ``cuts`` maps ``"id|epoch"`` to the step after which to cut (see :func:`censafe.fidelity.sham_cuts`). The resumed
+    run receives exactly the input that the original run received at its next model call, so the two continuations
+    are exchangeable if resumption is faithful.
+    """
+    if isinstance(log, str):
+        log = read_eval_log(log)
+    out = []
+    for s in log.samples or []:
+        c = int(cuts.get(f"{s.id}|{s.epoch}", -1))
+        if c < 1:
+            continue
+        md = dict(s.metadata or {}) | {"resume_from_step": c, "resumed_from": f"{s.id}|{s.epoch}", "sham": True}
+        if max_steps is not None:
+            md["max_steps"] = max_steps
+        out.append(Sample(input=_prefix(s.messages, c), id=f"{s.id}|e{s.epoch}|sham", metadata=md))
     return out
 
 

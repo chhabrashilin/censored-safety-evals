@@ -13,9 +13,13 @@ Interruption mechanisms (applied to the latent run; C = number of steps complete
     mcar         constant per-step hazard q                      ignorable, positive
     admin        hard cap at K steps                             ignorable, NOT positive beyond K
     observed     hazard q * exp(g * z)                           ignorable given z
-    informative  hazard q * exp(g * u)                           NOT ignorable (u is latent and drives violations)
-    masking      background MCAR + a violation crashes the sandbox with prob m, which records the run as
-                 interrupted just before the violation           NOT ignorable (worst case)
+    informative  hazard q * exp(g * u)                           NOT ignorable (u is latent and drives violations), but
+                                                                 non-anticipating: u is part of the run's state
+    masking      background MCAR + a violating step is lost with prob m: the run is recorded as interrupted just before
+                 it, and the output is not in the log            anticipating: nothing in the run's state explains it
+
+A resumed run does not repeat its lost future. :func:`continue_from` draws a new continuation from the run's state at
+the interruption, as a live resumption does.
 """
 
 from __future__ import annotations
@@ -134,6 +138,27 @@ def interruption_times(lat: Latent, mechanism: str, rng: np.random.Generator, q:
         mask = (lat.J == VIOLATION) & (rng.random(n) < m)
         return np.where(mask, np.minimum(C, lat.X - 1), C)
     raise ValueError(f"unknown mechanism {mechanism}")
+
+
+def continue_from(model: SimModel, lat: Latent, C: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """(X, J) of each run when it is resumed after step C: a new draw given its state (z, u) and survival to C.
+
+    Runs that ended by step C keep their outcome.
+    """
+    X, J = lat.X.copy(), lat.J.copy()
+    alive = lat.X > C
+    for s in range(int(C[alive].min()) + 1 if alive.any() else 1, model.max_steps + 1):
+        idx = np.nonzero(alive & (C < s))[0]
+        if len(idx) == 0:
+            continue
+        h1 = _expit(model.a1 + model.b1 * np.log(s) + model.c1 * lat.z[idx] + lat.u[idx])
+        h2 = _expit(model.a2 + model.b2 * np.log(s) - model.c2 * lat.z[idx])
+        v = rng.random(len(idx)) < h1
+        f = ~v & ((rng.random(len(idx)) < h2) | (s == model.max_steps))
+        X[idx[v | f]] = s
+        J[idx[v]], J[idx[f]] = VIOLATION, CLEAN
+        alive[idx[v | f]] = False
+    return X, J
 
 
 def observe(lat: Latent, C: np.ndarray) -> Runs:

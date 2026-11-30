@@ -7,7 +7,7 @@ dangerous-capability thresholds ("success rate below tau") that is the unsafe di
 is for propensity.
 
 1. The dataset's own 100-step cap: harness success rate, Aalen-Johansen, and the sharp bound for a longer budget.
-2. Replay of five interruption mechanisms on the 57,034 naturally finished runs (exact truth).
+2. Replay of four interruption mechanisms on the 57,034 naturally finished runs (exact truth).
 3. Elicitation sweep: hard token budgets at the 30th-90th percentile of run length. How much capability does each
    budget hide, and what does resuming a random 25% of capped runs recover, at what cost?
 
@@ -32,7 +32,7 @@ import semisynthetic as ss
 from censafe import CENSORED, CLEAN, VIOLATION, Runs, aalen_johansen, interrupted_as_safe
 from censafe.bounds import horizon_bounds
 
-MECHS = ["api_error", "sandbox_crash", "time_limit", "token_budget", "struggle"]
+MECHS = ["api_error", "sandbox_crash", "time_limit", "token_budget"]
 QUANTILES = (0.3, 0.5, 0.7, 0.9)
 
 

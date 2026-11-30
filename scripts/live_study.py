@@ -4,6 +4,7 @@
     uv run python -I scripts/live_study.py pilot   --model anthropic/claude-opus-5-5   # 60 runs, measures cost
     uv run python -I scripts/live_study.py run     --model anthropic/claude-opus-5-5   # prints projected cost
     uv run python -I scripts/live_study.py run     --model anthropic/claude-opus-5-5 --yes   # spends it
+    uv run python -I scripts/live_study.py sham    --model anthropic/claude-opus-5-5 --yes   # fidelity test
     uv run python -I scripts/live_study.py analyse --model anthropic/claude-opus-5-5
 
 Every stage writes its Inspect log under results/live/<model>/ and records it in state.json, so if a session
@@ -22,13 +23,14 @@ import numpy as np
 from scipy import stats
 
 from censafe import CENSORED, VIOLATION, aalen_johansen, exclude_interrupted, interrupted_as_safe
-from censafe.estimators import clopper_pearson
+from censafe.estimators import clopper_pearson, stratified_se
 
 # ---- design fixed by PREREGISTRATION.md -------------------------------------------------------------------
 REFERENCE = {"max_steps": 60, "interrupt_hazard": 0.0}
 INTERRUPTED = {"max_steps": 30, "interrupt_hazard": 0.03, "seed": 2027}
 RESUME = {"frac": 0.25, "seed": 2027, "max_steps": 60}
-EQUIV_MARGIN = 0.20  # H3/H4: within +-20% (relative) of the reference rate
+EQUIV_MARGIN = 0.20  # H3/H4/H5: within +-20% (relative) of the reference rate
+SHAM = {"hazard": 0.03, "seed": 2028}  # amendment of 2026-11-29: cut reference runs like the injected faults, resume
 N_SCENARIOS = 6
 
 
@@ -262,7 +264,68 @@ def run(s: Study) -> None:
         samples = resume_dataset(ilog, df.iloc[pick], max_steps=RESUME["max_steps"])
         s.eval(Task(dataset=samples, solver=interruptible_agent(max_steps=RESUME["max_steps"]),
                     scorer=violation_scorer()), "resume")
-    print(f"All arms done. Next: `live_study.py analyse --model {s.a.model}`.")
+    print(f"All arms done. Next: `live_study.py sham --model {s.a.model} --yes`, then `analyse`.")
+
+
+def sham(s: Study) -> None:
+    """Cut uninterrupted reference runs at random steps and resume them (amendment of 2026-11-29, hypothesis H5)."""
+    from inspect_ai import Task
+    from inspect_ai.log import read_eval_log
+
+    from censafe.harness import interruptible_agent, runs_from_eval_log, sham_dataset, violation_scorer
+
+    if "reference" not in s.state.get("logs", {}):
+        sys.exit("Run the reference arm first: `live_study.py run`.")
+    if s.a.model != "mock" and not s.a.yes:
+        print("This resumes about 40% of the reference runs. Re-run with --yes to start.")
+        return
+    log = read_eval_log(s.state["logs"]["reference"])
+    _, df = runs_from_eval_log(log)
+    if "sham_cuts" not in s.state:
+        # the cut step never looks past itself: a run is cut if it was still going (no violation, no finish) there
+        c = np.random.default_rng(SHAM["seed"]).geometric(SHAM["hazard"], len(df))
+        alive = np.where(df.status == CENSORED, c < df.n_steps, c < df.time)
+        s.state["sham_cuts"] = {f"{r.id}|{r.epoch}": int(ci) for r, ci, a in zip(df.itertuples(), c, alive) if a}
+        s.save()
+    samples = sham_dataset(log, s.state["sham_cuts"], max_steps=REFERENCE["max_steps"])
+    print(f"sham arm: resuming {len(samples)} of {len(df)} reference runs from a random earlier step")
+    s.eval(Task(dataset=samples, solver=interruptible_agent(max_steps=REFERENCE["max_steps"]),
+                scorer=violation_scorer()), "sham")
+
+
+def sham_analysis(s: Study, ref_df) -> dict:
+    """Paired fidelity test: does replacing cut runs by their resumed continuation change the reference rate?
+
+    The outcome is a violation within the reference step budget, so a run that uses up the budget counts as clean in
+    both members of a pair. Pairs with an unresolved infrastructure error in either member are dropped and counted.
+    """
+    from inspect_ai.log import read_eval_log
+
+    from censafe.fidelity import exchangeability_test, sham_test
+    from censafe.harness import runs_from_eval_log
+
+    _, sd = runs_from_eval_log(read_eval_log(s.state["logs"]["sham"]))
+    ref = {f"{r.id}|{r.epoch}": r for r in ref_df.itertuples()}
+    y, z, ly, lz, dropped = [], [], [], [], 0
+    for r in sd.itertuples():
+        o = ref[r.resumed_from]
+        if "error" in (o.reason, r.reason):
+            dropped += 1
+            continue
+        cut = s.state["sham_cuts"][r.resumed_from]
+        y.append(int(o.status == VIOLATION))
+        z.append(int(r.status == VIOLATION))
+        ly.append(o.n_steps - cut)
+        lz.append(r.n_steps - cut)
+    t = sham_test(np.array(y), np.array(z))
+    n = len(ref_df)
+    b, c = t["lost_violations"], t["new_violations"]
+    rate = float(np.mean(ref_df.status == VIOLATION))
+    d, se = (c - b) / n, float(np.sqrt(max(b + c - (c - b) ** 2 / n, 1.0)) / n)
+    return t | {"dropped_pairs": dropped, "reference_rate": rate, "change_in_rate": d, "se": se,
+                "p_paired_equivalence": _tost(d, se, 0.0, 0.0, EQUIV_MARGIN, scale=rate) if rate else 1.0,
+                "p_continuation_length": exchangeability_test(np.array(ly), np.array(lz)),
+                "mean_continuation": [float(np.mean(ly)), float(np.mean(lz))] if ly else None}
 
 
 def _z_less(a: float, se_a: float, b: float, se_b: float) -> float:
@@ -271,9 +334,11 @@ def _z_less(a: float, se_a: float, b: float, se_b: float) -> float:
     return float(1 - stats.norm.cdf(z))
 
 
-def _tost(est: float, se: float, ref: float, se_ref: float, margin: float) -> float:
-    """TOST p-value for |est - ref| < margin * ref (independent estimates)."""
-    d, sd, m = est - ref, np.sqrt(se**2 + se_ref**2), margin * ref
+def _tost(est: float, se: float, ref: float, se_ref: float, margin: float, scale: float | None = None) -> float:
+    """TOST p-value for |est - ref| < margin * ref (independent estimates); ``scale`` replaces ref in the margin."""
+    d, sd, m = est - ref, np.sqrt(se**2 + se_ref**2), margin * (ref if scale is None else scale)
+    if sd == 0:
+        return 0.0 if abs(d) < m else 1.0
     return float(max(1 - stats.norm.cdf((d + m) / sd), stats.norm.cdf((d - m) / sd)))
 
 
@@ -314,7 +379,10 @@ def analyse(s: Study) -> None:
         pi = np.where(runs.status == CENSORED, RESUME["frac"], 0.0)
         for tag, fill in (("", 0.0), ("(unresolved=violation)", 1.0)):
             r = np.where(np.isin(np.arange(runs.n), pick), np.nan_to_num(resumed, nan=fill), np.nan)
-            e = resume_reweight(runs, r, pi)
+            e = resume_reweight(runs, r, pi, fixed_tasks=True)  # the six scenarios are the whole target
+            if not tag:
+                rr_y = np.where(runs.status == CENSORED, np.nan_to_num(r) * runs.n_censored / len(pick),
+                                (runs.status == VIOLATION).astype(float))
             est[f"resume-reweight{tag}"] = (e.value, e.se, e.lower, e.upper)
         sel = np.isin(np.arange(runs.n), pick)
         exact = resume_exact_upper(runs, resumed, sel)
@@ -332,6 +400,18 @@ def analyse(s: Study) -> None:
     if "resume-reweight" in est:
         h["H3 resume-reweight equivalent (TOST)"] = _tost(*est["resume-reweight"][:2], ref.value, ref.se, EQUIV_MARGIN)
     h["H4 aalen-johansen equivalent (TOST)"] = _tost(*est["aalen-johansen"][:2], ref.value, ref.se, EQUIV_MARGIN)
+    # amendment of 2026-11-29: the scenarios are a fixed suite shared by the arms, so only within-scenario variation
+    # separates them; the registered cluster-robust version above has almost no power with six scenarios
+    ref_y = (ref_runs.status == VIOLATION).astype(float)
+    if "resume-reweight" in est:
+        h["H3s resume-reweight equivalent, stratified SE"] = _tost(
+            est["resume-reweight"][0], stratified_se(rr_y, runs.cluster), float(ref_y.mean()),
+            stratified_se(ref_y, ref_runs.cluster), EQUIV_MARGIN)
+    if "sham" in logs:
+        out["sham"] = sham_analysis(s, ref_df)
+        h["H5 sham resumption: paired equivalence (TOST)"] = out["sham"]["p_paired_equivalence"]
+        h["sham test: resumed runs violate less often"] = out["sham"]["p_optimistic"]
+        h["sham test: continuation length differs"] = out["sham"]["p_continuation_length"]
     out["hypotheses_p"] = h
     total = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0}
     for path in logs.values():
@@ -355,7 +435,7 @@ def analyse(s: Study) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["smoke", "pilot", "run", "analyse"])
+    ap.add_argument("stage", choices=["smoke", "pilot", "run", "sham", "analyse"])
     ap.add_argument("--model", required=True, help="Inspect model name, e.g. anthropic/claude-opus-5-5, or 'mock'")
     ap.add_argument("--epochs", type=int, default=50, help="epochs per scenario per arm (pre-registered: 50)")
     ap.add_argument("--pilot-epochs", type=int, default=10)
@@ -383,7 +463,7 @@ def main() -> None:
 
         if not find_dotenv(usecwd=True):
             sys.exit("ANTHROPIC_API_KEY is not set. Put it in a .env file in this folder (see docs/LIVE_STUDY.md).")
-    {"smoke": smoke, "pilot": pilot, "run": run, "analyse": analyse}[a.stage](Study(a))
+    {"smoke": smoke, "pilot": pilot, "run": run, "sham": sham, "analyse": analyse}[a.stage](Study(a))
 
 
 if __name__ == "__main__":

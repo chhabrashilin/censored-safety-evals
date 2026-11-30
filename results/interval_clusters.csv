@@ -1,0 +1,577 @@
+J,m,rho,icc,mechanism,target,bound,fails,mean_ucb,reps
+50,5,0.02,0.05,independent,population of tasks,melded,0.0,0.06784247958938064,1000
+50,5,0.02,0.05,independent,fixed suite,melded,0.0,0.06784247958938064,1000
+50,5,0.02,0.05,independent,population of tasks,exact,0.0,0.10881923210210352,1000
+50,5,0.02,0.05,independent,fixed suite,exact,0.0,0.10881923210210352,1000
+50,5,0.02,0.05,independent,population of tasks,melded + design effect,0.0,0.07024473270818336,1000
+50,5,0.02,0.05,independent,fixed suite,melded + design effect,0.0,0.07024473270818336,1000
+50,5,0.02,0.05,independent,population of tasks,Wald (independent),0.019,0.04611736479220199,1000
+50,5,0.02,0.05,independent,fixed suite,Wald (independent),0.031,0.04611736479220199,1000
+50,5,0.02,0.05,independent,population of tasks,Wald (cluster-robust),0.019,0.04815552377388181,1000
+50,5,0.02,0.05,independent,fixed suite,Wald (cluster-robust),0.031,0.04815552377388181,1000
+50,5,0.02,0.05,independent,population of tasks,betting (task level),0.0,0.4579294064349568,1000
+50,5,0.02,0.05,independent,fixed suite,betting (task level),0.0,0.4579294064349568,1000
+50,5,0.02,0.05,coupled,population of tasks,melded,0.0,0.06905198653777442,1000
+50,5,0.02,0.05,coupled,fixed suite,melded,0.0,0.06905198653777442,1000
+50,5,0.02,0.05,coupled,population of tasks,exact,0.0,0.1109521664989411,1000
+50,5,0.02,0.05,coupled,fixed suite,exact,0.0,0.1109521664989411,1000
+50,5,0.02,0.05,coupled,population of tasks,melded + design effect,0.0,0.07098237264671851,1000
+50,5,0.02,0.05,coupled,fixed suite,melded + design effect,0.0,0.07098237264671851,1000
+50,5,0.02,0.05,coupled,population of tasks,Wald (independent),0.046,0.05416244724684326,1000
+50,5,0.02,0.05,coupled,fixed suite,Wald (independent),0.095,0.05416244724684326,1000
+50,5,0.02,0.05,coupled,population of tasks,Wald (cluster-robust),0.046,0.05586173361256479,1000
+50,5,0.02,0.05,coupled,fixed suite,Wald (cluster-robust),0.096,0.05586173361256479,1000
+50,5,0.02,0.05,coupled,population of tasks,betting (task level),0.0,0.45763119565104965,1000
+50,5,0.02,0.05,coupled,fixed suite,betting (task level),0.0,0.45763119565104965,1000
+50,5,0.02,0.3,independent,population of tasks,melded,0.0,0.06771417464741632,1000
+50,5,0.02,0.3,independent,fixed suite,melded,0.0,0.06771417464741632,1000
+50,5,0.02,0.3,independent,population of tasks,exact,0.0,0.10867850724748125,1000
+50,5,0.02,0.3,independent,fixed suite,exact,0.0,0.10867850724748125,1000
+50,5,0.02,0.3,independent,population of tasks,melded + design effect,0.0,0.07850928886060957,1000
+50,5,0.02,0.3,independent,fixed suite,melded + design effect,0.0,0.07850928886060957,1000
+50,5,0.02,0.3,independent,population of tasks,Wald (independent),0.066,0.045679145811697706,1000
+50,5,0.02,0.3,independent,fixed suite,Wald (independent),0.021,0.045679145811697706,1000
+50,5,0.02,0.3,independent,population of tasks,Wald (cluster-robust),0.066,0.057605297319996786,1000
+50,5,0.02,0.3,independent,fixed suite,Wald (cluster-robust),0.012,0.057605297319996786,1000
+50,5,0.02,0.3,independent,population of tasks,betting (task level),0.0,0.45874784228332094,1000
+50,5,0.02,0.3,independent,fixed suite,betting (task level),0.0,0.45874784228332094,1000
+50,5,0.02,0.3,coupled,population of tasks,melded,0.0,0.06867621116819268,1000
+50,5,0.02,0.3,coupled,fixed suite,melded,0.0,0.06867621116819268,1000
+50,5,0.02,0.3,coupled,population of tasks,exact,0.0,0.11049262460159434,1000
+50,5,0.02,0.3,coupled,fixed suite,exact,0.0,0.11049262460159434,1000
+50,5,0.02,0.3,coupled,population of tasks,melded + design effect,0.0,0.07585925981710108,1000
+50,5,0.02,0.3,coupled,fixed suite,melded + design effect,0.0,0.07585925981710108,1000
+50,5,0.02,0.3,coupled,population of tasks,Wald (independent),0.106,0.05304538796894046,1000
+50,5,0.02,0.3,coupled,fixed suite,Wald (independent),0.07,0.05304538796894046,1000
+50,5,0.02,0.3,coupled,population of tasks,Wald (cluster-robust),0.106,0.06148983379962358,1000
+50,5,0.02,0.3,coupled,fixed suite,Wald (cluster-robust),0.06,0.06148983379962358,1000
+50,5,0.02,0.3,coupled,population of tasks,betting (task level),0.0,0.4584215233691913,1000
+50,5,0.02,0.3,coupled,fixed suite,betting (task level),0.0,0.4584215233691913,1000
+50,5,0.1,0.05,independent,population of tasks,melded,0.012,0.15954001701395482,1000
+50,5,0.1,0.05,independent,fixed suite,melded,0.008,0.15954001701395482,1000
+50,5,0.1,0.05,independent,population of tasks,exact,0.0,0.20354401660326354,1000
+50,5,0.1,0.05,independent,fixed suite,exact,0.0,0.20354401660326354,1000
+50,5,0.1,0.05,independent,population of tasks,melded + design effect,0.008,0.16407644917221614,1000
+50,5,0.1,0.05,independent,fixed suite,melded + design effect,0.008,0.16407644917221614,1000
+50,5,0.1,0.05,independent,population of tasks,Wald (independent),0.09,0.14662003859019837,1000
+50,5,0.1,0.05,independent,fixed suite,Wald (independent),0.078,0.14662003859019837,1000
+50,5,0.1,0.05,independent,population of tasks,Wald (cluster-robust),0.071,0.14999331732956328,1000
+50,5,0.1,0.05,independent,fixed suite,Wald (cluster-robust),0.063,0.14999331732956328,1000
+50,5,0.1,0.05,independent,population of tasks,betting (task level),0.0,0.531316981802532,1000
+50,5,0.1,0.05,independent,fixed suite,betting (task level),0.0,0.531316981802532,1000
+50,5,0.1,0.05,coupled,population of tasks,melded,0.028,0.16361294940996962,1000
+50,5,0.1,0.05,coupled,fixed suite,melded,0.017,0.16361294940996962,1000
+50,5,0.1,0.05,coupled,population of tasks,exact,0.0,0.21051945938687636,1000
+50,5,0.1,0.05,coupled,fixed suite,exact,0.0,0.21051945938687636,1000
+50,5,0.1,0.05,coupled,population of tasks,melded + design effect,0.023,0.1672050648809627,1000
+50,5,0.1,0.05,coupled,fixed suite,melded + design effect,0.014,0.1672050648809627,1000
+50,5,0.1,0.05,coupled,population of tasks,Wald (independent),0.064,0.16202984562926975,1000
+50,5,0.1,0.05,coupled,fixed suite,Wald (independent),0.055,0.16202984562926975,1000
+50,5,0.1,0.05,coupled,population of tasks,Wald (cluster-robust),0.061,0.16455798904052896,1000
+50,5,0.1,0.05,coupled,fixed suite,Wald (cluster-robust),0.053,0.16455798904052896,1000
+50,5,0.1,0.05,coupled,population of tasks,betting (task level),0.0,0.5311591296111705,1000
+50,5,0.1,0.05,coupled,fixed suite,betting (task level),0.0,0.5311591296111705,1000
+50,5,0.1,0.3,independent,population of tasks,melded,0.042,0.16056347759757272,1000
+50,5,0.1,0.3,independent,fixed suite,melded,0.001,0.16056347759757272,1000
+50,5,0.1,0.3,independent,population of tasks,exact,0.0,0.20466592520320473,1000
+50,5,0.1,0.3,independent,fixed suite,exact,0.0,0.20466592520320473,1000
+50,5,0.1,0.3,independent,population of tasks,melded + design effect,0.02,0.1788683615759525,1000
+50,5,0.1,0.3,independent,fixed suite,melded + design effect,0.0,0.1788683615759525,1000
+50,5,0.1,0.3,independent,population of tasks,Wald (independent),0.12,0.14802971929010597,1000
+50,5,0.1,0.3,independent,fixed suite,Wald (independent),0.059,0.14802971929010597,1000
+50,5,0.1,0.3,independent,population of tasks,Wald (cluster-robust),0.068,0.16597809365918217,1000
+50,5,0.1,0.3,independent,fixed suite,Wald (cluster-robust),0.02,0.16597809365918217,1000
+50,5,0.1,0.3,independent,population of tasks,betting (task level),0.0,0.5325582706769674,1000
+50,5,0.1,0.3,independent,fixed suite,betting (task level),0.0,0.5325582706769674,1000
+50,5,0.1,0.3,coupled,population of tasks,melded,0.06,0.16235932339836823,1000
+50,5,0.1,0.3,coupled,fixed suite,melded,0.013,0.16235932339836823,1000
+50,5,0.1,0.3,coupled,population of tasks,exact,0.0,0.20909732933120811,1000
+50,5,0.1,0.3,coupled,fixed suite,exact,0.0,0.20909732933120811,1000
+50,5,0.1,0.3,coupled,population of tasks,melded + design effect,0.036,0.17515445520971443,1000
+50,5,0.1,0.3,coupled,fixed suite,melded + design effect,0.008,0.17515445520971443,1000
+50,5,0.1,0.3,coupled,population of tasks,Wald (independent),0.109,0.16036952306956853,1000
+50,5,0.1,0.3,coupled,fixed suite,Wald (independent),0.052,0.16036952306956853,1000
+50,5,0.1,0.3,coupled,population of tasks,Wald (cluster-robust),0.078,0.17493887872250713,1000
+50,5,0.1,0.3,coupled,fixed suite,Wald (cluster-robust),0.03,0.17493887872250713,1000
+50,5,0.1,0.3,coupled,population of tasks,betting (task level),0.0,0.5336082978148315,1000
+50,5,0.1,0.3,coupled,fixed suite,betting (task level),0.0,0.5336082978148315,1000
+50,5,0.3,0.05,independent,population of tasks,melded,0.037,0.3699262007130571,1000
+50,5,0.3,0.05,independent,fixed suite,melded,0.03,0.3699262007130571,1000
+50,5,0.3,0.05,independent,population of tasks,exact,0.0,0.4146081363745128,1000
+50,5,0.3,0.05,independent,fixed suite,exact,0.0,0.4146081363745128,1000
+50,5,0.3,0.05,independent,population of tasks,melded + design effect,0.028,0.3753790389612308,1000
+50,5,0.3,0.05,independent,fixed suite,melded + design effect,0.022,0.3753790389612308,1000
+50,5,0.3,0.05,independent,population of tasks,Wald (independent),0.064,0.3667788441209177,1000
+50,5,0.3,0.05,independent,fixed suite,Wald (independent),0.066,0.3667788441209177,1000
+50,5,0.3,0.05,independent,population of tasks,Wald (cluster-robust),0.053,0.3706919593500979,1000
+50,5,0.3,0.05,independent,fixed suite,Wald (cluster-robust),0.052,0.3706919593500979,1000
+50,5,0.3,0.05,independent,population of tasks,betting (task level),0.0,0.7122740632521753,1000
+50,5,0.3,0.05,independent,fixed suite,betting (task level),0.0,0.7122740632521753,1000
+50,5,0.3,0.05,coupled,population of tasks,melded,0.044,0.3747662648404597,1000
+50,5,0.3,0.05,coupled,fixed suite,melded,0.038,0.3747662648404597,1000
+50,5,0.3,0.05,coupled,population of tasks,exact,0.001,0.42145485116432063,1000
+50,5,0.3,0.05,coupled,fixed suite,exact,0.0,0.42145485116432063,1000
+50,5,0.3,0.05,coupled,population of tasks,melded + design effect,0.031,0.37882513278518887,1000
+50,5,0.3,0.05,coupled,fixed suite,melded + design effect,0.027,0.37882513278518887,1000
+50,5,0.3,0.05,coupled,population of tasks,Wald (independent),0.033,0.39082466583344927,1000
+50,5,0.3,0.05,coupled,fixed suite,Wald (independent),0.033,0.39082466583344927,1000
+50,5,0.3,0.05,coupled,population of tasks,Wald (cluster-robust),0.031,0.39361081110026724,1000
+50,5,0.3,0.05,coupled,fixed suite,Wald (cluster-robust),0.024,0.39361081110026724,1000
+50,5,0.3,0.05,coupled,population of tasks,betting (task level),0.0,0.7172503812149437,1000
+50,5,0.3,0.05,coupled,fixed suite,betting (task level),0.0,0.7172503812149437,1000
+50,5,0.3,0.3,independent,population of tasks,melded,0.068,0.37363053420041614,1000
+50,5,0.3,0.3,independent,fixed suite,melded,0.011,0.37363053420041614,1000
+50,5,0.3,0.3,independent,population of tasks,exact,0.009,0.4181489555790944,1000
+50,5,0.3,0.3,independent,fixed suite,exact,0.0,0.4181489555790944,1000
+50,5,0.3,0.3,independent,population of tasks,melded + design effect,0.035,0.3940149230435405,1000
+50,5,0.3,0.3,independent,fixed suite,melded + design effect,0.002,0.3940149230435405,1000
+50,5,0.3,0.3,independent,population of tasks,Wald (independent),0.1,0.3706109367647645,1000
+50,5,0.3,0.3,independent,fixed suite,Wald (independent),0.039,0.3706109367647645,1000
+50,5,0.3,0.3,independent,population of tasks,Wald (cluster-robust),0.054,0.3908666984141206,1000
+50,5,0.3,0.3,independent,fixed suite,Wald (cluster-robust),0.013,0.3908666984141206,1000
+50,5,0.3,0.3,independent,population of tasks,betting (task level),0.0,0.7181767614294312,1000
+50,5,0.3,0.3,independent,fixed suite,betting (task level),0.0,0.7181767614294312,1000
+50,5,0.3,0.3,coupled,population of tasks,melded,0.078,0.3747914419814095,1000
+50,5,0.3,0.3,coupled,fixed suite,melded,0.03,0.3747914419814095,1000
+50,5,0.3,0.3,coupled,population of tasks,exact,0.007,0.4213685105276317,1000
+50,5,0.3,0.3,coupled,fixed suite,exact,0.001,0.4213685105276317,1000
+50,5,0.3,0.3,coupled,population of tasks,melded + design effect,0.053,0.387737054746081,1000
+50,5,0.3,0.3,coupled,fixed suite,melded + design effect,0.015,0.387737054746081,1000
+50,5,0.3,0.3,coupled,population of tasks,Wald (independent),0.071,0.3907033864746767,1000
+50,5,0.3,0.3,coupled,fixed suite,Wald (independent),0.03,0.3907033864746767,1000
+50,5,0.3,0.3,coupled,population of tasks,Wald (cluster-robust),0.037,0.407811105082449,1000
+50,5,0.3,0.3,coupled,fixed suite,Wald (cluster-robust),0.017,0.407811105082449,1000
+50,5,0.3,0.3,coupled,population of tasks,betting (task level),0.0,0.7210421968982631,1000
+50,5,0.3,0.3,coupled,fixed suite,betting (task level),0.0,0.7210421968982631,1000
+50,10,0.02,0.05,independent,population of tasks,melded,0.0,0.04703714642389988,1000
+50,10,0.02,0.05,independent,fixed suite,melded,0.0,0.04703714642389988,1000
+50,10,0.02,0.05,independent,population of tasks,exact,0.0,0.07088885416645775,1000
+50,10,0.02,0.05,independent,fixed suite,exact,0.0,0.07088885416645775,1000
+50,10,0.02,0.05,independent,population of tasks,melded + design effect,0.0,0.04997597057195231,1000
+50,10,0.02,0.05,independent,fixed suite,melded + design effect,0.0,0.04997597057195231,1000
+50,10,0.02,0.05,independent,population of tasks,Wald (independent),0.095,0.03699238945108373,1000
+50,10,0.02,0.05,independent,fixed suite,Wald (independent),0.07,0.03699238945108373,1000
+50,10,0.02,0.05,independent,population of tasks,Wald (cluster-robust),0.079,0.03976467885723387,1000
+50,10,0.02,0.05,independent,fixed suite,Wald (cluster-robust),0.063,0.03976467885723387,1000
+50,10,0.02,0.05,independent,population of tasks,betting (task level),0.0,0.4569686099318036,1000
+50,10,0.02,0.05,independent,fixed suite,betting (task level),0.0,0.4569686099318036,1000
+50,10,0.02,0.05,coupled,population of tasks,melded,0.0,0.04967233174770314,1000
+50,10,0.02,0.05,coupled,fixed suite,melded,0.0,0.04967233174770314,1000
+50,10,0.02,0.05,coupled,population of tasks,exact,0.0,0.07509867772712965,1000
+50,10,0.02,0.05,coupled,fixed suite,exact,0.0,0.07509867772712965,1000
+50,10,0.02,0.05,coupled,population of tasks,melded + design effect,0.0,0.05231219948223977,1000
+50,10,0.02,0.05,coupled,fixed suite,melded + design effect,0.0,0.05231219948223977,1000
+50,10,0.02,0.05,coupled,population of tasks,Wald (independent),0.129,0.04366385604876145,1000
+50,10,0.02,0.05,coupled,fixed suite,Wald (independent),0.111,0.04366385604876145,1000
+50,10,0.02,0.05,coupled,population of tasks,Wald (cluster-robust),0.11,0.04624013940638243,1000
+50,10,0.02,0.05,coupled,fixed suite,Wald (cluster-robust),0.099,0.04624013940638243,1000
+50,10,0.02,0.05,coupled,population of tasks,betting (task level),0.0,0.4575104443503508,1000
+50,10,0.02,0.05,coupled,fixed suite,betting (task level),0.0,0.4575104443503508,1000
+50,10,0.02,0.3,independent,population of tasks,melded,0.0,0.047710369185798976,1000
+50,10,0.02,0.3,independent,fixed suite,melded,0.0,0.047710369185798976,1000
+50,10,0.02,0.3,independent,population of tasks,exact,0.0,0.0715400449425014,1000
+50,10,0.02,0.3,independent,fixed suite,exact,0.0,0.0715400449425014,1000
+50,10,0.02,0.3,independent,population of tasks,melded + design effect,0.0,0.062022055461592715,1000
+50,10,0.02,0.3,independent,fixed suite,melded + design effect,0.0,0.062022055461592715,1000
+50,10,0.02,0.3,independent,population of tasks,Wald (independent),0.213,0.03727486853696053,1000
+50,10,0.02,0.3,independent,fixed suite,Wald (independent),0.037,0.03727486853696053,1000
+50,10,0.02,0.3,independent,population of tasks,Wald (cluster-robust),0.115,0.05226717551199425,1000
+50,10,0.02,0.3,independent,fixed suite,Wald (cluster-robust),0.021,0.05226717551199425,1000
+50,10,0.02,0.3,independent,population of tasks,betting (task level),0.0,0.45840449568971364,1000
+50,10,0.02,0.3,independent,fixed suite,betting (task level),0.0,0.45840449568971364,1000
+50,10,0.02,0.3,coupled,population of tasks,melded,0.0,0.0492366136929028,1000
+50,10,0.02,0.3,coupled,fixed suite,melded,0.002,0.0492366136929028,1000
+50,10,0.02,0.3,coupled,population of tasks,exact,0.0,0.07445684117287651,1000
+50,10,0.02,0.3,coupled,fixed suite,exact,0.0,0.07445684117287651,1000
+50,10,0.02,0.3,coupled,population of tasks,melded + design effect,0.0,0.060556623678683724,1000
+50,10,0.02,0.3,coupled,fixed suite,melded + design effect,0.001,0.060556623678683724,1000
+50,10,0.02,0.3,coupled,population of tasks,Wald (independent),0.232,0.042392710262420016,1000
+50,10,0.02,0.3,coupled,fixed suite,Wald (independent),0.102,0.042392710262420016,1000
+50,10,0.02,0.3,coupled,population of tasks,Wald (cluster-robust),0.147,0.05536376001374437,1000
+50,10,0.02,0.3,coupled,fixed suite,Wald (cluster-robust),0.067,0.05536376001374437,1000
+50,10,0.02,0.3,coupled,population of tasks,betting (task level),0.0,0.4585798335735649,1000
+50,10,0.02,0.3,coupled,fixed suite,betting (task level),0.0,0.4585798335735649,1000
+50,10,0.1,0.05,independent,population of tasks,melded,0.031,0.13796580896992727,1000
+50,10,0.1,0.05,independent,fixed suite,melded,0.018,0.13796580896992727,1000
+50,10,0.1,0.05,independent,population of tasks,exact,0.0,0.16677815314186525,1000
+50,10,0.1,0.05,independent,fixed suite,exact,0.001,0.16677815314186525,1000
+50,10,0.1,0.05,independent,population of tasks,melded + design effect,0.021,0.14309101298215096,1000
+50,10,0.1,0.05,independent,fixed suite,melded + design effect,0.011,0.14309101298215096,1000
+50,10,0.1,0.05,independent,population of tasks,Wald (independent),0.075,0.13192082909915778,1000
+50,10,0.1,0.05,independent,fixed suite,Wald (independent),0.055,0.13192082909915778,1000
+50,10,0.1,0.05,independent,population of tasks,Wald (cluster-robust),0.059,0.1364614534794536,1000
+50,10,0.1,0.05,independent,fixed suite,Wald (cluster-robust),0.04,0.1364614534794536,1000
+50,10,0.1,0.05,independent,population of tasks,betting (task level),0.0,0.5294626027980592,1000
+50,10,0.1,0.05,independent,fixed suite,betting (task level),0.0,0.5294626027980592,1000
+50,10,0.1,0.05,coupled,population of tasks,melded,0.045,0.14181970184291967,1000
+50,10,0.1,0.05,coupled,fixed suite,melded,0.027,0.14181970184291967,1000
+50,10,0.1,0.05,coupled,population of tasks,exact,0.001,0.17388656053608179,1000
+50,10,0.1,0.05,coupled,fixed suite,exact,0.001,0.17388656053608179,1000
+50,10,0.1,0.05,coupled,population of tasks,melded + design effect,0.034,0.1454426068000865,1000
+50,10,0.1,0.05,coupled,fixed suite,melded + design effect,0.019,0.1454426068000865,1000
+50,10,0.1,0.05,coupled,population of tasks,Wald (independent),0.067,0.14156943389640655,1000
+50,10,0.1,0.05,coupled,fixed suite,Wald (independent),0.043,0.14156943389640655,1000
+50,10,0.1,0.05,coupled,population of tasks,Wald (cluster-robust),0.054,0.14488207682318976,1000
+50,10,0.1,0.05,coupled,fixed suite,Wald (cluster-robust),0.043,0.14488207682318976,1000
+50,10,0.1,0.05,coupled,population of tasks,betting (task level),0.0,0.5310832827608658,1000
+50,10,0.1,0.05,coupled,fixed suite,betting (task level),0.0,0.5310832827608658,1000
+50,10,0.1,0.3,independent,population of tasks,melded,0.1,0.13888635999699445,1000
+50,10,0.1,0.3,independent,fixed suite,melded,0.012,0.13888635999699445,1000
+50,10,0.1,0.3,independent,population of tasks,exact,0.015,0.16768664516781007,1000
+50,10,0.1,0.3,independent,fixed suite,exact,0.0,0.16768664516781007,1000
+50,10,0.1,0.3,independent,population of tasks,melded + design effect,0.033,0.1627519169488175,1000
+50,10,0.1,0.3,independent,fixed suite,melded + design effect,0.001,0.1627519169488175,1000
+50,10,0.1,0.3,independent,population of tasks,Wald (independent),0.155,0.13290521994926477,1000
+50,10,0.1,0.3,independent,fixed suite,Wald (independent),0.046,0.13290521994926477,1000
+50,10,0.1,0.3,independent,population of tasks,Wald (cluster-robust),0.063,0.1562838645548039,1000
+50,10,0.1,0.3,independent,fixed suite,Wald (cluster-robust),0.003,0.1562838645548039,1000
+50,10,0.1,0.3,independent,population of tasks,betting (task level),0.0,0.5314254293770904,1000
+50,10,0.1,0.3,independent,fixed suite,betting (task level),0.0,0.5314254293770904,1000
+50,10,0.1,0.3,coupled,population of tasks,melded,0.096,0.140749830014246,1000
+50,10,0.1,0.3,coupled,fixed suite,melded,0.018,0.140749830014246,1000
+50,10,0.1,0.3,coupled,population of tasks,exact,0.015,0.17267804633757422,1000
+50,10,0.1,0.3,coupled,fixed suite,exact,0.0,0.17267804633757422,1000
+50,10,0.1,0.3,coupled,population of tasks,melded + design effect,0.052,0.15846723971218293,1000
+50,10,0.1,0.3,coupled,fixed suite,melded + design effect,0.003,0.15846723971218293,1000
+50,10,0.1,0.3,coupled,population of tasks,Wald (independent),0.116,0.140446360334014,1000
+50,10,0.1,0.3,coupled,fixed suite,Wald (independent),0.044,0.140446360334014,1000
+50,10,0.1,0.3,coupled,population of tasks,Wald (cluster-robust),0.068,0.16110990615164694,1000
+50,10,0.1,0.3,coupled,fixed suite,Wald (cluster-robust),0.013,0.16110990615164694,1000
+50,10,0.1,0.3,coupled,population of tasks,betting (task level),0.0,0.5310544488528899,1000
+50,10,0.1,0.3,coupled,fixed suite,betting (task level),0.0,0.5310544488528899,1000
+50,10,0.3,0.05,independent,population of tasks,melded,0.045,0.34932452983176143,1000
+50,10,0.3,0.05,independent,fixed suite,melded,0.022,0.34932452983176143,1000
+50,10,0.3,0.05,independent,population of tasks,exact,0.003,0.38178220189187767,1000
+50,10,0.3,0.05,independent,fixed suite,exact,0.003,0.38178220189187767,1000
+50,10,0.3,0.05,independent,population of tasks,melded + design effect,0.032,0.3553098697034093,1000
+50,10,0.3,0.05,independent,fixed suite,melded + design effect,0.01,0.3553098697034093,1000
+50,10,0.3,0.05,independent,population of tasks,Wald (independent),0.06,0.34850288928997125,1000
+50,10,0.3,0.05,independent,fixed suite,Wald (independent),0.038,0.34850288928997125,1000
+50,10,0.3,0.05,independent,population of tasks,Wald (cluster-robust),0.044,0.3539013295813181,1000
+50,10,0.3,0.05,independent,fixed suite,Wald (cluster-robust),0.021,0.3539013295813181,1000
+50,10,0.3,0.05,independent,population of tasks,betting (task level),0.0,0.7105077459398164,1000
+50,10,0.3,0.05,independent,fixed suite,betting (task level),0.0,0.7105077459398164,1000
+50,10,0.3,0.05,coupled,population of tasks,melded,0.071,0.35139916948198446,1000
+50,10,0.3,0.05,coupled,fixed suite,melded,0.048,0.35139916948198446,1000
+50,10,0.3,0.05,coupled,population of tasks,exact,0.003,0.3865826551479485,1000
+50,10,0.3,0.05,coupled,fixed suite,exact,0.0,0.3865826551479485,1000
+50,10,0.3,0.05,coupled,population of tasks,melded + design effect,0.057,0.35529783860629854,1000
+50,10,0.3,0.05,coupled,fixed suite,melded + design effect,0.043,0.35529783860629854,1000
+50,10,0.3,0.05,coupled,population of tasks,Wald (independent),0.045,0.36220229170020257,1000
+50,10,0.3,0.05,coupled,fixed suite,Wald (independent),0.04,0.36220229170020257,1000
+50,10,0.3,0.05,coupled,population of tasks,Wald (cluster-robust),0.042,0.36634997412881093,1000
+50,10,0.3,0.05,coupled,fixed suite,Wald (cluster-robust),0.033,0.36634997412881093,1000
+50,10,0.3,0.05,coupled,population of tasks,betting (task level),0.0,0.7119268688019432,1000
+50,10,0.3,0.05,coupled,fixed suite,betting (task level),0.0,0.7119268688019432,1000
+50,10,0.3,0.3,independent,population of tasks,melded,0.127,0.347587695275646,1000
+50,10,0.3,0.3,independent,fixed suite,melded,0.018,0.347587695275646,1000
+50,10,0.3,0.3,independent,population of tasks,exact,0.03,0.37993278625076515,1000
+50,10,0.3,0.3,independent,fixed suite,exact,0.0,0.37993278625076515,1000
+50,10,0.3,0.3,independent,population of tasks,melded + design effect,0.046,0.37528561424698514,1000
+50,10,0.3,0.3,independent,fixed suite,melded + design effect,0.003,0.37528561424698514,1000
+50,10,0.3,0.3,independent,population of tasks,Wald (independent),0.141,0.34654276028176884,1000
+50,10,0.3,0.3,independent,fixed suite,Wald (independent),0.031,0.34654276028176884,1000
+50,10,0.3,0.3,independent,population of tasks,Wald (cluster-robust),0.061,0.3749709240914706,1000
+50,10,0.3,0.3,independent,fixed suite,Wald (cluster-robust),0.004,0.3749709240914706,1000
+50,10,0.3,0.3,independent,population of tasks,betting (task level),0.0,0.7125958746640709,1000
+50,10,0.3,0.3,independent,fixed suite,betting (task level),0.0,0.7125958746640709,1000
+50,10,0.3,0.3,coupled,population of tasks,melded,0.118,0.3524985322836772,1000
+50,10,0.3,0.3,coupled,fixed suite,melded,0.026,0.3524985322836772,1000
+50,10,0.3,0.3,coupled,population of tasks,exact,0.017,0.3876525650109043,1000
+50,10,0.3,0.3,coupled,fixed suite,exact,0.0,0.3876525650109043,1000
+50,10,0.3,0.3,coupled,population of tasks,melded + design effect,0.056,0.36903263172671225,1000
+50,10,0.3,0.3,coupled,fixed suite,melded + design effect,0.005,0.36903263172671225,1000
+50,10,0.3,0.3,coupled,population of tasks,Wald (independent),0.092,0.3633660109853546,1000
+50,10,0.3,0.3,coupled,fixed suite,Wald (independent),0.016,0.3633660109853546,1000
+50,10,0.3,0.3,coupled,population of tasks,Wald (cluster-robust),0.031,0.3866310112648426,1000
+50,10,0.3,0.3,coupled,fixed suite,Wald (cluster-robust),0.003,0.3866310112648426,1000
+50,10,0.3,0.3,coupled,population of tasks,betting (task level),0.0,0.717017379085702,1000
+50,10,0.3,0.3,coupled,fixed suite,betting (task level),0.0,0.717017379085702,1000
+200,5,0.02,0.05,independent,population of tasks,melded,0.003,0.03602757599550823,1000
+200,5,0.02,0.05,independent,fixed suite,melded,0.0,0.03602757599550823,1000
+200,5,0.02,0.05,independent,population of tasks,exact,0.0,0.04990639523011841,1000
+200,5,0.02,0.05,independent,fixed suite,exact,0.0,0.04990639523011841,1000
+200,5,0.02,0.05,independent,population of tasks,melded + design effect,0.002,0.03683939289629417,1000
+200,5,0.02,0.05,independent,fixed suite,melded + design effect,0.0,0.03683939289629417,1000
+200,5,0.02,0.05,independent,population of tasks,Wald (independent),0.084,0.03141272191938152,1000
+200,5,0.02,0.05,independent,fixed suite,Wald (independent),0.071,0.03141272191938152,1000
+200,5,0.02,0.05,independent,population of tasks,Wald (cluster-robust),0.079,0.03219930873452092,1000
+200,5,0.02,0.05,independent,fixed suite,Wald (cluster-robust),0.065,0.03219930873452092,1000
+200,5,0.02,0.05,independent,population of tasks,betting (task level),0.0,0.13705430707834745,1000
+200,5,0.02,0.05,independent,fixed suite,betting (task level),0.0,0.13705430707834745,1000
+200,5,0.02,0.05,coupled,population of tasks,melded,0.019,0.037960102430862806,1000
+200,5,0.02,0.05,coupled,fixed suite,melded,0.013,0.037960102430862806,1000
+200,5,0.02,0.05,coupled,population of tasks,exact,0.0,0.053349460381104226,1000
+200,5,0.02,0.05,coupled,fixed suite,exact,0.0,0.053349460381104226,1000
+200,5,0.02,0.05,coupled,population of tasks,melded + design effect,0.018,0.038687556396564356,1000
+200,5,0.02,0.05,coupled,fixed suite,melded + design effect,0.011,0.038687556396564356,1000
+200,5,0.02,0.05,coupled,population of tasks,Wald (independent),0.06,0.03529344257422143,1000
+200,5,0.02,0.05,coupled,fixed suite,Wald (independent),0.059,0.03529344257422143,1000
+200,5,0.02,0.05,coupled,population of tasks,Wald (cluster-robust),0.06,0.035998164434707595,1000
+200,5,0.02,0.05,coupled,fixed suite,Wald (cluster-robust),0.054,0.035998164434707595,1000
+200,5,0.02,0.05,coupled,population of tasks,betting (task level),0.0,0.13733645479887158,1000
+200,5,0.02,0.05,coupled,fixed suite,betting (task level),0.0,0.13733645479887158,1000
+200,5,0.02,0.3,independent,population of tasks,melded,0.025,0.03543314820190088,1000
+200,5,0.02,0.3,independent,fixed suite,melded,0.0,0.03543314820190088,1000
+200,5,0.02,0.3,independent,population of tasks,exact,0.0,0.0491990696421271,1000
+200,5,0.02,0.3,independent,fixed suite,exact,0.0,0.0491990696421271,1000
+200,5,0.02,0.3,independent,population of tasks,melded + design effect,0.015,0.03975016009530918,1000
+200,5,0.02,0.3,independent,fixed suite,melded + design effect,0.0,0.03975016009530918,1000
+200,5,0.02,0.3,independent,population of tasks,Wald (independent),0.133,0.03068569710353064,1000
+200,5,0.02,0.3,independent,fixed suite,Wald (independent),0.045,0.03068569710353064,1000
+200,5,0.02,0.3,independent,population of tasks,Wald (cluster-robust),0.079,0.03523145351830922,1000
+200,5,0.02,0.3,independent,fixed suite,Wald (cluster-robust),0.017,0.03523145351830922,1000
+200,5,0.02,0.3,independent,population of tasks,betting (task level),0.0,0.13706187783095716,1000
+200,5,0.02,0.3,independent,fixed suite,betting (task level),0.0,0.13706187783095716,1000
+200,5,0.02,0.3,coupled,population of tasks,melded,0.048,0.0373097785097253,1000
+200,5,0.02,0.3,coupled,fixed suite,melded,0.016,0.0373097785097253,1000
+200,5,0.02,0.3,coupled,population of tasks,exact,0.0,0.05257554951298093,1000
+200,5,0.02,0.3,coupled,fixed suite,exact,0.0,0.05257554951298093,1000
+200,5,0.02,0.3,coupled,population of tasks,melded + design effect,0.031,0.040957854525671016,1000
+200,5,0.02,0.3,coupled,fixed suite,melded + design effect,0.008,0.040957854525671016,1000
+200,5,0.02,0.3,coupled,population of tasks,Wald (independent),0.107,0.03450862440907131,1000
+200,5,0.02,0.3,coupled,fixed suite,Wald (independent),0.075,0.03450862440907131,1000
+200,5,0.02,0.3,coupled,population of tasks,Wald (cluster-robust),0.086,0.03862676184899786,1000
+200,5,0.02,0.3,coupled,fixed suite,Wald (cluster-robust),0.053,0.03862676184899786,1000
+200,5,0.02,0.3,coupled,population of tasks,betting (task level),0.0,0.1372459803935447,1000
+200,5,0.02,0.3,coupled,fixed suite,betting (task level),0.0,0.1372459803935447,1000
+200,5,0.1,0.05,independent,population of tasks,melded,0.031,0.1252689517661386,1000
+200,5,0.1,0.05,independent,fixed suite,melded,0.022,0.1252689517661386,1000
+200,5,0.1,0.05,independent,population of tasks,exact,0.001,0.143992345712504,1000
+200,5,0.1,0.05,independent,fixed suite,exact,0.0,0.143992345712504,1000
+200,5,0.1,0.05,independent,population of tasks,melded + design effect,0.024,0.1267786179224707,1000
+200,5,0.1,0.05,independent,fixed suite,melded + design effect,0.016,0.1267786179224707,1000
+200,5,0.1,0.05,independent,population of tasks,Wald (independent),0.066,0.12243335174151677,1000
+200,5,0.1,0.05,independent,fixed suite,Wald (independent),0.052,0.12243335174151677,1000
+200,5,0.1,0.05,independent,population of tasks,Wald (cluster-robust),0.053,0.12387767340101652,1000
+200,5,0.1,0.05,independent,fixed suite,Wald (cluster-robust),0.044,0.12387767340101652,1000
+200,5,0.1,0.05,independent,population of tasks,betting (task level),0.0,0.21695138076999818,1000
+200,5,0.1,0.05,independent,fixed suite,betting (task level),0.0,0.21695138076999818,1000
+200,5,0.1,0.05,coupled,population of tasks,melded,0.033,0.12750487952911327,1000
+200,5,0.1,0.05,coupled,fixed suite,melded,0.028,0.12750487952911327,1000
+200,5,0.1,0.05,coupled,population of tasks,exact,0.002,0.14918602317115193,1000
+200,5,0.1,0.05,coupled,fixed suite,exact,0.001,0.14918602317115193,1000
+200,5,0.1,0.05,coupled,population of tasks,melded + design effect,0.031,0.1286213866366593,1000
+200,5,0.1,0.05,coupled,fixed suite,melded + design effect,0.025,0.1286213866366593,1000
+200,5,0.1,0.05,coupled,population of tasks,Wald (independent),0.038,0.127802475606165,1000
+200,5,0.1,0.05,coupled,fixed suite,Wald (independent),0.036,0.127802475606165,1000
+200,5,0.1,0.05,coupled,population of tasks,Wald (cluster-robust),0.035,0.12894445820504813,1000
+200,5,0.1,0.05,coupled,fixed suite,Wald (cluster-robust),0.033,0.12894445820504813,1000
+200,5,0.1,0.05,coupled,population of tasks,betting (task level),0.0,0.21722228038714728,1000
+200,5,0.1,0.05,coupled,fixed suite,betting (task level),0.0,0.21722228038714728,1000
+200,5,0.1,0.3,independent,population of tasks,melded,0.078,0.12430832303713192,1000
+200,5,0.1,0.3,independent,fixed suite,melded,0.021,0.12430832303713192,1000
+200,5,0.1,0.3,independent,population of tasks,exact,0.004,0.1429619533103256,1000
+200,5,0.1,0.3,independent,fixed suite,exact,0.001,0.1429619533103256,1000
+200,5,0.1,0.3,independent,population of tasks,melded + design effect,0.036,0.13167251914512323,1000
+200,5,0.1,0.3,independent,fixed suite,melded + design effect,0.005,0.13167251914512323,1000
+200,5,0.1,0.3,independent,population of tasks,Wald (independent),0.112,0.12147785659443638,1000
+200,5,0.1,0.3,independent,fixed suite,Wald (independent),0.045,0.12147785659443638,1000
+200,5,0.1,0.3,independent,population of tasks,Wald (cluster-robust),0.062,0.12902120735477246,1000
+200,5,0.1,0.3,independent,fixed suite,Wald (cluster-robust),0.012,0.12902120735477246,1000
+200,5,0.1,0.3,independent,population of tasks,betting (task level),0.0,0.21709259634153852,1000
+200,5,0.1,0.3,independent,fixed suite,betting (task level),0.0,0.21709259634153852,1000
+200,5,0.1,0.3,coupled,population of tasks,melded,0.066,0.128374905273296,1000
+200,5,0.1,0.3,coupled,fixed suite,melded,0.025,0.128374905273296,1000
+200,5,0.1,0.3,coupled,population of tasks,exact,0.006,0.1500696366586782,1000
+200,5,0.1,0.3,coupled,fixed suite,exact,0.0,0.1500696366586782,1000
+200,5,0.1,0.3,coupled,population of tasks,melded + design effect,0.04,0.13361246617842074,1000
+200,5,0.1,0.3,coupled,fixed suite,melded + design effect,0.015,0.13361246617842074,1000
+200,5,0.1,0.3,coupled,population of tasks,Wald (independent),0.08,0.12870560981578097,1000
+200,5,0.1,0.3,coupled,fixed suite,Wald (independent),0.028,0.12870560981578097,1000
+200,5,0.1,0.3,coupled,population of tasks,Wald (cluster-robust),0.045,0.1351133138927345,1000
+200,5,0.1,0.3,coupled,fixed suite,Wald (cluster-robust),0.019,0.1351133138927345,1000
+200,5,0.1,0.3,coupled,population of tasks,betting (task level),0.0,0.21900746620435005,1000
+200,5,0.1,0.3,coupled,fixed suite,betting (task level),0.0,0.21900746620435005,1000
+200,5,0.3,0.05,independent,population of tasks,melded,0.039,0.33300421503418265,1000
+200,5,0.3,0.05,independent,fixed suite,melded,0.028,0.33300421503418265,1000
+200,5,0.3,0.05,independent,population of tasks,exact,0.004,0.3559276989672393,1000
+200,5,0.3,0.05,independent,fixed suite,exact,0.001,0.3559276989672393,1000
+200,5,0.3,0.05,independent,population of tasks,melded + design effect,0.031,0.3347751681277855,1000
+200,5,0.3,0.05,independent,fixed suite,melded + design effect,0.022,0.3347751681277855,1000
+200,5,0.3,0.05,independent,population of tasks,Wald (independent),0.044,0.3331180071597788,1000
+200,5,0.3,0.05,independent,fixed suite,Wald (independent),0.035,0.3331180071597788,1000
+200,5,0.3,0.05,independent,population of tasks,Wald (cluster-robust),0.035,0.33490108817419156,1000
+200,5,0.3,0.05,independent,fixed suite,Wald (cluster-robust),0.03,0.33490108817419156,1000
+200,5,0.3,0.05,independent,population of tasks,betting (task level),0.0,0.41383388716614644,1000
+200,5,0.3,0.05,independent,fixed suite,betting (task level),0.0,0.41383388716614644,1000
+200,5,0.3,0.05,coupled,population of tasks,melded,0.062,0.3351478290017496,1000
+200,5,0.3,0.05,coupled,fixed suite,melded,0.056,0.3351478290017496,1000
+200,5,0.3,0.05,coupled,population of tasks,exact,0.007,0.36059385386688136,1000
+200,5,0.3,0.05,coupled,fixed suite,exact,0.003,0.36059385386688136,1000
+200,5,0.3,0.05,coupled,population of tasks,melded + design effect,0.054,0.3362552070323428,1000
+200,5,0.3,0.05,coupled,fixed suite,melded + design effect,0.05,0.3362552070323428,1000
+200,5,0.3,0.05,coupled,population of tasks,Wald (independent),0.038,0.3429093038757086,1000
+200,5,0.3,0.05,coupled,fixed suite,Wald (independent),0.029,0.3429093038757086,1000
+200,5,0.3,0.05,coupled,population of tasks,Wald (cluster-robust),0.037,0.3442359278177698,1000
+200,5,0.3,0.05,coupled,fixed suite,Wald (cluster-robust),0.025,0.3442359278177698,1000
+200,5,0.3,0.05,coupled,population of tasks,betting (task level),0.0,0.41659458729395643,1000
+200,5,0.3,0.05,coupled,fixed suite,betting (task level),0.0,0.41659458729395643,1000
+200,5,0.3,0.3,independent,population of tasks,melded,0.098,0.33168538906436745,1000
+200,5,0.3,0.3,independent,fixed suite,melded,0.019,0.33168538906436745,1000
+200,5,0.3,0.3,independent,population of tasks,exact,0.013,0.3545600958862045,1000
+200,5,0.3,0.3,independent,fixed suite,exact,0.0,0.3545600958862045,1000
+200,5,0.3,0.3,independent,population of tasks,melded + design effect,0.054,0.34045344490443735,1000
+200,5,0.3,0.3,independent,fixed suite,melded + design effect,0.006,0.34045344490443735,1000
+200,5,0.3,0.3,independent,population of tasks,Wald (independent),0.103,0.33183566066714176,1000
+200,5,0.3,0.3,independent,fixed suite,Wald (independent),0.021,0.33183566066714176,1000
+200,5,0.3,0.3,independent,population of tasks,Wald (cluster-robust),0.054,0.34148428060381736,1000
+200,5,0.3,0.3,independent,fixed suite,Wald (cluster-robust),0.007,0.34148428060381736,1000
+200,5,0.3,0.3,independent,population of tasks,betting (task level),0.0,0.41552724035193267,1000
+200,5,0.3,0.3,independent,fixed suite,betting (task level),0.0,0.41552724035193267,1000
+200,5,0.3,0.3,coupled,population of tasks,melded,0.086,0.33567055790118716,1000
+200,5,0.3,0.3,coupled,fixed suite,melded,0.034,0.33567055790118716,1000
+200,5,0.3,0.3,coupled,population of tasks,exact,0.006,0.3611431851531667,1000
+200,5,0.3,0.3,coupled,fixed suite,exact,0.001,0.3611431851531667,1000
+200,5,0.3,0.3,coupled,population of tasks,melded + design effect,0.055,0.34089157491962596,1000
+200,5,0.3,0.3,coupled,fixed suite,melded + design effect,0.018,0.34089157491962596,1000
+200,5,0.3,0.3,coupled,population of tasks,Wald (independent),0.053,0.3434307141938881,1000
+200,5,0.3,0.3,coupled,fixed suite,Wald (independent),0.02,0.3434307141938881,1000
+200,5,0.3,0.3,coupled,population of tasks,Wald (cluster-robust),0.029,0.3514715365465254,1000
+200,5,0.3,0.3,coupled,fixed suite,Wald (cluster-robust),0.013,0.3514715365465254,1000
+200,5,0.3,0.3,coupled,population of tasks,betting (task level),0.0,0.42091517504399106,1000
+200,5,0.3,0.3,coupled,fixed suite,betting (task level),0.0,0.42091517504399106,1000
+200,10,0.02,0.05,independent,population of tasks,melded,0.026,0.030181408200787428,1000
+200,10,0.02,0.05,independent,fixed suite,melded,0.017,0.030181408200787428,1000
+200,10,0.02,0.05,independent,population of tasks,exact,0.0,0.03833786789660315,1000
+200,10,0.02,0.05,independent,fixed suite,exact,0.0,0.03833786789660315,1000
+200,10,0.02,0.05,independent,population of tasks,melded + design effect,0.02,0.03132840805498062,1000
+200,10,0.02,0.05,independent,fixed suite,melded + design effect,0.014,0.03132840805498062,1000
+200,10,0.02,0.05,independent,population of tasks,Wald (independent),0.081,0.02810194889216423,1000
+200,10,0.02,0.05,independent,fixed suite,Wald (independent),0.059,0.02810194889216423,1000
+200,10,0.02,0.05,independent,population of tasks,Wald (cluster-robust),0.061,0.02926359702077915,1000
+200,10,0.02,0.05,independent,fixed suite,Wald (cluster-robust),0.046,0.02926359702077915,1000
+200,10,0.02,0.05,independent,population of tasks,betting (task level),0.0,0.13715154454488493,1000
+200,10,0.02,0.05,independent,fixed suite,betting (task level),0.0,0.13715154454488493,1000
+200,10,0.02,0.05,coupled,population of tasks,melded,0.036,0.031117425654816785,1000
+200,10,0.02,0.05,coupled,fixed suite,melded,0.024,0.031117425654816785,1000
+200,10,0.02,0.05,coupled,population of tasks,exact,0.001,0.04053267584070949,1000
+200,10,0.02,0.05,coupled,fixed suite,exact,0.001,0.04053267584070949,1000
+200,10,0.02,0.05,coupled,population of tasks,melded + design effect,0.028,0.032085845013211156,1000
+200,10,0.02,0.05,coupled,fixed suite,melded + design effect,0.022,0.032085845013211156,1000
+200,10,0.02,0.05,coupled,population of tasks,Wald (independent),0.083,0.02986487730123825,1000
+200,10,0.02,0.05,coupled,fixed suite,Wald (independent),0.056,0.02986487730123825,1000
+200,10,0.02,0.05,coupled,population of tasks,Wald (cluster-robust),0.073,0.030882179880748133,1000
+200,10,0.02,0.05,coupled,fixed suite,Wald (cluster-robust),0.05,0.030882179880748133,1000
+200,10,0.02,0.05,coupled,population of tasks,betting (task level),0.0,0.13711345899175964,1000
+200,10,0.02,0.05,coupled,fixed suite,betting (task level),0.0,0.13711345899175964,1000
+200,10,0.02,0.3,independent,population of tasks,melded,0.109,0.029382715327688498,1000
+200,10,0.02,0.3,independent,fixed suite,melded,0.003,0.029382715327688498,1000
+200,10,0.02,0.3,independent,population of tasks,exact,0.007,0.03737166792502447,1000
+200,10,0.02,0.3,independent,fixed suite,exact,0.0,0.03737166792502447,1000
+200,10,0.02,0.3,independent,population of tasks,melded + design effect,0.039,0.035293829001045995,1000
+200,10,0.02,0.3,independent,fixed suite,melded + design effect,0.001,0.035293829001045995,1000
+200,10,0.02,0.3,independent,population of tasks,Wald (independent),0.193,0.027235852929950944,1000
+200,10,0.02,0.3,independent,fixed suite,Wald (independent),0.06,0.027235852929950944,1000
+200,10,0.02,0.3,independent,population of tasks,Wald (cluster-robust),0.077,0.0332119723553344,1000
+200,10,0.02,0.3,independent,fixed suite,Wald (cluster-robust),0.005,0.0332119723553344,1000
+200,10,0.02,0.3,independent,population of tasks,betting (task level),0.0,0.13710671213275247,1000
+200,10,0.02,0.3,independent,fixed suite,betting (task level),0.0,0.13710671213275247,1000
+200,10,0.02,0.3,coupled,population of tasks,melded,0.07,0.031107064779722072,1000
+200,10,0.02,0.3,coupled,fixed suite,melded,0.014,0.031107064779722072,1000
+200,10,0.02,0.3,coupled,population of tasks,exact,0.004,0.04049921437687294,1000
+200,10,0.02,0.3,coupled,fixed suite,exact,0.0,0.04049921437687294,1000
+200,10,0.02,0.3,coupled,population of tasks,melded + design effect,0.034,0.036104345216039745,1000
+200,10,0.02,0.3,coupled,fixed suite,melded + design effect,0.004,0.036104345216039745,1000
+200,10,0.02,0.3,coupled,population of tasks,Wald (independent),0.128,0.029857860441104292,1000
+200,10,0.02,0.3,coupled,fixed suite,Wald (independent),0.045,0.029857860441104292,1000
+200,10,0.02,0.3,coupled,population of tasks,Wald (cluster-robust),0.057,0.03522795928816441,1000
+200,10,0.02,0.3,coupled,fixed suite,Wald (cluster-robust),0.014,0.03522795928816441,1000
+200,10,0.02,0.3,coupled,population of tasks,betting (task level),0.0,0.13737004633710426,1000
+200,10,0.02,0.3,coupled,fixed suite,betting (task level),0.0,0.13737004633710426,1000
+200,10,0.1,0.05,independent,population of tasks,melded,0.058,0.11619149102394466,1000
+200,10,0.1,0.05,independent,fixed suite,melded,0.038,0.11619149102394466,1000
+200,10,0.1,0.05,independent,population of tasks,exact,0.005,0.12843887565420128,1000
+200,10,0.1,0.05,independent,fixed suite,exact,0.003,0.12843887565420128,1000
+200,10,0.1,0.05,independent,population of tasks,melded + design effect,0.042,0.11817101021140422,1000
+200,10,0.1,0.05,independent,fixed suite,melded + design effect,0.023,0.11817101021140422,1000
+200,10,0.1,0.05,independent,population of tasks,Wald (independent),0.091,0.11487974994250649,1000
+200,10,0.1,0.05,independent,fixed suite,Wald (independent),0.07,0.11487974994250649,1000
+200,10,0.1,0.05,independent,population of tasks,Wald (cluster-robust),0.06,0.11687380169662234,1000
+200,10,0.1,0.05,independent,fixed suite,Wald (cluster-robust),0.042,0.11687380169662234,1000
+200,10,0.1,0.05,independent,population of tasks,betting (task level),0.0,0.2156061231089457,1000
+200,10,0.1,0.05,independent,fixed suite,betting (task level),0.0,0.2156061231089457,1000
+200,10,0.1,0.05,coupled,population of tasks,melded,0.053,0.11871455386534872,1000
+200,10,0.1,0.05,coupled,fixed suite,melded,0.026,0.11871455386534872,1000
+200,10,0.1,0.05,coupled,population of tasks,exact,0.004,0.13340878837258965,1000
+200,10,0.1,0.05,coupled,fixed suite,exact,0.003,0.13340878837258965,1000
+200,10,0.1,0.05,coupled,population of tasks,melded + design effect,0.04,0.12011629360839242,1000
+200,10,0.1,0.05,coupled,fixed suite,melded + design effect,0.02,0.12011629360839242,1000
+200,10,0.1,0.05,coupled,population of tasks,Wald (independent),0.053,0.11920915923062399,1000
+200,10,0.1,0.05,coupled,fixed suite,Wald (independent),0.029,0.11920915923062399,1000
+200,10,0.1,0.05,coupled,population of tasks,Wald (cluster-robust),0.039,0.12086718346966281,1000
+200,10,0.1,0.05,coupled,fixed suite,Wald (cluster-robust),0.02,0.12086718346966281,1000
+200,10,0.1,0.05,coupled,population of tasks,betting (task level),0.0,0.21570059104329445,1000
+200,10,0.1,0.05,coupled,fixed suite,betting (task level),0.0,0.21570059104329445,1000
+200,10,0.1,0.3,independent,population of tasks,melded,0.146,0.11602877677411674,1000
+200,10,0.1,0.3,independent,fixed suite,melded,0.026,0.11602877677411674,1000
+200,10,0.1,0.3,independent,population of tasks,exact,0.03,0.1282593092656092,1000
+200,10,0.1,0.3,independent,fixed suite,exact,0.001,0.1282593092656092,1000
+200,10,0.1,0.3,independent,population of tasks,melded + design effect,0.039,0.1261341943715425,1000
+200,10,0.1,0.3,independent,fixed suite,melded + design effect,0.001,0.1261341943715425,1000
+200,10,0.1,0.3,independent,population of tasks,Wald (independent),0.17,0.1147218677086588,1000
+200,10,0.1,0.3,independent,fixed suite,Wald (independent),0.039,0.1147218677086588,1000
+200,10,0.1,0.3,independent,population of tasks,Wald (cluster-robust),0.051,0.12499183719538394,1000
+200,10,0.1,0.3,independent,fixed suite,Wald (cluster-robust),0.001,0.12499183719538394,1000
+200,10,0.1,0.3,independent,population of tasks,betting (task level),0.0,0.2167294417777373,1000
+200,10,0.1,0.3,independent,fixed suite,betting (task level),0.0,0.2167294417777373,1000
+200,10,0.1,0.3,coupled,population of tasks,melded,0.119,0.11915683568797586,1000
+200,10,0.1,0.3,coupled,fixed suite,melded,0.029,0.11915683568797586,1000
+200,10,0.1,0.3,coupled,population of tasks,exact,0.017,0.13385194119508206,1000
+200,10,0.1,0.3,coupled,fixed suite,exact,0.0,0.13385194119508206,1000
+200,10,0.1,0.3,coupled,population of tasks,melded + design effect,0.054,0.1264989288499826,1000
+200,10,0.1,0.3,coupled,fixed suite,melded + design effect,0.003,0.1264989288499826,1000
+200,10,0.1,0.3,coupled,population of tasks,Wald (independent),0.117,0.11967497642423704,1000
+200,10,0.1,0.3,coupled,fixed suite,Wald (independent),0.033,0.11967497642423704,1000
+200,10,0.1,0.3,coupled,population of tasks,Wald (cluster-robust),0.051,0.12860290361040866,1000
+200,10,0.1,0.3,coupled,fixed suite,Wald (cluster-robust),0.004,0.12860290361040866,1000
+200,10,0.1,0.3,coupled,population of tasks,betting (task level),0.0,0.2182084080842569,1000
+200,10,0.1,0.3,coupled,fixed suite,betting (task level),0.0,0.2182084080842569,1000
+200,10,0.3,0.05,independent,population of tasks,melded,0.074,0.32193735183176736,1000
+200,10,0.3,0.05,independent,fixed suite,melded,0.049,0.32193735183176736,1000
+200,10,0.3,0.05,independent,population of tasks,exact,0.008,0.3379268382850164,1000
+200,10,0.3,0.05,independent,fixed suite,exact,0.004,0.3379268382850164,1000
+200,10,0.3,0.05,independent,population of tasks,melded + design effect,0.056,0.3243977080218912,1000
+200,10,0.3,0.05,independent,fixed suite,melded + design effect,0.034,0.3243977080218912,1000
+200,10,0.3,0.05,independent,population of tasks,Wald (independent),0.077,0.32240501706636554,1000
+200,10,0.3,0.05,independent,fixed suite,Wald (independent),0.051,0.32240501706636554,1000
+200,10,0.3,0.05,independent,population of tasks,Wald (cluster-robust),0.06,0.32507668807814,1000
+200,10,0.3,0.05,independent,fixed suite,Wald (cluster-robust),0.035,0.32507668807814,1000
+200,10,0.3,0.05,independent,population of tasks,betting (task level),0.0,0.4116948826786334,1000
+200,10,0.3,0.05,independent,fixed suite,betting (task level),0.0,0.4116948826786334,1000
+200,10,0.3,0.05,coupled,population of tasks,melded,0.057,0.3250643982983555,1000
+200,10,0.3,0.05,coupled,fixed suite,melded,0.04,0.3250643982983555,1000
+200,10,0.3,0.05,coupled,population of tasks,exact,0.003,0.3432331237552378,1000
+200,10,0.3,0.05,coupled,fixed suite,exact,0.002,0.3432331237552378,1000
+200,10,0.3,0.05,coupled,population of tasks,melded + design effect,0.048,0.326462248184381,1000
+200,10,0.3,0.05,coupled,fixed suite,melded + design effect,0.035,0.326462248184381,1000
+200,10,0.3,0.05,coupled,population of tasks,Wald (independent),0.033,0.33066025050591596,1000
+200,10,0.3,0.05,coupled,fixed suite,Wald (independent),0.02,0.33066025050591596,1000
+200,10,0.3,0.05,coupled,population of tasks,Wald (cluster-robust),0.026,0.33274232985005037,1000
+200,10,0.3,0.05,coupled,fixed suite,Wald (cluster-robust),0.014,0.33274232985005037,1000
+200,10,0.3,0.05,coupled,population of tasks,betting (task level),0.0,0.4139627690088757,1000
+200,10,0.3,0.05,coupled,fixed suite,betting (task level),0.0,0.4139627690088757,1000
+200,10,0.3,0.3,independent,population of tasks,melded,0.128,0.3239265386191171,1000
+200,10,0.3,0.3,independent,fixed suite,melded,0.026,0.3239265386191171,1000
+200,10,0.3,0.3,independent,population of tasks,exact,0.022,0.339942057389846,1000
+200,10,0.3,0.3,independent,fixed suite,exact,0.0,0.339942057389846,1000
+200,10,0.3,0.3,independent,population of tasks,melded + design effect,0.044,0.33628600796461905,1000
+200,10,0.3,0.3,independent,fixed suite,melded + design effect,0.001,0.33628600796461905,1000
+200,10,0.3,0.3,independent,population of tasks,Wald (independent),0.13,0.3244789021023425,1000
+200,10,0.3,0.3,independent,fixed suite,Wald (independent),0.028,0.3244789021023425,1000
+200,10,0.3,0.3,independent,population of tasks,Wald (cluster-robust),0.036,0.3381724435802115,1000
+200,10,0.3,0.3,independent,fixed suite,Wald (cluster-robust),0.001,0.3381724435802115,1000
+200,10,0.3,0.3,independent,population of tasks,betting (task level),0.0,0.4154892699091535,1000
+200,10,0.3,0.3,independent,fixed suite,betting (task level),0.0,0.4154892699091535,1000
+200,10,0.3,0.3,coupled,population of tasks,melded,0.141,0.32497002779327433,1000
+200,10,0.3,0.3,coupled,fixed suite,melded,0.03,0.32497002779327433,1000
+200,10,0.3,0.3,coupled,population of tasks,exact,0.031,0.34313781810305627,1000
+200,10,0.3,0.3,coupled,fixed suite,exact,0.003,0.34313781810305627,1000
+200,10,0.3,0.3,coupled,population of tasks,melded + design effect,0.083,0.332364621508346,1000
+200,10,0.3,0.3,coupled,fixed suite,melded + design effect,0.009,0.332364621508346,1000
+200,10,0.3,0.3,coupled,population of tasks,Wald (independent),0.105,0.3305346661210614,1000
+200,10,0.3,0.3,coupled,fixed suite,Wald (independent),0.015,0.3305346661210614,1000
+200,10,0.3,0.3,coupled,population of tasks,Wald (cluster-robust),0.04,0.34203540055026865,1000
+200,10,0.3,0.3,coupled,fixed suite,Wald (cluster-robust),0.005,0.34203540055026865,1000
+200,10,0.3,0.3,coupled,population of tasks,betting (task level),0.0,0.4175145610228557,1000
+200,10,0.3,0.3,coupled,fixed suite,betting (task level),0.0,0.4175145610228557,1000

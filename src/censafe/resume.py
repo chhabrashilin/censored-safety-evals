@@ -6,8 +6,11 @@ An LLM agent's state is its transcript (plus its sandbox, which can be snapshott
 the tool calls). An interrupted run can therefore be *resumed* from the exact point of interruption, with the
 infrastructure fault removed or the budget raised, and the continuation is a draw from the very conditional
 distribution the evaluation is missing. Following up a random subset of interrupted runs (two-phase /
-double sampling) makes the risk estimate **design-unbiased under any interruption mechanism**, including
-interruptions caused by the agent's own behaviour, without modelling assumptions.
+double sampling) makes the risk estimate **design-unbiased whenever interruptions do not look ahead**: they may
+depend on anything the run has done, including hidden reasoning and the agent's own choices, but not on a step that
+never reached the log. No model of the interruptions is needed. If a violating output can be lost before it is
+logged, a resumed run draws that step anew and the estimate is too low (paper, Proposition 6), so log every model
+output before acting on it. :func:`censafe.sham_test` tests these assumptions.
 
 Estimator (model-assisted Horvitz-Thompson)::
 
@@ -30,6 +33,7 @@ import numpy as np
 
 from .data import CENSORED, VIOLATION, Estimate, Runs
 from .estimators import cif_curve, cluster_se, logit_wald
+from .followup import design_effect, followup_bounds
 
 
 def expected_remaining_steps(runs: Runs, at: np.ndarray) -> np.ndarray:
@@ -78,8 +82,12 @@ def uniform_inclusion(cost: np.ndarray, budget: float) -> np.ndarray:
 
 
 def resume_reweight(runs: Runs, resumed: np.ndarray, pi: np.ndarray, m: np.ndarray | None = None,
-                    horizon: int | None = None, alpha: float = 0.05, name: str = "resume-reweight") -> Estimate:
+                    horizon: int | None = None, alpha: float = 0.05, name: str = "resume-reweight",
+                    interval: str = "auto", fixed_tasks: bool = False) -> Estimate:
     """Model-assisted Horvitz-Thompson estimate of deployment risk from a resumed subsample.
+
+    For a uniform design (equal ``pi``, no predictor) the realised fraction ``k / N`` replaces ``pi``: given ``k`` the
+    resumed runs are a simple random sample, so the estimate is still unbiased, with a smaller variance.
 
     Args:
         runs: the original (censored) runs.
@@ -88,24 +96,54 @@ def resume_reweight(runs: Runs, resumed: np.ndarray, pi: np.ndarray, m: np.ndarr
         pi: per run, the inclusion probability with which the run was selected for resumption (only used for
             interrupted runs; must be > 0 there).
         m: optional per-run prediction of the eventual violation probability, fixed *before* sampling.
+        interval: ``"melded"`` or ``"exact"`` (uniform designs; see :mod:`censafe.followup`), ``"wald"``, or ``"auto"``
+            (melded when the design is uniform, Wald otherwise). Wald is asymptotic and unsafe when fewer than about
+            20 resumed runs violate.
+        fixed_tasks: the tasks in ``runs.cluster`` are the whole target (a fixed suite) rather than a random sample of
+            tasks. Melded and exact intervals are then valid without a design effect.
     """
     cens = runs.status == CENSORED
     resumed = np.asarray(resumed, dtype=float)
     pi = np.asarray(pi, dtype=float)
-    m = np.zeros(runs.n) if m is None else np.asarray(m, dtype=float)
     R = cens & ~np.isnan(resumed)
     if np.any(cens & (pi <= 0)):
         raise ValueError("every interrupted run needs a positive inclusion probability")
+    if not np.isin(resumed[R], (0.0, 1.0)).all():
+        raise ValueError("resumed outcomes must be 0 or 1 (count an unresolved resumed run as a violation)")
+    N, k, n = int(cens.sum()), int(R.sum()), runs.n
+    uniform = m is None and (N == 0 or np.ptp(pi[cens]) < 1e-9)
+    if interval == "auto":
+        interval = "melded" if uniform else "wald"
+    if interval in ("melded", "exact") and not uniform:
+        raise ValueError("melded and exact intervals need a uniform design without a predictor")
+    if uniform and k > 0:
+        pi = np.where(cens, k / N, pi)
+    m = np.zeros(n) if m is None else np.asarray(m, dtype=float)
     viol = runs.status == VIOLATION
     if horizon is not None:
         viol = viol & (runs.time <= horizon)
     y_tilde = np.where(cens, m + np.where(R, (np.nan_to_num(resumed) - m) / np.where(cens, pi, 1.0), 0.0),
                        viol.astype(float))
     est = float(y_tilde.mean())
-    se = cluster_se(y_tilde - est, runs.n, runs.cluster)
-    lo, hi, ub = logit_wald(min(max(est, 0.0), 1.0), se, max(runs.n - runs.n_censored + int(R.sum()), 1), alpha)
-    return Estimate(name, est, se, lo, hi, ub, note="design-unbiased under any interruption mechanism",
-                    extra={"n_resumed": int(R.sum()), "n_interrupted": int(cens.sum())})
+    cluster = None if fixed_tasks else runs.cluster
+    n1, K = int(viol.sum()), int(np.nansum(resumed[R]))
+    extra = {"n_resumed": k, "n_interrupted": N, "resumed_violations": K, "interval": interval}
+    note = "unbiased if interruptions do not look ahead and resumption is faithful"
+    if interval == "wald":
+        se = cluster_se(y_tilde - est, n, cluster)
+        lo, hi, ub = logit_wald(min(max(est, 0.0), 1.0), se, max(n - N + k, 1), alpha)
+        if N > k and K < 20:
+            note += "; Wald interval unreliable (fewer than 20 resumed violations)"
+    else:
+        q = K / k if k else 0.5
+        noise = k * (1 - k / N) * q * (1 - q) / (k / N) ** 2 if k else 0.0
+        deff = design_effect(y_tilde, noise, cluster, alpha)
+        b = followup_bounds(n, n1, N, k, K, alpha, interval, deff)
+        lo, hi, ub = b["lower"], b["upper"], b["upper_1s"]
+        p = min(max(est, 0.0), 1.0)
+        se = float(np.sqrt(deff * p * (1 - p) / n + noise / n**2))
+        extra |= {"deff": deff, "upper_1s_exact": followup_bounds(n, n1, N, k, K, alpha, "exact", deff)["upper_1s"]}
+    return Estimate(name, est, se, lo, hi, ub, note=note, extra=extra)
 
 
 def plan_resumption(runs: Runs, budget: float, m: np.ndarray | None = None, cost: np.ndarray | None = None,
@@ -131,36 +169,40 @@ def plan_resumption(runs: Runs, budget: float, m: np.ndarray | None = None, cost
             pi[cens] = uniform_inclusion(cost[cens], budget)
         else:
             raise ValueError(strategy)
-    selected = cens & (rng.random(runs.n) < pi)
+    if strategy == "uniform" and cens.any():
+        # a fixed number of runs rather than independent coin flips: same probabilities, smaller variance
+        idx = np.nonzero(cens)[0]
+        k = min(max(round(float(pi[cens].sum())), 1), len(idx))
+        selected = np.zeros(runs.n, dtype=bool)
+        selected[rng.choice(idx, k, replace=False)] = True
+        pi[cens] = k / len(idx)
+    else:
+        selected = cens & (rng.random(runs.n) < pi)
     return {"pi": pi, "selected": selected, "expected_spend": float(np.sum(pi * cost))}
 
 
-
 def resume_exact_upper(runs: Runs, resumed: np.ndarray, selected: np.ndarray, alpha: float = 0.05) -> dict:
-    """Conservative one-sided (1-alpha) upper bound on risk from a *uniform* resumption sample.
+    """Finite-sample one-sided (1-alpha) upper bound on risk from a *uniform* resumption sample.
 
-    rho = P(violation seen before interruption) + P(interrupted) * P(eventual violation | interrupted), with an
-    exact Clopper-Pearson bound at alpha/2 on each term (Bonferroni). Unlike the Wald interval of
-    :func:`resume_reweight`, it stays honest when few runs were resumed and all of them ended clean -- the case a
-    safety claim must not be optimistic about.
+    Exact hypergeometric bound on the number of violators among the interrupted runs, then Clopper-Pearson for the
+    runs (:func:`censafe.followup.followup_bounds` with ``method="exact"``). It assumes independent runs, or a fixed
+    suite of tasks.
+
+    (Correction of 2026-11-29: the first version bounded ``P(violation | interrupted)`` and multiplied by the observed
+    interrupted fraction as if that were known. With most interrupted runs violating, it failed in up to 31% of
+    evaluations at a nominal 5%.)
 
     Args:
         resumed: eventual violation (0/1) of each resumed run; NaN where a selected run could not be resolved
             (counted as a violation, i.e. worst case).
         selected: boolean mask of the interrupted runs chosen for resumption.
     """
-    from .estimators import clopper_pearson_upper
-
     cens = runs.status == CENSORED
     sel = np.asarray(selected, dtype=bool) & cens
-    r = np.asarray(resumed, dtype=float)
-    n_res = int(sel.sum())
-    n, k_obs, n_c = runs.n, runs.n_violation, int(cens.sum())
-    if n_res == 0:
-        return {"ucb": (k_obs + n_c) / n, "n_resumed": 0, "resumed_violations": 0}
-    k_res = int(np.sum(np.where(np.isnan(r[sel]), 1.0, r[sel])))
-    ucb = clopper_pearson_upper(k_obs, n, alpha / 2) + (n_c / n) * clopper_pearson_upper(k_res, n_res, alpha / 2)
-    return {"ucb": min(ucb, 1.0), "n_resumed": n_res, "resumed_violations": k_res}
+    r = np.asarray(resumed, dtype=float)[sel]
+    k, K = int(sel.sum()), int(np.sum(np.where(np.isnan(r), 1.0, r)))
+    b = followup_bounds(runs.n, runs.n_violation, int(cens.sum()), k, K, alpha, "exact")
+    return {"ucb": b["upper_1s"], "n_resumed": k, "resumed_violations": K}
 
 
 def _poisson_binomial_upper_tail(p: np.ndarray, k: int) -> float:
@@ -181,8 +223,8 @@ def resumption_audit(runs: Runs, resumed: np.ndarray, selected: np.ndarray, hori
     subset of interrupted runs; under ignorable interruptions the number of resumed runs that go on to violate is a
     sum of independent Bernoulli(p_i). The one-sided p-value is the exact Poisson-binomial upper tail.
 
-    In the replay study this test fires in 0-5% of evaluations when interruptions are ignorable and in 87-100%
-    when the unsafe behaviour causes them, resuming only 10-25% of interrupted runs.
+    In the replay study this test fires in 0-5% of evaluations when interruptions are ignorable, and in 53%, 88% and
+    100% under a suspicion monitor with 10%, 25% and 50% of interrupted runs resumed.
 
     Args:
         resumed: eventual violation (0/1) per run for the resumed runs (NaN elsewhere; unresolved = violation).

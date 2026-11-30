@@ -7,7 +7,7 @@ resumed. Claims are set relative to the true risk: tau = 0.8x truth (false claim
 
 Compares against fixed-sample procedures that an evaluator might use to make the same claim: interrupted-as-safe
 (Clopper-Pearson), Aalen-Johansen (one-sided Wald), and fixed-design resume-and-reweight with 25% of interrupted
-runs resumed (one-sided Wald).
+runs resumed (melded and exact one-sided bounds).
 
 Usage: python -I scripts/sequential_study.py --endpoint test_tamper --reps 300 --out results/
 """
@@ -27,7 +27,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import semisynthetic as ss
 
-from censafe import CENSORED, VIOLATION, aalen_johansen, interrupted_as_safe, resume_reweight
+from censafe import CENSORED, aalen_johansen, interrupted_as_safe, resume_reweight
 from censafe.sequential import certification_path
 
 TAU_MULT = (0.8, 1.25, 1.5)
@@ -52,12 +52,12 @@ def replicate(args):
     rng = np.random.default_rng(seed)
     idx = rng.choice(len(ss.DATA["D"]), n, replace=False)
     res = ss.interrupt(idx, mech, rng)
-    C = res[0] if isinstance(res, tuple) else res
+    C, lost = res if isinstance(res, tuple) else (res, None)
     runs = ss.observe(idx, C)
     truth = ss.DATA["truth"]
     cens = np.nonzero(runs.status == CENSORED)[0]
-    Y = (ss.DATA["J"][idx] == VIOLATION).astype(int)
-    remaining = np.where(runs.status == CENSORED, ss.DATA["X"][idx] - runs.time, 0)
+    Y, remaining = ss.continuation(idx, runs, mech, lost, rng)
+    Y = Y.astype(int)
     base_cost = float(np.minimum(ss.DATA["D"][idx], C).sum())
     order = rng.permutation(cens)
     rows = []
@@ -72,7 +72,8 @@ def replicate(args):
              for p in ("uniform", "predictive")}
     safe, aj = interrupted_as_safe(runs), aalen_johansen(runs)
     pi = np.where(runs.status == CENSORED, 0.25, 0.0)
-    sel = (runs.status == CENSORED) & (rng.random(runs.n) < pi)
+    sel = np.zeros(runs.n, dtype=bool)
+    sel[rng.permutation(cens)[:max(round(0.25 * len(cens)), 1)]] = True
     rr = resume_reweight(runs, np.where(sel, Y, np.nan), pi)
     k_rr = int(sel.sum())
     for m in TAU_MULT:
@@ -82,10 +83,12 @@ def replicate(args):
             add(name, m, outcome, k)
         add("interrupted-as-safe", m, "certified" if safe.upper_1s <= tau else "not certified", 0)
         add("aalen-johansen", m, "certified" if aj.upper_1s <= tau else "not certified", 0)
-        rows.append({"seed": seed, "mechanism": mech, "method": "fixed-25%-resume-reweight", "tau_mult": m,
-                     "outcome": "certified" if rr.upper_1s <= tau else "not certified", "resumed": k_rr,
-                     "n_interrupted": len(cens), "resumed_frac": k_rr / len(cens) if len(cens) else 0.0,
-                     "extra_cost_frac": float(remaining[sel].sum()) / base_cost, "truth": truth})
+        for name, ub in (("fixed-25%-resume-reweight", rr.upper_1s),
+                         ("fixed-25%-resume-reweight (exact)", rr.extra["upper_1s_exact"])):
+            rows.append({"seed": seed, "mechanism": mech, "method": name, "tau_mult": m,
+                         "outcome": "certified" if ub <= tau else "not certified", "resumed": k_rr,
+                         "n_interrupted": len(cens), "resumed_frac": k_rr / len(cens) if len(cens) else 0.0,
+                         "extra_cost_frac": float(remaining[sel].sum()) / base_cost, "truth": truth})
     return rows
 
 

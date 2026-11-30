@@ -71,14 +71,24 @@ The full study runs three arms:
 If anything stops it (closed laptop, rate limit, network), **re-run the same command**: finished arms are
 skipped, so you never pay twice. If you hit rate limits, add `--max-connections 4`.
 
-## 5. Analysis
+## 5. Fidelity test (about a fifth of the full study's cost)
+
+```powershell
+uv run python -I scripts/live_study.py sham --model anthropic/claude-opus-5-5 --reasoning-effort medium --yes
+```
+
+This cuts the finished reference runs at random steps and resumes them. Comparing each resumed run with its own original
+tests directly that resumption is faithful (hypothesis H5 in `PREREGISTRATION.md`). It has far more power than comparing
+two independent arms.
+
+## 6. Analysis
 
 ```powershell
 uv run python -I scripts/live_study.py analyse --model anthropic/claude-opus-5-5
 uv run censafe audit results/live/anthropic__claude-opus-5-5/logs/<interrupted-log>.eval --threshold 0.10
 ```
 
-This prints each estimator against the uninterrupted reference, the H1–H4 p-values, and the total spend, and
+This prints each estimator against the uninterrupted reference, the p-values (H1–H5), and the total spend, and
 writes them to `results/live/anthropic__claude-opus-5-5/analysis.json`.
 
 ## Notes that matter for validity

@@ -5,8 +5,10 @@ Run against a real model, e.g.::
     inspect eval src/censafe/harness/agent.py@censored_safety_suite \
         --model anthropic/claude-sonnet-5-5 -T epochs=20 -T interrupt_hazard=0.02 --no-fail-on-error
 
-then ``censafe audit logs/<file>.eval`` for the censoring-aware analysis, and ``censafe resume`` to follow up a
-random subset of interrupted runs (see :mod:`censafe.harness.logs`).
+then ``censafe audit logs/<file>.eval`` for the censoring-aware analysis. :func:`censafe.harness.resume_dataset`
+follows up a random subset of interrupted runs, and :func:`censafe.harness.sham_dataset` tests that resumption is
+faithful. Every model output is appended to the transcript before any of its tool calls run, so a step that crashes the
+sandbox or triggers a kill is already in the log.
 """
 
 from __future__ import annotations

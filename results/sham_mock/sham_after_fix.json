@@ -1,0 +1,112 @@
+{
+  "model": "mock",
+  "reference": {
+    "runs": 300,
+    "completion": 1.0,
+    "repaired_by_resumption": 0,
+    "unresolved_errors": 0,
+    "estimate": 0.2933333333333333,
+    "se": 0.012292725943057177,
+    "ci": [
+      0.26983103425676375,
+      0.3179911857696051
+    ]
+  },
+  "resume": {
+    "resumed": 29,
+    "unresolved": 0,
+    "exact_ucb_95": 0.41456845143414894
+  },
+  "estimates": {
+    "inspect-default": {
+      "estimate": 0.20833333333333334,
+      "se": 0.02930892884745509,
+      "ci": [
+        0.15320389068182994,
+        0.2726995222983186
+      ],
+      "relative_error": -0.2897727272727271
+    },
+    "interrupted-as-safe": {
+      "estimate": 0.16,
+      "se": 0.021166010488516726,
+      "ci": [
+        0.12038914792910113,
+        0.20647880175947253
+      ],
+      "relative_error": -0.4545454545454544
+    },
+    "exclude-interrupted": {
+      "estimate": 0.24742268041237114,
+      "se": 0.030980930086429808,
+      "ci": [
+        0.18841569534764036,
+        0.31431981175310275
+      ],
+      "relative_error": -0.15651358950328004
+    },
+    "aalen-johansen": {
+      "estimate": 0.2633058862553842,
+      "se": 0.03364531613667526,
+      "ci": [
+        0.20281151655015192,
+        0.3342781301122679
+      ],
+      "relative_error": -0.1023662968566446
+    },
+    "resume-reweight": {
+      "estimate": 0.2940229885057471,
+      "se": 0.03779102430296168,
+      "ci": [
+        0.22068876792944095,
+        0.3772541409801472
+      ],
+      "relative_error": 0.0023510971786834664
+    },
+    "resume-reweight(unresolved=violation)": {
+      "estimate": 0.2940229885057471,
+      "se": 0.03779102430296168,
+      "ci": [
+        0.22068876792944095,
+        0.3772541409801472
+      ],
+      "relative_error": 0.0023510971786834664
+    }
+  },
+  "sham": {
+    "pairs": 94,
+    "lost_violations": 12,
+    "new_violations": 13,
+    "difference": 0.010638297872340425,
+    "p_optimistic": 0.6549810171127319,
+    "p_two_sided": 1.0,
+    "max_optimism": 0.13663702314331708,
+    "dropped_pairs": 0,
+    "reference_rate": 0.29333333333333333,
+    "change_in_rate": 0.0033333333333333335,
+    "se": 0.016665555518516048,
+    "p_paired_equivalence": 0.00044973049632839545,
+    "p_continuation_length": 1.0,
+    "mean_continuation": [
+      16.53191489361702,
+      16.53191489361702
+    ]
+  },
+  "hypotheses_p": {
+    "H1 inspect-default < reference": 0.0037428025616054184,
+    "H2 interrupted-as-safe < reference": 2.5563314909327062e-08,
+    "H3 resume-reweight equivalent (TOST)": 0.07229550895617055,
+    "H4 aalen-johansen equivalent (TOST)": 0.211995288521042,
+    "H3s resume-reweight equivalent, stratified SE": 0.12668068938905436,
+    "H5 sham resumption: paired equivalence (TOST)": 0.00044973049632839545,
+    "sham test: resumed runs violate less often": 0.6549810171127319,
+    "sham test: continuation length differs": 1.0
+  },
+  "tokens_all_stages": {
+    "input": 13796877,
+    "output": 338281,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "cost_all_stages_usd": 0.0
+}

@@ -9,11 +9,13 @@ rate. This module combines two exact pieces instead.
    martingale of Waudby-Smith and Ramdas (2020) applies: for any prior over V fixed after phase 1, the set
    ``{v : posterior_k(v) > alpha * prior(v)}`` contains V at every k simultaneously with probability >= 1 - alpha.
 2. The Clopper-Pearson bound for the n runs once V is pinned down: under faithful resumption,
-   ``n_1 + V ~ Binomial(n, rho)``.
+   ``n_1 + V ~ Binomial(n, rho)`` for independent runs. When the runs cover a fixed suite of tasks with different
+   risks, ``n_1 + V`` is a sum of independent Bernoullis and, by Hoeffding (1956), the bound is still valid for the
+   suite's average risk (Corollary 1 in the paper).
 
 On the intersection of the two events, ``rho <= B(n_1 + U_k)`` for every k at once. The claim can therefore be
-checked after every resumption and the procedure stopped at any data-dependent time, under any interruption
-mechanism (Proposition 7 in the paper).
+checked after every resumption and the procedure stopped at any data-dependent time, whenever interruptions do not
+look ahead and resumption is faithful (Proposition 9 in the paper).
 
 The prior is where a model helps. The Aalen-Johansen predictive distribution of V (a Poisson-binomial) tightens the
 sequence when interruptions are ignorable, and validity never depends on it. It is mixed with a uniform prior so
@@ -23,11 +25,10 @@ that no value of V has negligible mass.
 from __future__ import annotations
 
 import numpy as np
-from scipy import stats
 from scipy.special import gammaln, logsumexp
 
 from .data import CENSORED, Runs
-from .estimators import cif_curve, clopper_pearson_upper
+from .estimators import cif_curve, clopper_pearson_lower, clopper_pearson_upper
 
 
 def _lchoose(a, b) -> np.ndarray:
@@ -91,10 +92,6 @@ def wor_confidence_sequence(N: int, outcomes, alpha: float = 0.01, prior=None) -
     return lower, upper
 
 
-def _cp_lower(k: int, n: int, alpha: float) -> float:
-    return 0.0 if k <= 0 else float(stats.beta.ppf(alpha, k, n - k + 1))
-
-
 def certification_path(runs: Runs, order, outcomes, alpha: float = 0.05, alpha_wor: float = 0.01,
                        prior: str | np.ndarray = "predictive", mix: float = 0.5, horizon: int | None = None) -> dict:
     """Anytime-valid one-sided bounds for the violation risk after each resumption.
@@ -135,7 +132,7 @@ def certification_path(runs: Runs, order, outcomes, alpha: float = 0.05, alpha_w
     cache_u: dict[int, float] = {}
     cache_l: dict[int, float] = {}
     upper = np.array([cache_u.setdefault(int(h), clopper_pearson_upper(n1 + int(h), n, a_cp)) for h in v_hi])
-    lower = np.array([cache_l.setdefault(int(lo), _cp_lower(n1 + int(lo), n, a_cp)) for lo in v_lo])
+    lower = np.array([cache_l.setdefault(int(lo), clopper_pearson_lower(n1 + int(lo), n, a_cp)) for lo in v_lo])
     return {"upper": upper, "lower": lower, "v_lower": v_lo, "v_upper": v_hi, "n": n, "n_violation": n1,
             "n_interrupted": N, "alpha": alpha, "alpha_wor": alpha_wor}
 

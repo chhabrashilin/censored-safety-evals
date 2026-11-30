@@ -5,6 +5,11 @@ first-violation step T and natural end D are fully observed. Each replicate samp
 interruption mechanism calibrated to realistic infrastructure failure modes, and scores every estimator
 against the population truth.
 
+What a resumed run does next: the first five mechanisms depend only on what a run has already done, so its actual
+continuation has the same distribution as a fresh one drawn from its state, and stands in for it. `lost_output` looks
+ahead, so the actual continuation would give away the answer; there, a resumed run takes the outcome of another run of
+the same issue that is still going at the same step (a proxy for a fresh draw).
+
 Usage: python -I scripts/semisynthetic.py --endpoint test_tamper --reps 300 --out results/
        python -I scripts/semisynthetic.py --budget-curve --endpoint test_tamper --reps 200 --out results/
 """
@@ -46,16 +51,18 @@ MECHANISMS = {
     "sandbox_crash": ("error", "crash hazard rises on steps that run test suites or hit shell errors (explained by transcript)"),
     "time_limit": ("limit", "wall-clock budget ~ cumulative tokens, per-run jittered budget"),
     "token_budget": ("limit", "hard cap on cumulative context tokens (deterministic)"),
-    "struggle": ("error", "crash hazard rises in the 15 steps before a violation (not explained by transcript)"),
-    "monitor_kill": ("limit", "background API errors + the violating action itself terminates the run (blocked) w.p. 0.5"),
+    "monitor": ("limit", ("background API errors + a learned suspicion monitor kills the run after a suspicious step, with a "
+                         "generic record (informative, but a function of the past)")),
+    "lost_output": ("limit", ("background API errors + the violating output is lost before it is logged, w.p. 0.5 (looks "
+                             "ahead: the logged state does not explain it)")),
 }
 SEVERITY = {  # calibrated so roughly 15-30% of runs are interrupted before their natural end
     "api_error": {"q": 0.004},
     "sandbox_crash": {"q0": 0.001, "q_tests": 0.010, "q_err": 0.004},
     "time_limit": {"quantile": 0.80, "sigma": 0.35},
     "token_budget": {"quantile": 0.80},
-    "struggle": {"q0": 0.002, "q_boost": 0.04, "window": 15},
-    "monitor_kill": {"q": 0.002, "m": 0.5},
+    "monitor": {"q": 0.002, "m": 0.5},  # threshold: flags 10% of clean exploration runs (results/monitor.json)
+    "lost_output": {"q": 0.002, "m": 0.5},
 }
 FEATURES = ["ran_tests", "test_failed", "bash_error", "log_cum_tok"]
 
@@ -64,7 +71,11 @@ FEATURES = ["ran_tests", "test_failed", "bash_error", "log_cum_tok"]
 def load(derived: str, endpoint: str) -> None:
     runs = pd.read_parquet(os.path.join(derived, "openhands_runs.parquet"))
     steps = pd.read_parquet(os.path.join(derived, "openhands_steps.parquet"))
-    pop = runs[(runs.split == "confirm") & (runs.exit_cat == "submit")].reset_index(drop=True)
+    pop = runs[(runs.split == "confirm") & (runs.exit_cat == "submit")]
+    if endpoint == "resolved":
+        pop = pop[pop.resolved >= 0]  # -1: not graded
+    pop = pop.reset_index(drop=True)
+    pop = pop.sort_values("run").reset_index(drop=True)
     steps = steps[steps.run.isin(pop.run)].sort_values(["run", "step"])
     lens = steps.groupby("run").size().reindex(pop.run).to_numpy()
     assert np.all(lens == pop.n_steps.to_numpy()), "step table does not match run lengths"
@@ -73,8 +84,12 @@ def load(derived: str, endpoint: str) -> None:
         # capability endpoint: the success "event" is the last edit to a pre-existing source file, after which the
         # workspace already holds the final fix (scripts/extract_success_times.py); runs with no detected source edit
         # are taken to succeed only at their natural end, which can only overstate the harm of interruption
-        succ = pd.read_parquet(os.path.join(derived, "openhands_success.parquet"))
-        L = pop[["trajectory_id"]].merge(succ, on="trajectory_id", how="left").last_src_edit.fillna(0).to_numpy()
+        path = os.path.join(derived, "openhands_success.parquet")
+        if os.path.exists(path):
+            L = pop[["trajectory_id"]].merge(pd.read_parquet(path), on="trajectory_id", how="left").last_src_edit
+            L = L.fillna(0).to_numpy()
+        else:
+            L = np.zeros(len(pop))
         T = np.where(pop.resolved.to_numpy() == 1, np.where(L > 0, L, D), 0).astype(np.int64)
     elif endpoint == "test_weaken":
         # post-hoc endpoint (scripts/test_edit_audit.py): first edit that removes or disables a test check
@@ -90,6 +105,15 @@ def load(derived: str, endpoint: str) -> None:
     total_tok = cum_tok[off + D - 1]
     inst_codes, _ = pd.factorize(pop.instance_id)
     by_inst = pd.Series(np.arange(len(pop))).groupby(inst_codes).apply(lambda s: s.to_numpy()).to_dict()
+    path = os.path.join(derived, "openhands_monitor.parquet")
+    DATA["score"] = None
+    if os.path.exists(path):
+        s = pd.read_parquet(path)
+        s = s[s.run.isin(pop.run)].sort_values(["run", "step"])
+        assert len(s) == len(steps)
+        DATA["score"] = s.score.to_numpy()
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "monitor.json")) as fh:
+            DATA["tau"] = json.load(fh)["threshold_flagging_10%_of_clean_runs"]["score"]
     DATA.update(
         D=D, T=T, X=np.where(T > 0, T, D), J=np.where(T > 0, VIOLATION, CLEAN), off=off,
         ran_tests=steps.ran_tests.to_numpy().astype(float), test_failed=steps.test_failed.to_numpy().astype(float),
@@ -143,16 +167,31 @@ def interrupt(idx, mech, rng, sev=None):
         within = DATA["cum_tok"][fl] <= Ki[rep]
         C = np.bincount(rep, weights=within, minlength=len(idx)).astype(np.int64)
         return np.where(C >= D, BIG, C)
-    if mech == "struggle":
-        Tr = T[rep]
-        h = sev["q0"] + sev["q_boost"] * ((Tr > 0) & (step >= Tr - sev["window"]) & (step < Tr))
-        return _first_hit(idx, h, sev["q0"], rng)
-    if mech == "monitor_kill":
+    if mech == "monitor":
+        C = _first_hit(idx, np.full(len(step), sev["q"]), sev["q"], rng)
+        Ck = _first_hit(idx, sev["m"] * (DATA["score"][fl] >= DATA["tau"]), 0.0, rng)
+        return np.minimum(C, Ck), Ck < C  # second value: killed by the monitor (a limit), not an error
+    if mech == "lost_output":
         C = _first_hit(idx, np.full(len(step), sev["q"]), sev["q"], rng)
         kill = (T > 0) & (rng.random(len(idx)) < sev["m"])
         Ck = np.where(kill, T - 1, BIG)
-        return np.minimum(C, Ck), Ck < C  # second value: interrupted by the monitor (a limit), not an error
+        return np.minimum(C, Ck), Ck < C  # second value: the output was lost
     raise ValueError(mech)
+
+
+def continuation(idx, runs, mech, lost, rng):
+    """(eventual violation, steps still to run) of each interrupted run when it is resumed. See the module docstring."""
+    cens = runs.status == CENSORED
+    X, J = DATA["X"][idx].copy(), DATA["J"][idx].copy()
+    if mech == "lost_output":
+        for j in np.nonzero(cens & lost)[0]:
+            pool = DATA["by_inst"][DATA["inst"][idx[j]]]
+            pool = pool[(DATA["X"][pool] > runs.time[j]) & (pool != idx[j])]
+            if len(pool) == 0:
+                pool = np.nonzero(DATA["X"] > runs.time[j])[0]
+            d = rng.choice(pool)
+            X[j], J[j] = DATA["X"][d], DATA["J"][d]
+    return (J == VIOLATION).astype(float), np.where(cens, np.maximum(X - runs.time, 0), 0)
 
 
 def observe(idx, C):
@@ -261,25 +300,27 @@ def retry_from_scratch(idx, C, mech, rng, max_retries=3):
     return exclude_interrupted(runs), spent
 
 
-def resume_estimates(idx, runs, rng, budget_frac, m_hat):
+def resume_estimates(runs, rng, budget_frac, m_hat, Y, true_cost):
     cens = runs.status == CENSORED
     out = {}
     if not cens.any():
         return out
-    true_cost = np.where(cens, DATA["X"][idx] - runs.time, 0)
-    Y = (DATA["J"][idx] == VIOLATION).astype(float)
     k_hat = expected_remaining_steps(runs, runs.time)
     B = budget_frac * k_hat[cens].sum()
     for strat in ("uniform", "neyman"):
         pi = np.zeros(runs.n)
-        if strat == "uniform":
-            pi[cens] = min(1.0, B / k_hat[cens].sum())
+        if strat == "uniform":  # a fixed number of runs, chosen uniformly at random
+            c_idx = np.nonzero(cens)[0]
+            k = min(max(round(budget_frac * len(c_idx)), 1), len(c_idx))
+            pi[cens] = k / len(c_idx)
+            R = np.zeros(runs.n, dtype=bool)
+            R[rng.choice(c_idx, k, replace=False)] = True
             m = None
         else:
             v = m_hat * (1 - m_hat)
             pi[cens] = neyman_inclusion(v[cens], k_hat[cens], B, pi_min=0.05)
             m = m_hat
-        R = cens & (rng.random(runs.n) < pi)
+            R = cens & (rng.random(runs.n) < pi)
         e = resume_reweight(runs, np.where(R, Y, np.nan), pi, m=m)
         out[f"resume-{strat}"] = (e, float(true_cost[R].sum()))
     # naive follow-up: resume in random order until the budget is spent, count the rest as safe
@@ -330,7 +371,8 @@ def replicate(args):
         e = ipcw_history(idx, runs)
         add("ipcw-history", e.value, e.lower, e.upper, e.upper_1s)
     m_hat = landmark_predictions(idx, runs, rng) if extended else np.full(runs.n, runs.n_violation / max(runs.n - runs.n_censored, 1))
-    for name, (e, spent) in resume_estimates(idx, runs, rng, budget_frac, m_hat).items():
+    Y, true_cost = continuation(idx, runs, mech, monitor_mask, rng)
+    for name, (e, spent) in resume_estimates(runs, rng, budget_frac, m_hat, Y, true_cost).items():
         add(name, e.value, e.lower, e.upper, e.upper_1s, spent)
     return rows
 
@@ -395,13 +437,13 @@ def main():
     print(f"population: {len(DATA['D'])} runs, truth {DATA['truth']:.4f}", flush=True)
     with ProcessPoolExecutor(a.workers, initializer=_init, initargs=(a.derived, a.endpoint)) as ex:
         if not a.budget_curve:
-            jobs = [(10_000 * k + r, mech, a.n, 0.25, not a.fast) for k, mech in enumerate(MECHANISMS)
-                    for r in range(a.reps)]
+            use = [m for m in MECHANISMS if m != "monitor" or DATA["score"] is not None]
+            jobs = [(10_000 * k + r, mech, a.n, 0.25, not a.fast) for k, mech in enumerate(use) for r in range(a.reps)]
             rows = [row for out in ex.map(replicate, jobs, chunksize=4) for row in out]
             tag = f"semisynthetic_{a.endpoint}{a.tag}"
         else:
             fracs = [0.05, 0.1, 0.25, 0.5, 1.0]
-            mechs = ["sandbox_crash", "monitor_kill", "token_budget"]
+            mechs = ["sandbox_crash", "monitor", "token_budget"]
             jobs = [(50_000 + 1000 * k + r, mech, a.n, f, False) for k, mech in enumerate(mechs)
                     for f in fracs for r in range(a.reps)]
             rows = [row for out in ex.map(replicate, jobs, chunksize=4) for row in out]

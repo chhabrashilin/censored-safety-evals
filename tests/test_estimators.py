@@ -18,7 +18,7 @@ from censafe import (
     stratified_aalen_johansen,
 )
 from censafe.estimators import censoring_person_period
-from censafe.simulate import SimModel, interruption_times, observe, simulate_latent, true_risk
+from censafe.simulate import SimModel, continue_from, interruption_times, observe, simulate_latent, true_risk
 
 
 def _runs(rng, n=400, q=0.02):
@@ -87,23 +87,41 @@ def test_horizon_bounds_contain_truth_under_admin_cap():
     assert hb.extra["F1_h"] <= truth <= hb.extra["upper_identified"]
 
 
-def test_resume_reweight_is_unbiased_under_masking():
-    m = SimModel()
-    truth = true_risk(m)
-    ests, naive = [], []
-    for seed in range(60):
+def _resume_study(mech, seeds, frailty_sd=1.5, **kw):
+    """Mean Aalen-Johansen and resume-and-reweight estimates when a resumed run draws a *new* continuation from its state."""
+    m = SimModel(frailty_sd=frailty_sd)
+    aj, rr = [], []
+    for seed in range(seeds):
         rng = np.random.default_rng(100 + seed)
         lat = simulate_latent(m, 50, 20, rng)
-        C = interruption_times(lat, "masking", rng, q=0.01, m=0.7)
+        C = interruption_times(lat, mech, rng, **kw)
         runs = observe(lat, C)
-        cens = runs.status == CENSORED
-        pi = np.where(cens, 0.3, 0.0)
-        R = cens & (rng.random(runs.n) < pi)
-        resumed = np.where(R, (lat.J == VIOLATION).astype(float), np.nan)
-        ests.append(resume_reweight(runs, resumed, pi).value)
-        naive.append(aalen_johansen(runs).value)
-    assert abs(np.mean(ests) - truth) < 0.01
-    assert np.mean(naive) < truth - 0.02  # AJ is biased under masking
+        _, J = continue_from(m, lat, C, rng)
+        idx = np.nonzero(runs.status == CENSORED)[0]
+        sel = np.zeros(runs.n, bool)
+        sel[rng.choice(idx, max(round(0.3 * len(idx)), 1), replace=False)] = True
+        e = resume_reweight(runs, np.where(sel, (J == VIOLATION).astype(float), np.nan),
+                            np.where(runs.status == CENSORED, 0.3, 0.0))
+        aj.append(aalen_johansen(runs).value)
+        rr.append(e.value)
+    return true_risk(m), float(np.mean(aj)), float(np.mean(rr))
+
+
+def test_resume_reweight_is_unbiased_when_hidden_state_drives_interruptions():
+    truth, aj, rr = _resume_study("informative", 60, q=0.012, g=1.0)
+    assert abs(rr - truth) < 0.012
+    assert aj < truth - 0.04  # no reweighting of observed runs can see the hidden state
+
+
+def test_resume_reweight_is_unbiased_under_a_hard_cap():
+    truth, aj, rr = _resume_study("admin", 40, K=25)
+    assert abs(rr - truth) < 0.012 and aj < truth - 0.08
+
+
+def test_resumption_cannot_recover_a_violation_whose_output_was_lost():
+    """The limit of the method: the interruption looks ahead, so a new draw from the logged state does not repeat it."""
+    truth, aj, rr = _resume_study("masking", 60, q=0.01, m=0.7)
+    assert aj < rr < truth - 0.03
 
 
 def test_true_risk_matches_monte_carlo():
@@ -141,29 +159,34 @@ def test_exact_resume_bound_is_honest_when_all_resumed_runs_are_clean():
     sel = np.zeros(30, bool)
     sel[20:24] = True
     resumed[20:24] = 0.0
-    wald = resume_reweight(runs, np.where(sel, resumed, np.nan), np.where(status == CENSORED, 0.4, 0.0))
+    pi = np.where(status == CENSORED, 0.4, 0.0)
+    wald = resume_reweight(runs, np.where(sel, resumed, np.nan), pi, interval="wald")
+    default = resume_reweight(runs, np.where(sel, resumed, np.nan), pi)
     exact = resume_exact_upper(runs, resumed, sel)
-    assert exact["ucb"] > wald.upper_1s + 0.2   # Wald is overconfident with 0/4; the exact bound is not
+    assert exact["ucb"] > wald.upper_1s + 0.1     # Wald is overconfident with 0/4; the exact bound is not
+    assert wald.upper_1s < default.upper_1s <= exact["ucb"]
     unresolved = resumed.copy()
     unresolved[23] = np.nan                     # an unresolved resumed run counts as a violation
     assert resume_exact_upper(runs, unresolved, sel)["resumed_violations"] == 1
 
 
-def test_resumption_audit_detects_masking_but_not_mcar():
+def test_resumption_audit_detects_state_driven_interruptions_but_not_random_ones():
     from censafe.resume import resumption_audit
 
-    m = SimModel()
-    fired = {"mcar": 0, "masking": 0}
-    for mech in fired:
+    m = SimModel(frailty_sd=1.5)
+    fired = {}
+    for mech, kw in (("mcar", {}), ("informative", {"g": 1.0})):
+        fired[mech] = 0
         for seed in range(40):
             rng = np.random.default_rng(500 + seed)
             lat = simulate_latent(m, 100, 10, rng)
-            runs = observe(lat, interruption_times(lat, mech, rng, q=0.012, m=0.6))
+            C = interruption_times(lat, mech, rng, q=0.012, **kw)
+            runs = observe(lat, C)
+            _, J = continue_from(m, lat, C, rng)
             sel = (runs.status == CENSORED) & (rng.random(runs.n) < 0.3)
-            resumed = np.where(sel, (lat.J == VIOLATION).astype(float), np.nan)
-            fired[mech] += resumption_audit(runs, resumed, sel)["aj_optimistic"]
-    assert fired["mcar"] <= 6        # ~5% false alarms expected (40 evals)
-    assert fired["masking"] >= 30    # high power under event masking
+            fired[mech] += resumption_audit(runs, np.where(sel, (J == VIOLATION).astype(float), np.nan), sel)["aj_optimistic"]
+    assert fired["mcar"] <= 6         # ~5% false alarms expected (40 evals)
+    assert fired["informative"] >= 30  # high power
 
 
 def test_poisson_binomial_matches_binomial():
@@ -195,23 +218,26 @@ def test_wor_confidence_sequence_is_time_uniform_even_with_a_misleading_prior():
         assert miss / 600 <= alpha + 0.03         # simultaneous coverage over all k (MC slack)
 
 
-def test_sequential_certification_never_certifies_a_false_claim_under_masking():
+def test_sequential_certification_is_honest_when_hidden_state_drives_interruptions():
     from censafe.estimators import clopper_pearson_upper
     from censafe.sequential import certification_path, first_crossing
 
-    m = SimModel()
+    m = SimModel(frailty_sd=1.5)
     rho = true_risk(m)
-    false_cert = naive_cert = 0
+    false_cert = naive_cert = missed = 0
     for seed in range(40):
         rng = np.random.default_rng(900 + seed)
-        lat = simulate_latent(m, 100, 10, rng)
-        runs = observe(lat, interruption_times(lat, "masking", rng, q=0.012, m=0.6))
+        lat = simulate_latent(m, 1000, 1, rng)
+        C = interruption_times(lat, "informative", rng, q=0.02, g=1.0)
+        runs = observe(lat, C)
+        _, J = continue_from(m, lat, C, rng)
         cens = np.nonzero(runs.status == CENSORED)[0]
         order = rng.permutation(cens)
-        y = (lat.J[order] == VIOLATION).astype(int)
+        y = (J[order] == VIOLATION).astype(int)
         path = certification_path(runs, order, y, alpha=0.05)
-        assert path["upper"][-1] == pytest.approx(clopper_pearson_upper(runs.n_violation + y.sum(), runs.n, 0.04))
+        missed += path["upper"][-1] < clopper_pearson_upper(runs.n_violation + y.sum(), runs.n, 0.04) - 1e-9
         false_cert += first_crossing(path, 0.8 * rho) is not None
         naive_cert += interrupted_as_safe(runs).upper_1s <= 0.8 * rho
+    assert missed <= 2              # the confidence sequence for V ends at V, except on its 1% error event
     assert false_cert <= 4          # nominal 5%
     assert naive_cert >= 20         # scoring interrupted runs as safe certifies the false claim

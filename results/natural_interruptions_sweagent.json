@@ -1,0 +1,293 @@
+{
+  "exit_status": {
+    "submitted": {
+      "runs": 51087,
+      "share": 0.6383002648808036,
+      "graded_success": 0.24804744847025662
+    },
+    "submitted (exit_context)": {
+      "runs": 21026,
+      "share": 0.26270678194812336,
+      "graded_success": 0.03386283648815752
+    },
+    "exit_context": {
+      "runs": 3568,
+      "share": 0.044579939027437655,
+      "graded_success": 0.0
+    },
+    "early_exit": {
+      "runs": 3176,
+      "share": 0.039682143035633964,
+      "graded_success": 0.0
+    },
+    "submitted_no_patch": {
+      "runs": 1066,
+      "share": 0.013319006447098805,
+      "graded_success": 0.0
+    },
+    "submitted (exit_format)": {
+      "runs": 80,
+      "share": 0.0009995502024089159,
+      "graded_success": 0.0625
+    },
+    "exit_format": {
+      "runs": 20,
+      "share": 0.00024988755060222897,
+      "graded_success": 0.0
+    },
+    "submitted (exit_cost)": {
+      "runs": 10,
+      "share": 0.00012494377530111449,
+      "graded_success": 0.0
+    },
+    "exit_cost": {
+      "runs": 3,
+      "share": 3.748313259033435e-05,
+      "graded_success": 0.0
+    }
+  },
+  "all": {
+    "runs": 80036,
+    "issues": 3591,
+    "interrupted": 0.3483807286720976,
+    "unresolved": 0.3394222599830076,
+    "harness": 0.1672872207506622,
+    "drop": 0.2429773934385366,
+    "aalen_johansen": [
+      0.20073700878730968,
+      0.18494912681241413,
+      0.2175129346238496
+    ],
+    "identified_until_step": 373,
+    "worst_case_bounds": [
+      0.1672872207506622,
+      0.5067094807336698
+    ],
+    "horizon_bounds": [
+      0.20073700878730968,
+      0.45421286884042866
+    ],
+    "mean_steps_finished": 14.660383870534773,
+    "mean_steps_interrupted": 48.45389663952946,
+    "graded_success_of_interrupted": 0.02571459312125668
+  },
+  "by_model": {
+    "Llama-405B": {
+      "runs": 1191,
+      "issues": 100,
+      "interrupted": 0.5482787573467673,
+      "unresolved": 0.5155331654072208,
+      "harness": 0.2586062132661629,
+      "drop": 0.5,
+      "aalen_johansen": [
+        0.31477610820886326,
+        0.24509246901440873,
+        0.39393332659675934
+      ],
+      "identified_until_step": 202,
+      "worst_case_bounds": [
+        0.2586062132661629,
+        0.7741393786733837
+      ],
+      "horizon_bounds": [
+        0.31477610820886326,
+        0.7684275220711133
+      ],
+      "mean_steps_finished": 12.78624535315985,
+      "mean_steps_interrupted": 54.709035222052066,
+      "graded_success_of_interrupted": 0.05972434915773354
+    },
+    "Llama-70B": {
+      "runs": 74792,
+      "issues": 3591,
+      "interrupted": 0.3358380575462616,
+      "unresolved": 0.32835062573537277,
+      "harness": 0.16668895068991335,
+      "drop": 0.23970286266457302,
+      "aalen_johansen": [
+        0.19312284190376233,
+        0.17910711602922544,
+        0.20795749734820831
+      ],
+      "identified_until_step": 373,
+      "worst_case_bounds": [
+        0.16668895068991335,
+        0.4950395764252861
+      ],
+      "horizon_bounds": [
+        0.19312284190376233,
+        0.4398329297328005
+      ],
+      "mean_steps_finished": 14.713089342513186,
+      "mean_steps_interrupted": 47.8615335615893,
+      "graded_success_of_interrupted": 0.022294768691774824
+    },
+    "Llama-8B": {
+      "runs": 4053,
+      "issues": 528,
+      "interrupted": 0.5210954848260547,
+      "unresolved": 0.4919812484579324,
+      "harness": 0.15149272144090797,
+      "drop": 0.25553838227717673,
+      "aalen_johansen": [
+        0.2866510513756163,
+        0.20190486662465448,
+        0.38960354792882623
+      ],
+      "identified_until_step": 257,
+      "worst_case_bounds": [
+        0.15149272144090797,
+        0.6434739698988403
+      ],
+      "horizon_bounds": [
+        0.2866510513756163,
+        0.6213585170928524
+      ],
+      "mean_steps_finished": 13.831014940752189,
+      "mean_steps_interrupted": 53.56486742424242,
+      "graded_success_of_interrupted": 0.05587121212121212
+    }
+  },
+  "issue_difficulty": {
+    "finished_success_weighted_by_finished_runs": 0.2429773934385366,
+    "finished_success_weighted_by_interrupted_runs": 0.10198041265034678,
+    "interrupted_runs_with_a_finished_run_on_the_issue": 0.9713445468565075,
+    "issue_matched_rate": 0.19283869129169365
+  },
+  "comparisons": [
+    {
+      "a": "Llama-70B",
+      "b": "Llama-405B",
+      "issues": 100,
+      "boots": 4000,
+      "runs Llama-70B": 4006,
+      "interrupted Llama-70B": 0.31477783325012476,
+      "runs Llama-405B": 1191,
+      "interrupted Llama-405B": 0.5482787573467673,
+      "harness_a": {
+        "estimate": 0.3507227721490235,
+        "ci95": [
+          0.2805517493798956,
+          0.42477267565200105
+        ]
+      },
+      "harness_b": {
+        "estimate": 0.24322252747252748,
+        "ci95": [
+          0.18274377289377286,
+          0.305274358974359
+        ]
+      },
+      "drop_a": {
+        "estimate": 0.485108987279014,
+        "ci95": [
+          0.4045206735853253,
+          0.5645139063387041
+        ]
+      },
+      "drop_b": {
+        "estimate": 0.4900555316192107,
+        "ci95": [
+          0.39488341755897116,
+          0.5785589170876595
+        ]
+      },
+      "harness_diff": {
+        "estimate": 0.10750024467649599,
+        "ci95": [
+          0.07887553253362524,
+          0.1384087865045799
+        ]
+      },
+      "drop_diff": {
+        "estimate": -0.004946544340196701,
+        "ci95": [
+          -0.04860412396164371,
+          0.04018348205157906
+        ]
+      },
+      "worst_case_diff_low": {
+        "estimate": -0.4249527467764955,
+        "ci95": [
+          -0.4913868140283451,
+          -0.3565192643554654
+        ]
+      },
+      "worst_case_diff_high": {
+        "estimate": 0.3979295239369829,
+        "ci95": [
+          0.35134532355931547,
+          0.44575969705674523
+        ]
+      },
+      "share_of_bootstrap_samples_where_the_two_conventions_disagree": 0.57625
+    },
+    {
+      "a": "Llama-70B",
+      "b": "Llama-8B",
+      "issues": 528,
+      "boots": 4000,
+      "runs Llama-70B": 10167,
+      "interrupted Llama-70B": 0.24845087046326353,
+      "runs Llama-8B": 4053,
+      "interrupted Llama-8B": 0.5210954848260547,
+      "harness_a": {
+        "estimate": 0.111338819868034,
+        "ci95": [
+          0.09041951417308464,
+          0.13344878585496564
+        ]
+      },
+      "harness_b": {
+        "estimate": 0.07430481467209975,
+        "ci95": [
+          0.05759555173655919,
+          0.09258335386290152
+        ]
+      },
+      "drop_a": {
+        "estimate": 0.14751741498125243,
+        "ci95": [
+          0.12068814648851839,
+          0.17523765903284363
+        ]
+      },
+      "drop_b": {
+        "estimate": 0.12934329765276026,
+        "ci95": [
+          0.1009241783294696,
+          0.16011748105346463
+        ]
+      },
+      "harness_diff": {
+        "estimate": 0.03703400519593425,
+        "ci95": [
+          0.02480388136512142,
+          0.04988965388273296
+        ]
+      },
+      "drop_diff": {
+        "estimate": 0.018174117328492168,
+        "ci95": [
+          -0.0008322053589400961,
+          0.03705959864354986
+        ]
+      },
+      "worst_case_diff_low": {
+        "estimate": -0.47762443683335426,
+        "ci95": [
+          -0.5072096314144469,
+          -0.4473388499248276
+        ]
+      },
+      "worst_case_diff_high": {
+        "estimate": 0.31452046159967323,
+        "ci95": [
+          0.2950813279948889,
+          0.3341500820854859
+        ]
+      },
+      "share_of_bootstrap_samples_where_the_two_conventions_disagree": 0.029
+    }
+  ]
+}

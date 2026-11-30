@@ -1,0 +1,80 @@
+{
+  "alpha": 0.05,
+  "enumeration": {
+    "designs": 540,
+    "worst_noncoverage": 0.04796189733134351
+  },
+  "simulation": {
+    "exact": {
+      "designs": 342,
+      "worst_fails": 0.022,
+      "share_of_designs_over_7pct": 0.0
+    },
+    "melded": {
+      "designs": 342,
+      "worst_fails": 0.0555,
+      "share_of_designs_over_7pct": 0.0
+    },
+    "wald": {
+      "designs": 342,
+      "worst_fails": 0.531,
+      "share_of_designs_over_7pct": 0.1871345029239766
+    }
+  },
+  "simulation_rare_rho_le_2pct": {
+    "exact": 0.0,
+    "melded": 0.0505,
+    "wald": 0.531
+  },
+  "clusters": {
+    "fixed suite | Wald (cluster-robust)": {
+      "worst_fails": 0.099,
+      "mean_fails": 0.031041666666666672
+    },
+    "fixed suite | Wald (independent)": {
+      "worst_fails": 0.111,
+      "mean_fails": 0.04756250000000001
+    },
+    "fixed suite | betting (task level)": {
+      "worst_fails": 0.0,
+      "mean_fails": 0.0
+    },
+    "fixed suite | exact": {
+      "worst_fails": 0.004,
+      "mean_fails": 0.000625
+    },
+    "fixed suite | melded": {
+      "worst_fails": 0.056,
+      "mean_fails": 0.01922916666666667
+    },
+    "fixed suite | melded + design effect": {
+      "worst_fails": 0.05,
+      "mean_fails": 0.011145833333333332
+    },
+    "population of tasks | Wald (cluster-robust)": {
+      "worst_fails": 0.147,
+      "mean_fails": 0.05933333333333333
+    },
+    "population of tasks | Wald (independent)": {
+      "worst_fails": 0.232,
+      "mean_fails": 0.09347916666666667
+    },
+    "population of tasks | betting (task level)": {
+      "worst_fails": 0.0,
+      "mean_fails": 0.0
+    },
+    "population of tasks | exact": {
+      "worst_fails": 0.031,
+      "mean_fails": 0.005750000000000001
+    },
+    "population of tasks | melded": {
+      "worst_fails": 0.146,
+      "mean_fails": 0.05431249999999999
+    },
+    "population of tasks | melded + design effect": {
+      "worst_fails": 0.083,
+      "mean_fails": 0.030895833333333334
+    }
+  },
+  "seconds": 5090
+}

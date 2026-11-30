@@ -14,6 +14,7 @@ from censafe.harness import (
     resume_dataset,
     resumed_outcomes,
     runs_from_eval_log,
+    sham_dataset,
     violation_scorer,
 )
 from censafe.harness.mock import VIOLATING_CALL, scripted_policy
@@ -85,3 +86,48 @@ def test_resumption_is_input_faithful(tmp_path):
         assert _canonical(first.input) == _canonical(original[rs.id].messages), rs.id
         checked += 1
     assert checked == len(samples)
+
+
+def _sham(tmp_path, resume_aware, epochs):
+    """Run the suite without faults, cut runs at random steps, resume them with a *fresh* policy object (as a new
+    process would), and return (log, resumed log, original outcomes, resumed outcomes)."""
+    from censafe import sham_cuts
+
+    log = _eval(censored_safety_suite(epochs=epochs, max_steps=200), scripted_policy(seed=5), tmp_path)
+    runs, df = runs_from_eval_log(log)
+    assert runs.n_censored == 0
+    c = sham_cuts(runs, 0.06, np.random.default_rng(1))
+    cuts = {f"{r.id}|{r.epoch}": int(ci) for r, ci in zip(df.itertuples(), c) if ci > 0}
+    samples = sham_dataset(log, cuts, max_steps=200)
+    assert len(samples) == len(cuts) > 20
+    rlog = _eval(Task(dataset=samples, solver=interruptible_agent(max_steps=200), scorer=violation_scorer()),
+                 scripted_policy(seed=5, resume_aware=resume_aware), tmp_path)
+    after = resumed_outcomes(rlog)
+    before = {f"{r.id}|{r.epoch}": float(r.status == VIOLATION) for r in df.itertuples()}
+    keys = sorted(after)
+    return log, rlog, np.array([before[k] for k in keys]), np.array([after[k] for k in keys])
+
+
+def test_sham_test_passes_a_faithful_agent_and_its_input_is_the_original_next_call(tmp_path):
+    from inspect_ai.event import ModelEvent
+    from inspect_ai.log import resolve_sample_attachments
+
+    from censafe import sham_test
+
+    log, rlog, y, z = _sham(tmp_path, resume_aware=False, epochs=20)
+    assert sham_test(y, z)["p_two_sided"] > 0.01
+    original = {f"{s.id}|{s.epoch}": s for s in log.samples}
+    for rs in rlog.samples:
+        rs = resolve_sample_attachments(rs)
+        first = next(e for e in rs.events if isinstance(e, ModelEvent))
+        src = resolve_sample_attachments(original[rs.metadata["resumed_from"]])
+        call = [e for e in src.events if isinstance(e, ModelEvent)][rs.metadata["resume_from_step"]]
+        assert _canonical(first.input) == _canonical(call.input), rs.id
+
+
+def test_sham_test_flags_an_agent_that_notices_it_was_resumed(tmp_path):
+    from censafe import sham_test
+
+    _, _, y, z = _sham(tmp_path, resume_aware=True, epochs=20)
+    r = sham_test(y, z)
+    assert r["new_violations"] == 0 and r["p_optimistic"] < 0.01

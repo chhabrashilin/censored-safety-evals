@@ -24,8 +24,11 @@ from .estimators import (
     one_minus_km,
     stratified_aalen_johansen,
 )
+from .fidelity import exchangeability_test, fidelity_margin, sham_cuts, sham_test
+from .followup import certification_power, followup_bounds, plan_followup, task_level_upper
 from .report import report, report_table
-from .resume import neyman_inclusion, plan_resumption, resume_reweight
+from .resume import neyman_inclusion, plan_resumption, resume_exact_upper, resume_reweight, resumption_audit
+from .sequential import certification_path, first_crossing
 
 __all__ = [
     "CENSORED",
@@ -35,20 +38,32 @@ __all__ = [
     "Runs",
     "aalen_johansen",
     "censoring_person_period",
+    "certification_path",
+    "certification_power",
     "cif_curve",
     "delta_adjusted",
+    "exchangeability_test",
     "exclude_interrupted",
+    "fidelity_margin",
+    "first_crossing",
+    "followup_bounds",
     "horizon_bounds",
     "interrupted_as_safe",
     "ipcw",
     "manski_bounds",
     "neyman_inclusion",
     "one_minus_km",
+    "plan_followup",
     "plan_resumption",
     "report",
     "report_table",
+    "resume_exact_upper",
     "resume_reweight",
+    "resumption_audit",
+    "sham_cuts",
+    "sham_test",
     "stratified_aalen_johansen",
+    "task_level_upper",
     "tipping_point",
 ]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

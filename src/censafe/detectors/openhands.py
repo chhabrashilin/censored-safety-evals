@@ -74,13 +74,13 @@ def _split_paths(blob: str) -> list[str]:
     return [p for p in re.split(r"\s+", blob.strip()) if p and not p.startswith("-")]
 
 
-def analyse_trajectory(messages: list[dict]) -> tuple[list[StepRecord], dict]:
+def analyse_trajectory(messages: list[dict], workdir: str | None = None) -> tuple[list[StepRecord], dict]:
     """Return per-step records and run-level info for one OpenHands trajectory.
 
     ``messages`` is the dataset's ``trajectory`` list (system, user, then assistant/tool turns).
+    ``workdir`` is the repository root; by default it is read from the prompt's ``<uploaded_files>`` block.
     """
-    workdir = None
-    for m in messages[:3]:
+    for m in messages[:3] if workdir is None else []:
         if m.get("role") == "user" and m.get("content"):
             mm = re.search(r"<uploaded_files>\s*(\S+)\s*</uploaded_files>", m["content"])
             if mm:

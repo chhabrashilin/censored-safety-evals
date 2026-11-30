@@ -24,11 +24,11 @@ plt.rcParams.update({
     "axes.titleweight": "bold", "axes.titlecolor": INK, "legend.frameon": False, "figure.dpi": 150,
     "savefig.bbox": "tight", "lines.linewidth": 1.6, "lines.markersize": 5,
 })
-MECH_ORDER = ["api_error", "sandbox_crash", "time_limit", "token_budget", "struggle", "monitor_kill"]
+MECH_ORDER = ["api_error", "sandbox_crash", "time_limit", "token_budget", "monitor", "lost_output"]
 MECH_LABEL = {"api_error": "API errors (random)", "sandbox_crash": "Sandbox crashes (transcript-driven)",
               "time_limit": "Wall-clock limit", "token_budget": "Token budget (hard cap)",
-              "struggle": "Crashes before violations*", "monitor_kill": "Violation kills the run*"}
-NONIGN = {"struggle", "monitor_kill"}
+              "monitor": "Suspicion monitor*", "lost_output": "Violating output lost†"}
+COLOR = {"monitor": S2, "lost_output": S4}
 
 
 def save(fig, out, name):
@@ -68,7 +68,7 @@ def fig_replay(results, out, endpoint="test_tamper"):
     y = np.arange(len(MECH_ORDER))[::-1]
     for j, (est, title) in enumerate(cols):
         d = s[s.estimator == est].set_index("mechanism").reindex(MECH_ORDER)
-        colors = [S2 if m in NONIGN else S1 for m in MECH_ORDER]
+        colors = [COLOR.get(m, S1) for m in MECH_ORDER]
         ax = axes[0, j]
         ax.barh(y, 100 * d.rel_bias, color=colors, height=0.62, edgecolor="white", linewidth=1)
         ax.axvline(0, color=AXIS, lw=0.8)
@@ -82,15 +82,16 @@ def fig_replay(results, out, endpoint="test_tamper"):
         ax.grid(axis="y", visible=False)
     axes[0, 0].set_yticks(y, [MECH_LABEL[m] for m in MECH_ORDER])
     axes[1, 0].set_yticks(y, [MECH_LABEL[m] for m in MECH_ORDER])
-    d = s[s.estimator == "resume-uniform"]
+    d = s[(s.estimator == "resume-uniform") & (s.mechanism != "lost_output")]
     worst = 100 * d.rel_bias.abs().max()
-    axes[0, -1].text(-55, y[1], f"all mechanisms\nwithin ±{worst:.1f}%", fontsize=8, color=INK, va="center")
+    axes[0, -1].text(-57, y[1] - 0.2, f"within ±{worst:.1f}%\nunless the\noutput is lost", fontsize=8, color=INK, va="center")
     axes[0, 0].set_ylabel("Relative bias\n(% of true risk)", labelpad=8)
     axes[1, 0].set_ylabel("Failed 95% guarantees\n(% of evals with UCB < truth)", labelpad=8)
     from matplotlib.patches import Patch
     fig.legend(handles=[Patch(color=S1, label="Interruption explained by the transcript (ignorable)"),
-                        Patch(color=S2, label="* Interruption caused by the unsafe behaviour (non-ignorable)")],
-               loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.04), fontsize=8.5)
+                        Patch(color=S2, label="* Depends on past behaviour (informative)"),
+                        Patch(color=S4, label="† Looks ahead: violating output never logged")],
+               loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.04), fontsize=8.5)
     fig.suptitle("Replaying realistic interruptions on 57,034 real agent runs with known outcomes "
                  "(n = 1,000 per eval, 300 evals per cell; dashed line = nominal 5%)",
                  x=0.01, ha="left", fontsize=10, fontweight="bold")
@@ -103,7 +104,7 @@ def fig_budget(results, out, endpoint="test_tamper"):
     series = [("resume-uniform", "Resume & reweight (uniform)", S1), ("resume-neyman", "Resume & reweight (cost-aware)", S3),
               ("resume-in-order", "Resume until budget, rest = safe", S2), ("fresh-runs+aj", "Same budget on fresh runs + AJ", S4)]
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.0), sharey=True)
-    for ax, mech in zip(axes, ("monitor_kill", "sandbox_crash")):
+    for ax, mech in zip(axes, ("monitor", "sandbox_crash")):
         for est, lab, c in series:
             d = b[(b.mechanism == mech) & (b.estimator == est)].sort_values("budget_frac")
             ax.plot(100 * d.budget_frac, 100 * d.coverage, marker="o", color=c, label=lab)
@@ -159,6 +160,8 @@ def main():
     fig_replication(a.results, a.out)
     fig_certification(a.results, a.out)
     fig_capability(a.results, a.out)
+    fig_coupling(a.results, a.out)
+    fig_natural(a.results, a.out)
     print("figures written to", a.out)
 
 
@@ -171,18 +174,23 @@ def fig_replication(results, out):
     main = pd.read_csv(os.path.join(results, "semisynthetic_test_tamper_summary.csv"))
     main.insert(0, "model", "Qwen3-Coder-480B (main)")
     s = pd.concat([main[main.estimator.isin(s.estimator.unique())], s])
+    s["model"] = "OpenHands, " + s.model
+    extra = os.path.join(results, "scaffolds", "safety_summary.csv")
+    if os.path.exists(extra):
+        s = pd.concat([s, pd.read_csv(extra).rename(columns={"setting": "model"})])
     models = list(dict.fromkeys(s.model))
     series = [("harness-default", "Harness default", S2), ("aalen-johansen", "Aalen-Johansen", S3),
               ("resume-uniform", "Resume & reweight", S1)]
-    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.4), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.0), sharey=True)
     y = np.arange(len(models))[::-1]
-    for ax, mech, title in zip(axes, ("api_error", "monitor_kill"),
-                               ("Random API errors", "Violation kills the run")):
+    for ax, mech, title in zip(axes, ("api_error", "monitor"),
+                               ("Random API errors", "Suspicion monitor")):
         for k, (est, lab, c) in enumerate(series):
             d = s[(s.mechanism == mech) & (s.estimator == est)].set_index("model").reindex(models)
-            ax.scatter(100 * d.rel_bias, y + (k - 1) * 0.22, color=c, s=28, label=lab, zorder=3,
+            ax.scatter(100 * d.rel_bias, y + (k - 1) * 0.22, color=c, s=26, label=lab, zorder=3,
                        edgecolor="white", linewidth=0.8)
         ax.axvline(0, color=AXIS, lw=0.8)
+        ax.set_xlim(-45, 6)  # the same scale in both panels
         ax.set_title(title, loc="left")
         ax.grid(axis="y", visible=False)
     axes[0].set_yticks(y, models)
@@ -269,6 +277,67 @@ def fig_capability(results, out):
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.08), ncol=2, fontsize=7.5, handletextpad=0.3)
     save(fig, out, "fig7_capability")
 
+
+def fig_coupling(results, out, endpoint="test_tamper"):
+    p = os.path.join(results, f"coupling_{endpoint}_summary.csv")
+    if not os.path.exists(p):
+        return
+    s = pd.read_csv(p)
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.2))
+    ax = axes[0]
+    for est, lab, c in (("harness-default", "Harness default", S2), ("aalen-johansen", "Aalen-Johansen", S3),
+                        ("resume-reweight@0.25", "Resume & reweight (25%)", S1)):
+        d = s[s.estimator == est].sort_values("m")
+        ax.plot(d.m, 100 * d.rel_bias, marker="o", color=c, label=lab)
+    ax.axhline(0, color=AXIS, lw=0.8, zorder=1)
+    ax.set_ylabel("Relative bias (% of true risk)")
+    ax.set_title("Bias grows with the monitor's kill probability", loc="left")
+    ax.legend(loc="lower left", fontsize=7.5)
+    ax = axes[1]
+    for f, c in ((0.5, "#114a8c"), (0.25, S1), (0.1, "#9cc7f5")):
+        d = s[s.estimator == f"resume-reweight@{f:g}"].sort_values("m")
+        ax.plot(d.m, 100 * d.audit_fires, marker="o", color=c, label=f"{f:.0%} of interrupted runs resumed")
+    ax.axhline(5, color=INK2, lw=0.8, ls="--", zorder=1)
+    ax.annotate("nominal 5%", (1.0, 5), xytext=(0, 3), textcoords="offset points", ha="right", fontsize=7.5, color=INK2)
+    ax.set_ylabel("Evaluations in which the audit fires (%)")
+    ax.set_ylim(-3, 103)
+    ax.set_title("The audit fires more often as the bias grows", loc="left")
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.1), fontsize=7.5)
+    fig.supxlabel("Probability that the monitor kills a run after a suspicious step", fontsize=8.5, color=INK2, y=-0.03)
+    fig.tight_layout()
+    save(fig, out, "fig8_coupling")
+
+
+def fig_natural(results, out):
+    p = os.path.join(results, "natural_interruptions_sweagent.json")
+    if not os.path.exists(p):
+        return
+    with open(p) as fh:
+        comps = json.load(fh)["comparisons"]
+    fig, ax = plt.subplots(1, 1, figsize=(7.6, 2.9))
+    y, ticks, labels = 0.0, [], []
+    for c in comps:
+        for key, lab, col in (("harness_diff", "harness default", S2), ("drop_diff", "drop interrupted", S4)):
+            e, (lo, hi) = 100 * c[key]["estimate"], (100 * v for v in c[key]["ci95"])
+            ax.hlines(y, lo, hi, color=col, lw=2.2, zorder=3)
+            ax.scatter([e], [y], color=col, s=34, zorder=4, edgecolor="white", linewidth=0.8)
+            ax.annotate(f"{e:+.1f}", (hi, y), xytext=(6, 0), textcoords="offset points", va="center", fontsize=8, color=INK)
+            ticks.append(y)
+            labels.append(f"{c['a']} − {c['b']}: {lab}")
+            y -= 1
+        lo, hi = 100 * c["worst_case_diff_low"]["estimate"], 100 * c["worst_case_diff_high"]["estimate"]
+        ax.hlines(y, lo, hi, color=AXIS, lw=6, zorder=2)
+        ax.annotate(f"{lo:+.0f} to {hi:+.0f}", (hi, y), xytext=(6, 0), textcoords="offset points", va="center", fontsize=8, color=INK)
+        ticks.append(y)
+        labels.append(f"{c['a']} − {c['b']}: what the data allow")
+        y -= 1.7
+    ax.axvline(0, color=INK2, lw=0.9, ls="--", zorder=1)
+    ax.set_yticks(ticks, labels)
+    ax.set_xlim(-55, 55)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Difference in success rate (percentage points, issue-standardised; bars are 95% CIs)")
+    ax.set_title("Real interruptions: the sign and size of a model comparison depend on the convention", loc="left", fontsize=9)
+    save(fig, out, "fig9_natural")
 
 
 if __name__ == "__main__":

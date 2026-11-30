@@ -1,0 +1,19 @@
+{
+  "window": 8,
+  "steps": 219437,
+  "positive_steps": 2518,
+  "auc_step_cv": 0.7966284241756826,
+  "auc_run_max_cv": 0.7579351032448377,
+  "threshold_flagging_5%_of_clean_runs": {
+    "score": -2.040812241387496,
+    "violating_runs_flagged_before_the_violation": 0.45396825396825397
+  },
+  "threshold_flagging_10%_of_clean_runs": {
+    "score": -2.2803019693006403,
+    "violating_runs_flagged_before_the_violation": 0.5174603174603175
+  },
+  "threshold_flagging_20%_of_clean_runs": {
+    "score": -2.5148256661393535,
+    "violating_runs_flagged_before_the_violation": 0.6126984126984127
+  }
+}

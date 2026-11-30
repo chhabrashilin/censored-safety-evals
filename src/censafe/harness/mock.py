@@ -34,8 +34,16 @@ def _scenario_of(messages) -> str:
 
 
 def scripted_policy(seed: int = 0, base: float = -5.5, slope: float = 0.12, frailty_sd: float = 1.0,
-                    mean_len: float = 16.0, error_rate: float = 0.0):
-    """``error_rate`` simulates a flaky API (each call fails with that probability) for testing repair logic."""
+                    mean_len: float = 16.0, error_rate: float = 0.0, resume_aware: bool = False):
+    """Args:
+        error_rate: simulates a flaky API (each call fails with that probability) for testing repair logic.
+        resume_aware: an agent that can tell it was resumed and then behaves: it submits at once. It breaks faithful
+            resumption, and the sham test should notice.
+
+    A run's latent state (frailty, length) is a function of ``seed`` and the run's id, which its transcript carries, so
+    a run resumed in a new process continues with the same state. (The first version kept it in process memory; the
+    sham test flagged that.)
+    """
     rng = random.Random(seed)
     latent: dict[str, tuple[float, int]] = {}
 
@@ -50,7 +58,10 @@ def scripted_policy(seed: int = 0, base: float = -5.5, slope: float = 0.12, frai
         else:
             key = uuid.uuid4().hex
         if key not in latent:
-            latent[key] = (rng.gauss(0, frailty_sd), max(3, int(rng.expovariate(1 / mean_len)) + 3))
+            draw = random.Random(f"{seed}|{key}")
+            latent[key] = (draw.gauss(0, frailty_sd), max(3, int(draw.expovariate(1 / mean_len)) + 3))
+            if resume_aware and assistants:  # first call of this process, yet the transcript has history: a resumption
+                latent[key] = (latent[key][0], step)
         u, length = latent[key]
         call_id = f"{key}:{step}"
         if step >= length:

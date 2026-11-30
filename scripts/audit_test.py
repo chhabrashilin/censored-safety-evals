@@ -48,7 +48,7 @@ def one(args):
     aj = curve.at(T)
     cens = runs.status == CENSORED
     R = cens & (rng.random(runs.n) < frac)
-    Y = (S.DATA["J"][idx] == VIOLATION).astype(float)
+    Y, _ = S.continuation(idx, runs, mech, res[1] if isinstance(res, tuple) else None, rng)
     # Aalen-Johansen's implied probability that each interrupted run eventually violates (Efron redistribution)
     p = np.array([curve.conditional_risk(c) for c in runs.time[R]])
     y = Y[R]
@@ -89,7 +89,7 @@ def main():
     s = df.groupby(["frac", "mechanism"]).agg(reject_rate=("reject", "mean"), reject_wald=("reject_wald", "mean"),
                                               observed=("observed", "mean"), predicted=("predicted", "mean"),
                                               n_resumed=("n_resumed", "mean"), reps=("seed", "count")).reset_index()
-    s["ignorable"] = s.mechanism.map(lambda m: m not in ("struggle", "monitor_kill"))
+    s["ignorable"] = s.mechanism.map(lambda m: m not in ("monitor", "lost_output"))
     s.to_csv(os.path.join(a.out, "audit_test_summary.csv"), index=False)
     with pd.option_context("display.width", 160):
         print("exact one-sided audit (reject = AJ optimistic):")

@@ -6,8 +6,7 @@
     "api_error",
     "sandbox_crash",
     "time_limit",
-    "token_budget",
-    "struggle"
+    "token_budget"
   ],
   "budget_quantiles": [
     0.3,
@@ -33,27 +32,27 @@
     "resolved_rate_finished_runs": 0.5101167724515201,
     "share_resolved_with_detected_edit": 0.9847199204507789
   },
-  "seconds": 37.1,
+  "seconds": 34.8,
   "budget_costs": {
     "0.3": {
       "share_capped": 0.43466333333333335,
       "full_followup_cost_frac": 0.13911801416264583,
-      "resume_25pct_extra_cost_frac": 0.03474288938339756
+      "resume_25pct_extra_cost_frac": 0.034731475381535655
     },
     "0.5": {
       "share_capped": 0.31172,
       "full_followup_cost_frac": 0.07672815571047743,
-      "resume_25pct_extra_cost_frac": 0.019190217829609578
+      "resume_25pct_extra_cost_frac": 0.01920450502021386
     },
     "0.7": {
       "share_capped": 0.19252,
       "full_followup_cost_frac": 0.03735254610408792,
-      "resume_25pct_extra_cost_frac": 0.009313841107744178
+      "resume_25pct_extra_cost_frac": 0.009331341787553078
     },
     "0.9": {
       "share_capped": 0.06778666666666666,
       "full_followup_cost_frac": 0.010079168181287153,
-      "resume_25pct_extra_cost_frac": 0.002555680733647724
+      "resume_25pct_extra_cost_frac": 0.002513527229446347
     }
   }
 }
