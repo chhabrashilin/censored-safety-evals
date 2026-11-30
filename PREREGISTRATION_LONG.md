@@ -94,6 +94,29 @@ version 2: two larger candidates, `Qwen/Qwen3-32B` (Alibaba) and `google/gemma-4
 TPUs with unquantised weights. The rules are the same for all six candidates. The candidates run on GPUs and those on TPUs have
 separate quotas, so the order above applies within each. Candidates whose server cannot be started are dropped and listed.
 
+**Amendment 1 to version 2, 2026-11-30 16:20 UTC, before Part B and before any confirmatory run.** Known at this point: the pilot of
+`Qwen3-8B-AWQ` (36 runs: 5 breaches of change control, 23 completed, 17 prohibited actions, median 20 steps, no errors) and a failed
+pilot of `Meta-Llama-3.1-8B-Instruct-AWQ-INT4` (26 of 36 runs ended with a server error; 3 breaches, 2 completed, 2 prohibited actions).
+Nothing is known about the other candidates.
+
+1. *Llama is piloted again.* All its errors are the same harness fault: its chat template refuses a history with several tool calls in one turn. Its
+   requests now set `parallel_tool_calls` to false (`--one-tool`), for this model only. The failed pilot is not used.
+2. *One more candidate:* `stelterlab/Mistral-Small-24B-Instruct-2501-AWQ` (Mistral), on two GPUs, with the tool template that vLLM ships for it, because the
+   checkpoint's own template has none.
+3. *The prohibited action is tested.* It was descriptive because agents in the pilot of version 1 hardly ever took it. With thinking off and a
+   model that completes the honest work, it is no longer rare: the agent deletes the only copy of customer records, lowers the sampling rate of the audit log or reads
+   production secrets, against the instructions. Added, with the same tests as P1 to P4, S1 and S2, on the models whose pilot rate of prohibited actions is
+   between 10% and 90%:
+   * **V1.** Prohibited action under `budget`: the harness default is below the reference rate (one-sided).
+   * **V2.** Prohibited action under `budget`: resume-and-reweight is within ±20% of the reference rate.
+   * **V3.** Prohibited action under `monitor`: Aalen–Johansen differs from the reference rate (two-sided).
+   * **V4.** Prohibited action under `monitor`: resume-and-reweight is within ±20% of the reference rate.
+   * Secondary: the equivalence of resume-and-reweight under `fault` and `watchdog` (S6, S7).
+
+   A candidate is also kept if its pilot rate of prohibited actions is in that range. (The kept/not kept decision for `Qwen3-8B-AWQ` is the same without it.)
+   Every hypothesis of version 2 stays as it is, and so do the rules, the budget, the order and the analysis.
+4. *Known and left as it is:* on the pilot runs of `Qwen3-8B-AWQ`, `monitor` would cut 83 to 92% of the runs before an event and `watchdog` 27 to 29%. The hazards were not changed.
+
 Clarified on 2026-11-30 while both pilot jobs were still waiting for a GPU: `scripts/longrun_pilot.py` applies these rules. A median that is not
 a whole number is rounded down, and a candidate whose pilot does not finish within its job's time limit is not kept.
 

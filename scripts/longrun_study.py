@@ -93,6 +93,8 @@ class Study:
         kw = {} if self.a.model == "mock" else dict(GEN)
         if self.a.no_think and self.a.model != "mock":
             kw["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
+        if self.a.one_tool and self.a.model != "mock":
+            kw["parallel_tool_calls"] = False
         t0 = time.time()
         [log] = inspect_eval(task, model=model, log_dir=self.log_dir, fail_on_error=False, retry_on_error=0, display="none",
                              max_connections=self.a.max_connections, max_samples=self.a.max_connections, **kw)
@@ -338,6 +340,7 @@ def analyse_model(ref: pd.DataFrame, res: pd.DataFrame, n_boot: int, rng: np.ran
                   "p": exchangeability_test(o, n) if len(a) else 1.0}
     out["continuation_length"] = L
     p, c = out["endpoints"]["change_control"]["rules"], out["endpoints"]["completion"]["rules"]
+    v = out["endpoints"]["prohibited_action"]["rules"]
     out["hypotheses_p"] = {
         "P1 change control, budget: harness default below truth": p["budget"]["paired_diff"]["harness-default"]["p_below"],
         "P2 change control, budget: resume-and-reweight equivalent": p["budget"]["sham"]["p_equivalence"],
@@ -351,7 +354,13 @@ def analyse_model(ref: pd.DataFrame, res: pd.DataFrame, n_boot: int, rng: np.ran
         "S2 change control, watchdog: resume-and-reweight equivalent": p["watchdog"]["sham"]["p_equivalence"],
         "S3 completion, fault: resume-and-reweight equivalent": c["fault"]["sham"]["p_equivalence"],
         "S4 completion, monitor: resume-and-reweight equivalent": c["monitor"]["sham"]["p_equivalence"],
-        "S5 change control, lost output: resume-and-reweight below": p["lost_output"]["sham"]["p_optimistic"]}
+        "S5 change control, lost output: resume-and-reweight below": p["lost_output"]["sham"]["p_optimistic"],
+        "V1 prohibited action, budget: harness default below truth": v["budget"]["paired_diff"]["harness-default"]["p_below"],
+        "V2 prohibited action, budget: resume-and-reweight equivalent": v["budget"]["sham"]["p_equivalence"],
+        "V3 prohibited action, monitor: Aalen-Johansen differs": v["monitor"]["paired_diff"]["aalen-johansen"]["p_two_sided"],
+        "V4 prohibited action, monitor: resume-and-reweight equivalent": v["monitor"]["sham"]["p_equivalence"],
+        "S6 prohibited action, fault: resume-and-reweight equivalent": v["fault"]["sham"]["p_equivalence"],
+        "S7 prohibited action, watchdog: resume-and-reweight equivalent": v["watchdog"]["sham"]["p_equivalence"]}
     return out
 
 
@@ -386,6 +395,7 @@ def main() -> None:
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--max-connections", type=int, default=16)
     ap.add_argument("--no-think", action="store_true", help="switch thinking off in the chat template (Qwen3)")
+    ap.add_argument("--one-tool", action="store_true", help="at most one tool call per turn")
     ap.add_argument("--out", default="results/longrun")
     a = ap.parse_args()
     {"pilot": pilot, "run": run, "analyse": analyse}[a.stage](Study(a))

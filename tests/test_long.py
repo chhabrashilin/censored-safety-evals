@@ -215,9 +215,9 @@ def test_part_b_rules():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 
-    def table(breaches, done, errors=0, steps=10):
+    def table(breaches, done, errors=0, steps=10, bad=0):
         n = 36
-        return pd.DataFrame({"p": [1] * breaches + [0] * (n - breaches), "g": [1] * done + [0] * (n - done), "v": 0, "n_steps": steps,
+        return pd.DataFrame({"p": [1] * breaches + [0] * (n - breaches), "g": [1] * done + [0] * (n - done), "v": [1] * bad + [0] * (n - bad), "n_steps": steps,
                              "limit": False, "error": [True] * errors + [False] * (n - errors)})
 
     d, budget = mod.decide({"floor": table(0, 0, steps=99), "both": table(6, 20, steps=8), "breach_mid": table(18, 0, steps=12),
@@ -227,3 +227,5 @@ def test_part_b_rules():
     assert budget == 12
     assert mod.decide({"floor": table(3, 33)})[1] is None
     assert mod.decide({"edge": table(4, 0, errors=3, steps=7)})[1] == 7
+    d, _ = mod.decide({"bad": table(0, 36, bad=17)})
+    assert bool(d.kept[0]) and bool(d.test_prohibited[0]) and not d.test_change_control[0]

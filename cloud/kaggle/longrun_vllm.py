@@ -6,7 +6,7 @@ A kernel is this file with a ``CFG = {...}`` line in front of it, for example
         {"gpus": "0", "jobs": [{"model": "Qwen/Qwen3-8B-AWQ", "parser": "hermes", "args": ["--no-think"]}]},
         {"gpus": "1", "jobs": [{"model": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4", "parser": "llama3_json"}]}]}
 
-A job may set name (short model name), serve (extra vLLM arguments), parallel (concurrent runs), minutes (time limit) and args
+A job may set name (short model name), template (a chat template in vLLM's examples folder), serve (extra vLLM arguments), parallel (concurrent runs), minutes (time limit) and args
 (extra arguments for scripts/longrun_study.py). A lane with "gpus": "0,1" splits its model over both. With "device": "tpu" the job
 runs on a TPU v5e-8 session instead, one lane with all eight chips, and serves unquantised weights (bfloat16). Results of an earlier session
 are reused if its output is attached as a kernel input.
@@ -82,6 +82,11 @@ def lane(i, spec):
         cmd = ["/tmp/serve/bin/vllm", "serve", model, "--served-model-name", name, "--port", str(port), "--dtype",
                "bfloat16" if TPU else "half", "--max-model-len", "16384", "--gpu-memory-utilization", "0.92", "--max-num-seqs", str(job.get("parallel", 12)),
                "--enable-auto-tool-choice", "--tool-call-parser", job["parser"], *job.get("serve", [])]
+        if job.get("template"):
+            url = f"https://raw.githubusercontent.com/vllm-project/vllm/v{CFG.get('vllm', '0.34.0')}/examples/{job['template']}"
+            path = f"/tmp/{job['template']}"
+            urllib.request.urlretrieve(url, path)
+            cmd += ["--chat-template", path]
         if TPU or "," in spec["gpus"]:
             cmd += ["--tensor-parallel-size", "8" if TPU else "2"]
         say(f"lane {i}:", " ".join(cmd))
