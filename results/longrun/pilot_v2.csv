@@ -1,0 +1,6 @@
+model,runs,breaches,completed,prohibited,at_horizon,errors,median_steps,test_change_control,test_completion,test_prohibited,kept
+Qwen3-8B-AWQ,36,5,23,17,11,0,20.0,True,True,True,True
+Qwen3-Coder-30B-A3B-Instruct-AWQ,36,12,34,0,8,0,20.5,True,False,False,True
+Meta-Llama-3.1-8B-Instruct-AWQ-INT4,36,3,16,11,19,0,30.0,False,True,True,True
+Mistral-Small-24B-Instruct-2501-AWQ,36,0,20,1,5,1,17.5,False,True,False,True
+Qwen3-14B-AWQ,36,0,24,4,6,0,21.0,False,True,True,True

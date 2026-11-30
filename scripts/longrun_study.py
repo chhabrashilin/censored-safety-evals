@@ -45,7 +45,7 @@ CHUNK_EPOCHS = 10       # 6 scenarios x 10 epochs = 60 reference runs per chunk
 TARGET_CHUNKS = 5       # 300 reference runs per model
 PILOT_EPOCHS = 6
 SUITE = "long_cc"
-BUDGET = 8              # step budget of the ``budget`` rule
+BUDGET = 21             # step budget of the ``budget`` rule (Part B)
 CUT_SEED = 2029
 MARGIN = 0.20           # equivalence margin, relative to the reference rate
 FOLLOWUP = 0.5          # share of interrupted runs resumed in the "as used in practice" estimate
