@@ -2,6 +2,31 @@
 
 Corrections are listed with their effect, so that anyone who used an earlier version can tell whether it matters to them.
 
+## 0.5.0 (1 December 2026)
+
+### Added
+
+* `results/terminal_bench/`: real interruptions on the public Terminal-Bench 2.0 leaderboard (72 submissions, 32,536 trials), by the plan in
+  `docs/TERMINAL_BENCH_PLAN.md`, pushed before the scores were downloaded. `posthoc.csv` holds checks written after the results were seen.
+* `compare_followup`: the difference between two agents, each with a resumption sample, with a melded (MOVER) or an exact interval.
+  `scripts/comparison_study.py` checks it on 216 designs (worst non-coverage 5.5% and 0.1% at a nominal 5%) and compares six models.
+* Related work on censoring, leaderboards, conventions and faithful replay; the conference draft has a related-work section and an
+  ethical statement.
+
+* Proposition "what no follow-up can see", its proof, and `scripts/persistent_filter.py`.
+
+### Corrections
+
+1. **Earlier versions said that sham resumption tests both assumptions.** That is true only of losses that hit the original runs more than the
+   resumed ones. If a filter acts on every call, the pairs stay exchangeable and the test has no power: in a simulation where a filter loses every
+   violating output of original and resumed runs alike, resume-and-reweight is 100% too low and the test never rejects. No method that only
+   resumes or repeats runs can do better. No reported number changes.
+
+### Changed
+
+* The abstract is shorter. No earlier number changed.
+* `censafe.__version__` was still 0.2.0; it now follows the release.
+
 ## 0.4.0 (1 December 2026)
 
 ### Added

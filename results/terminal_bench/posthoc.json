@@ -1,0 +1,23 @@
+{
+  "rarest_tasks": {
+    "install-windows-3-11": 5,
+    "install-windows-3.11": 67,
+    "adaptive-rejection-sampler": 72
+  },
+  "errors_before_the_agent_started": 607,
+  "errors": 945,
+  "limit_passed": 0.16073080481036078,
+  "submissions_without_any_interruption": 2,
+  "submissions_with_more_than_5pct_errors": [
+    "0error-Ledger__Claude-Opus-4.7",
+    "Crux__Claude-Opus-4.6",
+    "IndusAGICodingAgent__MiniMax-M2.7",
+    "IndusAGICodingAgent__gpt-5.3-codex",
+    "grok-cli__grok-4.20-0309-reasoning",
+    "logos-ts__claude-opus-4.7"
+  ],
+  "other_versions": [
+    "0error-Ledger__Claude-Opus-4.7",
+    "Wecode__GPT-5.5"
+  ]
+}

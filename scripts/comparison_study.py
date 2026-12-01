@@ -27,10 +27,17 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import semisynthetic as ss  # noqa: E402
-from replication import MODELS  # noqa: E402
+import semisynthetic as ss
+from replication import MODELS
 
-from censafe import CENSORED, VIOLATION, aalen_johansen, compare_followup, exclude_interrupted, interrupted_as_safe  # noqa: E402
+from censafe import (
+    CENSORED,
+    VIOLATION,
+    aalen_johansen,
+    compare_followup,
+    exclude_interrupted,
+    interrupted_as_safe,
+)
 
 MECHS = ["api_error", "sandbox_crash", "time_limit", "token_budget", "monitor"]  # all non-anticipating
 ESTIMATORS = ["harness-default", "interrupted-as-safe", "exclude-interrupted", "aalen-johansen", "resume-uniform"]
@@ -123,8 +130,8 @@ def _cell(args):
             f = compare_followup(c[0], c[1], method=m)
             miss[m] += not f["lower"] <= ra - rb <= f["upper"]
             width[m] += f["upper"] - f["lower"]
-    for m in miss:
-        out[f"noncoverage_{m}"], out[f"width_{m}"] = miss[m] / sims, width[m] / sims
+    for m, missed in miss.items():
+        out[f"noncoverage_{m}"], out[f"width_{m}"] = missed / sims, width[m] / sims
     return out
 
 

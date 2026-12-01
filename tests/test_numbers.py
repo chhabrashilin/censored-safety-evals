@@ -143,6 +143,74 @@ def test_audit_size_claims_match_results(tex):
     assert f"{100 * ignorable.reject_plugin.max():.1f}" == "4.7" and f"{100 * ignorable.reject_rate.max():.1f}" == "4.0"
 
 
+def test_version_is_the_same_everywhere():
+    import censafe
+
+    assert f'version = "{censafe.__version__}"' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert f"version: {censafe.__version__}" in (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+
+
+def test_leaderboard_numbers_match_the_paper(tex):
+    s = json.loads((ROOT / "results" / "terminal_bench" / "summary.json").read_text())
+    assert (s["kept"]["submissions"], s["kept"]["trials"], s["submissions"]) == (72, 32536, 75)
+    q = s["O1_interruption_rates"]
+    assert [round(100 * q[k]["pooled"], 1) for k in ("interrupted", "limit", "error")] == [16.2, 13.3, 2.9]
+    assert [round(100 * q["interrupted"][k], 1) for k in ("min", "q1", "median", "q3")] == [0.0, 7.2, 12.4, 22.2]
+    assert round(100 * q["interrupted"]["max"]) == 52
+    a, close = s["O2_pairs"]["all"], s["O2_pairs"]["close"]
+    assert (a["pairs"], a["decisive_under_leaderboard"], a["not_identified"]["of_decisive"]) == (2556, 1954, 670)
+    assert [(a[k]["no_longer_decisive"], a[k]["decisively_reversed"]) for k in ("drop", "failed", "inspect")] == [(351, 6), (141, 27), (100, 12)]
+    assert (close["pairs"], close["decisive_under_leaderboard"], close["drop"]["all_pairs_point_estimate_changes_sign"], close["not_identified"]["of_all"]) == (437, 2, 169, 391)
+    o3 = s["O3_ranking"]
+    assert [round(o3[k]["kendall_tau_b"], 2) for k in ("failed", "drop", "inspect")] == [0.88, 0.77, 0.93]
+    assert [o3[k]["largest_rank_change"] for k in ("failed", "drop", "inspect")] == [37, 28, 33]
+    assert len({o3["top_leaderboard"]} | {o3[k]["top"] for k in ("failed", "drop", "inspect", "drop_tasks", "upper")}) == 1
+    d = s["O4_difficulty"]
+    assert [round(100 * d[k]["mean_task_difficulty"]) for k in ("limit", "finished")] == [44, 28]
+    assert a["not_identified_wide"]["of_decisive"] == 902 and s["O2_pairs"]["neighbours"]["not_identified"]["of_all"] == 65
+    assert (a["drop_tasks"]["no_longer_decisive"], a["drop_tasks"]["decisively_reversed"]) == (326, 3)
+    assert [a[k]["point_estimate_changes_sign"] for k in ("drop", "failed", "inspect")] == [79, 46, 40]
+    assert s["O2_pairs"]["neighbours"]["pairs"] == 71 and round(s["O5_rate_vs_score"]["spearman"], 2) == -0.47
+    assert round(100 * d["limit"]["mean_reward_recorded"]) == 16
+    post = pd.read_csv(ROOT / "results" / "terminal_bench" / "posthoc.csv")
+    assert (round(100 * post.share_not_identified.min()), round(100 * post.share_not_identified.max())) == (24, 34)
+    assert "670 of 1{,}954" in tex
+
+
+def test_persistent_filter_numbers_match_the_paper(tex):
+    t = pd.read_csv(ROOT / "results" / "persistent_filter.csv").set_index(["loss", "m"])
+    assert round(100 * t.truth.iloc[0]) == 26
+    assert [f"{100 * t.sham_rejects[('transient', m)]:.4g}" for m in (0.5, 1.0)] == ["67", "99.75"]
+    assert [round(100 * t.relative_bias_rr[("persistent", m)]) for m in (0.5, 1.0)] == [-37, -100]
+    assert [round(100 * t.sham_rejects[("persistent", m)]) for m in (0.5, 1.0)] == [4, 0]
+    assert ((t.relative_bias_safe <= 0) & (t.relative_bias_worst_case_upper >= 0)).all()  # the worst-case bounds hold
+    assert "67\\% of evaluations, and one that loses all of them in 99.8\\%" in tex
+
+
+def test_comparison_numbers_match_the_paper(tex):
+    d = ROOT / "results" / "comparison"
+    worst = {"test_tamper": {"harness-default": 83.5, "exclude-interrupted": 73.5, "aalen-johansen": 89.5, "resume-uniform": 97.0},
+             "resolved": {"harness-default": 11.5, "exclude-interrupted": 78.0, "aalen-johansen": 88.5, "resume-uniform": 94.5}}
+    shown = {"test_tamper": (6.5, 5.9, 40, 54), "resolved": (10.5, 10.5, 40, 55)}
+    for e, w in worst.items():
+        s = pd.read_csv(d / f"comparison_{e}.csv")
+        assert s.groupby("estimator").size().eq(75).all()
+        cov = s.groupby("estimator").coverage.min()
+        assert all(round(100 * cov[k], 1) == v for k, v in w.items())
+        g = s.groupby("estimator")[["wrong_sign", "decisive"]].mean()
+        got = (round(100 * g.wrong_sign["resume-uniform"], 1), round(100 * g.wrong_sign["harness-default"], 1),
+               round(100 * g.decisive["resume-uniform"]), round(100 * g.decisive["harness-default"]))
+        assert got == pytest.approx(shown[e], abs=0.051)
+        rr = s[s.estimator == "resume-uniform"]
+        assert rr.bias.abs().max() < 0.0095 and rr.decisive_wrong.max() <= 0.02 + 1e-9
+    s = pd.read_csv(d / "comparison_resolved.csv").set_index(["mechanism", "model_a", "model_b", "estimator"])
+    row = s.loc[("time_limit", "qwen38_flash_next", "deepseek_v4_flash_0731", "harness-default")]
+    assert round(100 * row.truth, 1) == 4.6 and round(100 * (row.truth + row.bias), 1) == -2.7 and round(100 * row.decisive_wrong, 1) == 15.5
+    assert (round(100 * row.interrupted_a), round(100 * row.interrupted_b)) == (32, 7)
+    sim = pd.read_csv(d / "difference_intervals.csv")
+    assert f"at most {100 * sim.noncoverage_melded.max():.1f}\\%" in tex and f"in at most {100 * sim.noncoverage_exact.max():.1f}\\%" in tex
+
+
 def test_longrun_numbers_match_the_paper(tex):
     import subprocess
     import sys

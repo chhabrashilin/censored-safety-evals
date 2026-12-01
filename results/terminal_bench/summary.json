@@ -1,0 +1,273 @@
+{
+  "records": 32803,
+  "unreadable": 0,
+  "submissions": 75,
+  "duplicates": 0,
+  "sources": {
+    "terminal-bench": 28793,
+    "terminal-bench/terminal-bench-2": 1780,
+    "terminal-bench-2.0": 890,
+    "terminal-bench-2": 450,
+    "terminal-bench/terminal-bench-2-1": 445,
+    "wecode-tb2-4-30-5": 445
+  },
+  "left_out": {
+    "Mux__Claude-Opus-4.5": {
+      "trials": 89,
+      "tasks_with_3_trials": 0
+    },
+    "Mux__GPT-5.2": {
+      "trials": 89,
+      "tasks_with_3_trials": 0
+    },
+    "OpenCode__Claude-Opus-4.5": {
+      "trials": 89,
+      "tasks_with_3_trials": 0
+    }
+  },
+  "kept": {
+    "submissions": 72,
+    "trials": 32536,
+    "tasks": 90
+  },
+  "exception_types": {
+    "none": 27163,
+    "AgentTimeoutError": 4324,
+    "RuntimeError": 484,
+    "NonZeroAgentExitCodeError": 236,
+    "AgentSetupTimeoutError": 116,
+    "VerifierTimeoutError": 90,
+    "EnvironmentStartTimeoutError": 34,
+    "DaytonaError": 33,
+    "BadRequestError": 10,
+    "RewardFileNotFoundError": 10,
+    "OSError": 8,
+    "NameError": 8,
+    "AttributeError": 4,
+    "DownloadVerifierDirError": 4,
+    "AddTestsDirError": 4,
+    "InternalServerError": 3,
+    "KeyError": 1,
+    "CommandExitException": 1,
+    "TimeoutException": 1,
+    "NotFoundError": 1,
+    "InfraBootstrapFailure": 1
+  },
+  "rewards_not_0_or_1": 0,
+  "O1_interruption_rates": {
+    "interrupted": {
+      "min": 0.0,
+      "q1": 0.07247191011235955,
+      "median": 0.12359550561797752,
+      "q3": 0.22191011235955055,
+      "max": 0.5213483146067416,
+      "pooled": 0.16194369313990656
+    },
+    "limit": {
+      "min": 0.0,
+      "q1": 0.06460674157303371,
+      "median": 0.10224719101123594,
+      "q3": 0.20224719101123595,
+      "max": 0.5191011235955056,
+      "pooled": 0.13289894270961397
+    },
+    "error": {
+      "min": 0.0,
+      "q1": 0.0,
+      "median": 0.0011235955056179776,
+      "q3": 0.017977528089887642,
+      "max": 0.4584269662921348,
+      "pooled": 0.029044750430292598
+    }
+  },
+  "O2_pairs": {
+    "all": {
+      "pairs": 2556,
+      "decisive_under_leaderboard": 1954,
+      "failed": {
+        "no_longer_decisive": 141,
+        "decisively_reversed": 27,
+        "point_estimate_changes_sign": 46,
+        "all_pairs_point_estimate_changes_sign": 148,
+        "newly_decisive": 118
+      },
+      "drop": {
+        "no_longer_decisive": 351,
+        "decisively_reversed": 6,
+        "point_estimate_changes_sign": 79,
+        "all_pairs_point_estimate_changes_sign": 285,
+        "newly_decisive": 177
+      },
+      "inspect": {
+        "no_longer_decisive": 100,
+        "decisively_reversed": 12,
+        "point_estimate_changes_sign": 40,
+        "all_pairs_point_estimate_changes_sign": 90,
+        "newly_decisive": 45
+      },
+      "drop_tasks": {
+        "no_longer_decisive": 326,
+        "decisively_reversed": 3,
+        "point_estimate_changes_sign": 57,
+        "all_pairs_point_estimate_changes_sign": 254,
+        "newly_decisive": 146
+      },
+      "not_identified": {
+        "of_decisive": 670,
+        "of_all": 1190
+      },
+      "not_identified_wide": {
+        "of_decisive": 902,
+        "of_all": 1463
+      }
+    },
+    "close": {
+      "pairs": 437,
+      "decisive_under_leaderboard": 2,
+      "failed": {
+        "no_longer_decisive": 1,
+        "decisively_reversed": 0,
+        "point_estimate_changes_sign": 0,
+        "all_pairs_point_estimate_changes_sign": 84,
+        "newly_decisive": 65
+      },
+      "drop": {
+        "no_longer_decisive": 1,
+        "decisively_reversed": 0,
+        "point_estimate_changes_sign": 0,
+        "all_pairs_point_estimate_changes_sign": 169,
+        "newly_decisive": 116
+      },
+      "inspect": {
+        "no_longer_decisive": 0,
+        "decisively_reversed": 0,
+        "point_estimate_changes_sign": 0,
+        "all_pairs_point_estimate_changes_sign": 41,
+        "newly_decisive": 16
+      },
+      "drop_tasks": {
+        "no_longer_decisive": 2,
+        "decisively_reversed": 0,
+        "point_estimate_changes_sign": 0,
+        "all_pairs_point_estimate_changes_sign": 158,
+        "newly_decisive": 96
+      },
+      "not_identified": {
+        "of_decisive": 1,
+        "of_all": 391
+      },
+      "not_identified_wide": {
+        "of_decisive": 2,
+        "of_all": 416
+      }
+    },
+    "neighbours": {
+      "pairs": 71,
+      "decisive_under_leaderboard": 1,
+      "failed": {
+        "no_longer_decisive": 0,
+        "decisively_reversed": 0,
+        "point_estimate_changes_sign": 0,
+        "all_pairs_point_estimate_changes_sign": 15,
+        "newly_decisive": 8
+      },
+      "drop": {
+        "no_longer_decisive": 0,
+        "decisively_reversed": 0,
+        "point_estimate_changes_sign": 0,
+        "all_pairs_point_estimate_changes_sign": 22,
+        "newly_decisive": 27
+      },
+      "inspect": {
+        "no_longer_decisive": 0,
+        "decisively_reversed": 0,
+        "point_estimate_changes_sign": 0,
+        "all_pairs_point_estimate_changes_sign": 10,
+        "newly_decisive": 5
+      },
+      "drop_tasks": {
+        "no_longer_decisive": 0,
+        "decisively_reversed": 0,
+        "point_estimate_changes_sign": 0,
+        "all_pairs_point_estimate_changes_sign": 24,
+        "newly_decisive": 20
+      },
+      "not_identified": {
+        "of_decisive": 0,
+        "of_all": 65
+      },
+      "not_identified_wide": {
+        "of_decisive": 0,
+        "of_all": 68
+      }
+    }
+  },
+  "O3_ranking": {
+    "top_leaderboard": "vix__claude-opus-4-7",
+    "failed": {
+      "kendall_tau_b": 0.8780007870916962,
+      "largest_rank_change": 37,
+      "top": "vix__claude-opus-4-7",
+      "median_change_points": -1.348314606741574,
+      "max_change_points": 32.359550561797754
+    },
+    "drop": {
+      "kendall_tau_b": 0.7733994644615718,
+      "largest_rank_change": 28,
+      "top": "vix__claude-opus-4-7",
+      "median_change_points": 6.2499087463658896,
+      "max_change_points": 37.181240840254034
+    },
+    "inspect": {
+      "kendall_tau_b": 0.9269754813790975,
+      "largest_rank_change": 33,
+      "top": "vix__claude-opus-4-7",
+      "median_change_points": 0.0,
+      "max_change_points": 33.66870250361323
+    },
+    "drop_tasks": {
+      "kendall_tau_b": 0.7977276059108958,
+      "largest_rank_change": 24,
+      "top": "vix__claude-opus-4-7",
+      "median_change_points": 5.081694372182555,
+      "max_change_points": 33.784389883016594
+    },
+    "upper": {
+      "kendall_tau_b": 0.6090891323852717,
+      "largest_rank_change": 50,
+      "top": "vix__claude-opus-4-7",
+      "median_change_points": 9.887640449438202,
+      "max_change_points": 48.31460674157304
+    }
+  },
+  "O4_difficulty": {
+    "finished": {
+      "trials": 27163,
+      "mean_task_difficulty": 0.2782166464122805,
+      "mean_reward_recorded": 0.7235209660199536,
+      "reward_missing": 0
+    },
+    "verifier": {
+      "trials": 104,
+      "mean_task_difficulty": 0.5928188428932347,
+      "mean_reward_recorded": 0.0,
+      "reward_missing": 104
+    },
+    "limit": {
+      "trials": 4324,
+      "mean_task_difficulty": 0.4352754311854325,
+      "mean_reward_recorded": 0.16073080481036078,
+      "reward_missing": 95
+    },
+    "error": {
+      "trials": 945,
+      "mean_task_difficulty": 0.32377811983387234,
+      "mean_reward_recorded": 0.15661375661375662,
+      "reward_missing": 724
+    }
+  },
+  "O5_rate_vs_score": {
+    "spearman": -0.47423576545572266,
+    "submissions": 72
+  }
+}

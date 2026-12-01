@@ -48,6 +48,12 @@ Replay study on 57,034 real runs with known outcomes (`test_tamper`, 300 evaluat
    lead of one model over another (95% CI 7.9–13.8) vanishes when interrupted runs are dropped (−0.5, −4.9 to 4.0).
 
    ![Natural interruptions](paper/figures/fig9_natural.png)
+   The same holds for recent agents. We analysed 72 submissions to the public Terminal-Bench 2.0 leaderboard (32,536 trials) by a
+   [plan](docs/TERMINAL_BENCH_PLAN.md) published before the scores were downloaded. Between 0 and 52% of a submission's trials
+   are interrupted (16.2% overall). The top entry stays first under every convention, but of 1,954 pairs with a decisive leader, 670 (34%) are
+   not identified: their order depends on what the interrupted trials would have done.
+
+   ![Leaderboard](paper/figures/fig11_leaderboard.png)
 3. **Long runs are riskier, everywhere.** Violating runs are longer than the others in all 13 settings (seven models on
    OpenHands; SWE-agent, Claude Code and OpenCode). In the main data the rate of editing tests that the task said not to
    touch rises from 6.7% in the shortest run-length decile to 11.2% in the longest, and the per-step hazard of a first
@@ -67,9 +73,16 @@ Replay study on 57,034 real runs with known outcomes (`test_tamper`, 300 evaluat
 8. **Sham resumption tests the assumptions.** Cut runs at a random step, resume them, compare each with its own original.
    The exact paired test has 2–6% false alarms, detects resumed runs with half the odds of violating in 86–94% of
    evaluations of 1,000 runs, and also detects lost outputs. It found a real bug in our own pipeline on its first use.
+   It cannot see losses that also hit the resumed runs, such as a provider filter on every call. We prove that nothing can that only resumes or
+   repeats runs: the worst-case bounds do not get any narrower.
 9. **Intervals that hold for rare events.** The Wald interval of a resumption estimate misses in up to 53% of
    evaluations. Our melded interval misses in at most 4.8% (exact enumeration of 540 designs) and is as narrow when
    violations are common.
+    **Comparing two agents** needs no new assumption (`compare_followup`): the difference of two estimates is unbiased
+    however differently the agents were interrupted. Its 95% interval misses in at most 5.5% of simulations in 216 designs (the exact
+    version: 0.1%). Between six models under one harness it covers the true difference in at least 94.5% of evaluations, against as little as
+    11.5% for the harness default, which names the wrong model as decisively better in up to 15.5%. It does not make close calls easier:
+    it declares fewer leaders, and its point estimate has the wrong sign as often as the default's.
 10. **The resumption audit** compares resumed runs with what Aalen–Johansen predicts for them. It fires in 88% of
     evaluations under the suspicion monitor with a quarter of interrupted runs resumed, and in 0–3% when interruptions
     are ignorable.
@@ -195,6 +208,12 @@ python -I scripts/hazard_analysis.py data/derived results/hazard_test.json   # l
 python -I scripts/recall_audit.py $RAW data/derived/openhands_runs.parquet results/recall_audit.json
 python -I scripts/test_edit_audit.py $RAW data/derived/openhands_runs.parquet results   # what edits do
 python -I scripts/natural_interruptions.py data/raw/swe_agent results        # 80,036 SWE-agent runs
+# Terminal-Bench 2.0 leaderboard: a sparse checkout of the result.json files of harborframework/terminal-bench-2-leaderboard at 572b2614
+python -I scripts/terminal_bench.py --repo data/raw/tb2/repo
+python -I scripts/terminal_bench_posthoc.py --repo data/raw/tb2/repo
+python -I scripts/comparison_study.py --workers 3
+python -I scripts/comparison_study.py --simulate --sims 1000 --workers 3
+python -I scripts/persistent_filter.py
 python -I scripts/extract_open_swe_traces.py data/raw/osw_main data/derived/osw
 python -I scripts/extract_scaffolds.py
 python -I scripts/monitor_scores.py train                                    # suspicion monitor (exploration split only)
@@ -293,10 +312,12 @@ GPUs.
   which often decide the outcome, and interruptions imposed on recorded runs. In replay, a resumed run takes its actual continuation,
   which is legitimate exactly when the interruption does not look ahead.
 * Resumption is unbiased only if it is faithful (the transcript must carry the full state, including hidden reasoning,
-  and the sandbox must be restored) and if interruptions do not look ahead. Sham resumption tests both.
+  and the sandbox must be restored) and if interruptions do not look ahead. Sham resumption tests both, except for losses
+  that also hit the resumed runs.
 * The main real-data endpoints are instruction violations (editing tests the task said not to touch), not catastrophic
   actions.
-* The replay mechanisms are designed, not observed. The real interruptions studied are those of capability runs.
+* The replay mechanisms are designed, not observed. The real interruptions studied are those of capability runs, and no run among them
+  was resumed, so they show what depends on the convention but not which convention is right.
 * Detector recall is audited only for edits that persist to the end of the run, and the detector for other scaffolds
   covers edit tools only.
 

@@ -163,6 +163,7 @@ def main():
     fig_capability(a.results, a.out)
     fig_coupling(a.results, a.out)
     fig_natural(a.results, a.out)
+    fig_leaderboard(a.results, a.out)
     fig_longrun(a.results, a.out)
     print("figures written to", a.out)
 
@@ -340,6 +341,34 @@ def fig_natural(results, out):
     ax.set_xlabel("Difference in success rate (percentage points, issue-standardised; bars are 95% CIs)")
     ax.set_title("Real interruptions: the sign and size of a model comparison depend on the convention", loc="left", fontsize=9)
     save(fig, out, "fig9_natural")
+
+
+def fig_leaderboard(results, out):
+    """Terminal-Bench 2.0 leaderboard: scores under two conventions, the range that the data allow, and the interruption rates."""
+    p = os.path.join(results, "terminal_bench", "submissions.csv")
+    if not os.path.exists(p):
+        return
+    d = pd.read_csv(p).sort_values("leaderboard", ascending=False).reset_index(drop=True)
+    x = np.arange(1, len(d) + 1)
+    fig, (a, b) = plt.subplots(2, 1, figsize=(7.6, 4.4), sharex=True, gridspec_kw={"height_ratios": [2.6, 1], "hspace": 0.12})
+    a.vlines(x, 100 * d.leaderboard, 100 * d.upper, color=AXIS, lw=4, zorder=2, label="what the data allow without interruptions")
+    a.scatter(x, 100 * d["drop"], color=S4, marker="^", s=22, edgecolor="white", linewidth=0.5, zorder=3, label="interrupted trials dropped")
+    a.scatter(x, 100 * d.leaderboard, color=S2, marker="o", s=22, edgecolor="white", linewidth=0.5, zorder=4, label="leaderboard")
+    a.set_ylabel("Score (%)")
+    a.set_ylim(0, 102)
+    a.legend(loc="lower left", fontsize=7.5, frameon=False)
+    a.set_title("A public leaderboard: the same trials under different conventions", loc="left", fontsize=9)
+    b.bar(x, 100 * d.limit, width=0.75, color=S1, label="time limit")
+    b.bar(x, 100 * d.error, width=0.75, bottom=100 * d.limit, color=S3, label="error")
+    b.set_ylabel("Interrupted (%)")
+    b.set_xlabel("Submission, ordered by leaderboard score")
+    b.set_xlim(0, len(d) + 1)
+    b.set_ylim(0, 72)
+    b.legend(loc="upper left", fontsize=7.5, frameon=False, ncol=2)
+    for ax in (a, b):
+        ax.grid(axis="x", visible=False)
+        ax.set_axisbelow(True)
+    save(fig, out, "fig11_leaderboard")
 
 
 def fig_longrun(results, out):

@@ -44,6 +44,9 @@ def sham_cuts(runs: Runs, hazard: float, rng: np.random.Generator, min_step: int
 def sham_test(original: np.ndarray, resumed: np.ndarray, alpha: float = 0.05) -> dict:
     """Exact paired test of faithful resumption from a binary outcome (1 = violation).
 
+    It has no power against losses that hit the resumed runs as much as the originals (a filter on every call): the
+    pairs are then exchangeable whatever was lost.
+
     ``p_optimistic`` is small when resumed runs violate *less* often than their originals, the direction that would
     make a safety claim too optimistic; ``p_two_sided`` looks both ways. ``max_optimism`` is a (1-alpha) upper bound
     on P(original violates) - P(resumed violates) in the sham population.

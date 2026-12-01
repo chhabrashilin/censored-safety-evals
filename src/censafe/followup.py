@@ -140,7 +140,7 @@ def compare_followup(a: dict, b: dict, alpha: float = 0.05, method: str = "melde
     independent. The estimate of each risk is ``(n1 + N K / k) / n``, so the difference is unbiased under the assumptions of
     resumption, however differently the two agents were interrupted.
 
-    * ``method="melded"``: the MOVER interval (Donner & Zou, 2012) built from the two melded intervals. It has no general
+    * ``method="melded"``: the MOVER interval (Zou & Donner, 2008) built from the two melded intervals. It has no general
       proof (``scripts/comparison_study.py`` checks it).
     * ``method="exact"``: the corners of the box of two exact intervals at level ``1 - alpha / 2``. Its coverage is
       guaranteed in finite samples, and it is wider.

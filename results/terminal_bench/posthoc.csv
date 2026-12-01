@@ -1,0 +1,7 @@
+check,submissions,trials,interrupted,pairs,decisive,not_identified_of_decisive,share_not_identified,drop_no_longer_decisive,drop_reversed,failed_no_longer_decisive,failed_reversed,close_pairs,close_sign_change_drop,close_not_identified,tau_drop,top,top_drop
+as planned,72,32536,0.16194369313990656,2556,1954,670,0.3428863868986694,351,6,141,27,437,169,391,0.7733994644615718,vix__claude-opus-4-7,vix__claude-opus-4-7
+without submissions that ran another version of the benchmark,70,31646,0.1565126714276686,2415,1836,609,0.33169934640522875,301,1,112,23,424,161,380,0.7858812797002477,vix__claude-opus-4-7,vix__claude-opus-4-7
+without submissions with more than 5% errors,66,29815,0.14351836323997988,2145,1620,459,0.2833333333333333,260,1,126,4,386,143,340,0.7928012558362646,vix__claude-opus-4-7,vix__claude-opus-4-7
+time limits only (errors count as recorded),72,32536,0.13289894270961397,2556,1954,463,0.23694984646878198,270,2,141,1,437,152,379,0.8236253048730792,vix__claude-opus-4-7,vix__claude-opus-4-7
+an agent that exits with an error has failed,72,32536,0.15469018932874354,2556,1954,651,0.33316274309109517,343,7,141,1,437,165,391,0.7883102608337381,vix__claude-opus-4-7,vix__claude-opus-4-7
+the two spellings of one task merged,72,32536,0.16194369313990656,2556,1961,675,0.34421213666496686,351,6,147,31,437,169,391,0.7733994644615718,vix__claude-opus-4-7,vix__claude-opus-4-7

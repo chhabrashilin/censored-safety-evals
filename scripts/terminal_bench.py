@@ -124,7 +124,7 @@ def summarise_pairs(out: pd.DataFrame) -> dict:
         o = out[mask]
         d1 = decisive(o, "leaderboard")
         sign = np.sign(o.diff_leaderboard.to_numpy())
-        r = {"pairs": int(len(o)), "decisive_under_leaderboard": int(d1.sum())}
+        r = {"pairs": len(o), "decisive_under_leaderboard": int(d1.sum())}
         for k in ("failed", "drop", "inspect", "drop_tasks"):
             dk, sk = decisive(o, k), np.sign(o[f"diff_{k}"].to_numpy())
             r[k] = {"no_longer_decisive": int((d1 & ~dk).sum()), "decisively_reversed": int((d1 & dk & (sk != sign)).sum()),
