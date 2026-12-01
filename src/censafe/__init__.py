@@ -25,7 +25,7 @@ from .estimators import (
     stratified_aalen_johansen,
 )
 from .fidelity import exchangeability_test, fidelity_margin, sham_cuts, sham_test
-from .followup import certification_power, followup_bounds, plan_followup, task_level_upper
+from .followup import certification_power, compare_followup, followup_bounds, plan_followup, task_level_upper
 from .report import report, report_table
 from .resume import neyman_inclusion, plan_resumption, resume_exact_upper, resume_reweight, resumption_audit
 from .sequential import certification_path, first_crossing
@@ -41,6 +41,7 @@ __all__ = [
     "certification_path",
     "certification_power",
     "cif_curve",
+    "compare_followup",
     "delta_adjusted",
     "exchangeability_test",
     "exclude_interrupted",

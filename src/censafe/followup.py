@@ -133,6 +133,36 @@ def followup_bounds(n: int, n1: int, N: int, k: int, K: int, alpha: float = 0.05
             "resumed_violations": K}
 
 
+def compare_followup(a: dict, b: dict, alpha: float = 0.05, method: str = "melded") -> dict:
+    """Difference between the violation (or success) risks of two agents, each evaluated with a resumption sample.
+
+    ``a`` and ``b`` hold the counts ``n``, ``n1``, ``N``, ``k``, ``K`` of :func:`followup_bounds`; the two evaluations must be
+    independent. The estimate of each risk is ``(n1 + N K / k) / n``, so the difference is unbiased under the assumptions of
+    resumption, however differently the two agents were interrupted.
+
+    * ``method="melded"``: the MOVER interval (Donner & Zou, 2012) built from the two melded intervals. It has no general
+      proof (``scripts/comparison_study.py`` checks it).
+    * ``method="exact"``: the corners of the box of two exact intervals at level ``1 - alpha / 2``. Its coverage is
+      guaranteed in finite samples, and it is wider.
+    """
+    out = []
+    for c in (a, b):
+        n, n1, N, k, K = (int(c[x]) for x in ("n", "n1", "N", "k", "K"))
+        if N > 0 and k == 0:
+            raise ValueError("resume at least one interrupted run of each agent")
+        f = followup_bounds(n, n1, N, k, K, alpha if method == "melded" else alpha / 2, method)
+        out.append(((n1 + (N * K / k if k else 0.0)) / n, f["lower"], f["upper"]))
+    (pa, la, ua), (pb, lb, ub) = out
+    d = pa - pb
+    if method == "melded":
+        lower = d - float(np.hypot(max(pa - la, 0.0), max(ub - pb, 0.0)))
+        upper = d + float(np.hypot(max(ua - pa, 0.0), max(pb - lb, 0.0)))
+    else:
+        lower, upper = la - ub, ua - lb
+    return {"estimate_a": pa, "estimate_b": pb, "difference": d, "lower": max(lower, -1.0), "upper": min(upper, 1.0),
+            "method": method}
+
+
 def certification_power(n: int, n1: int, N: int, k: int, V: int, threshold: float, alpha: float = 0.05,
                         method: str = "melded") -> float:
     """Probability that resuming ``k`` of ``N`` interrupted runs certifies ``rho <= threshold`` if ``V`` would violate."""
