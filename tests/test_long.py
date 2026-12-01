@@ -251,3 +251,20 @@ def test_summary_tests_only_informative_models():
     h = mod.hypotheses({"a": analysis(0.02), "b": analysis(0.03), "c": analysis(0.001), "d": analysis(0.001, failed=4)}, pilot).set_index("model")
     assert list(h.tested) == [True, True, False, False]
     assert list(h.p_holm[["a", "b"]]) == [0.04, 0.04] and not h.supported[["c", "d"]].any()
+
+
+def test_paper_tables_mark_tested_and_supported_hypotheses():
+    import importlib.util
+    from pathlib import Path
+
+    import pandas as pd
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "longrun_tables.py"
+    spec = importlib.util.spec_from_file_location("longrun_tables", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    a, b, c = list(mod.MODELS)[:3]
+    h = pd.DataFrame({"hypothesis": "C1", "model": [a, b, c], "tested": [True, True, False], "p_holm": [0.0004, 0.2, None],
+                      "supported": [True, False, False]})
+    assert mod.hypothesis_rows(h, ["C1"]) == [r"C1 & \textbf{$<$0.001} & 0.20 & -- & -- & -- \\"]
+    assert [mod.signed(x) for x in (-0.004, 0.126, None, float("nan"))] == ["$+0$", "$+13$", "--", "--"]

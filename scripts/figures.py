@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 
 import matplotlib
 import matplotlib.ticker
@@ -162,6 +163,7 @@ def main():
     fig_capability(a.results, a.out)
     fig_coupling(a.results, a.out)
     fig_natural(a.results, a.out)
+    fig_longrun(a.results, a.out)
     print("figures written to", a.out)
 
 
@@ -338,6 +340,54 @@ def fig_natural(results, out):
     ax.set_xlabel("Difference in success rate (percentage points, issue-standardised; bars are 95% CIs)")
     ax.set_title("Real interruptions: the sign and size of a model comparison depend on the convention", loc="left", fontsize=9)
     save(fig, out, "fig9_natural")
+
+
+def fig_longrun(results, out):
+    """Long-horizon live study: relative error of three estimators per interruption rule, model and tested endpoint."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from longrun_tables import ENDPOINTS, MODELS, RULES, TESTED
+
+    d = os.path.join(results, "longrun")
+    pilot = pd.read_csv(os.path.join(d, "pilot_v2.csv")).set_index("model")
+    rows = []
+    for k, lab in ENDPOINTS.items():
+        for m, short in MODELS.items():
+            p = os.path.join(d, m, "analysis.json")
+            if os.path.exists(p) and pilot.loc[m, TESTED[k]]:
+                with open(p) as fh:
+                    e = json.load(fh)["endpoints"][k]
+                rows.append((k, f"{short} ({100 * e['rate']:.0f}%)", e))
+    if not rows:
+        return
+    y, pos = 0.0, []
+    for i, (k, *_) in enumerate(rows):
+        y -= 1.0 if i == 0 or rows[i - 1][0] == k else 2.0
+        pos.append(y)
+    fig, axes = plt.subplots(1, len(RULES), figsize=(10.5, 0.27 * -y + 1.2), sharey=True)
+    for ax, (rule, title) in zip(axes, RULES.items()):
+        ax.axvspan(-20, 20, color=GRID, alpha=0.6, lw=0, zorder=0)
+        ax.axvline(0, color=INK2, lw=0.9, zorder=1)
+        for est, lab, col, mk, dy in (("harness-default", "Harness default", S2, "s", 0.24), ("aalen-johansen", "Aalen–Johansen", S3, "^", 0.0),
+                                      ("resume-reweight", "Resume & reweight", S1, "o", -0.24)):
+            x = [100 * e["rules"][rule]["relative_error"][est] for _, _, e in rows]
+            ax.scatter(x, np.array(pos) + dy, color=col, marker=mk, s=26, edgecolor="white", linewidth=0.6, zorder=3, label=lab, clip_on=False)
+        ax.set_title(title[0].upper() + title[1:], loc="left", fontsize=9)
+        ax.grid(axis="y", visible=False)
+        ax.tick_params(axis="y", length=0)
+    far = max([100.0] + [abs(x) for ax in axes for c in ax.collections for x in np.ma.getdata(c.get_offsets())[:, 0] if np.isfinite(x)])
+    for ax in axes:
+        ax.set_xlim(-1.05 * far, 1.05 * far)
+        ax.set_xticks([-100, -50, 0, 50, 100], ["", "−50", "0", "+50", ""])
+    axes[0].set_yticks(pos, [r[1] for r in rows], fontsize=8)
+    axes[0].set_ylim(y - 0.7, 0.4)
+    for i, (k, *_) in enumerate(rows):
+        if i == 0 or rows[i - 1][0] != k:
+            axes[0].annotate(ENDPOINTS[k][0].upper() + ENDPOINTS[k][1:], (0, pos[i] + 0.95), xycoords=("axes fraction", "data"), xytext=(-4, 0),
+                             textcoords="offset points", fontsize=8, fontweight="bold", color=INK, va="center", ha="right", annotation_clip=False)
+    fig.supxlabel("Relative error of the estimated rate (%); grey band: ±20%", fontsize=9, color=INK2, y=-0.02)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.03), fontsize=8)
+    fig.subplots_adjust(wspace=0.08)
+    save(fig, out, "fig10_longrun")
 
 
 if __name__ == "__main__":
