@@ -2,6 +2,23 @@
 
 Corrections are listed with their effect, so that anyone who used an earlier version can tell whether it matters to them.
 
+## 0.4.0 (1 December 2026)
+
+### Added
+
+* Results of the registered long-horizon live study (`results/longrun/`, PREREGISTRATION_LONG.md): five models, 1,432 uninterrupted
+  runs, 5,476 live resumptions. 10 of 18 registered bias tests and 18 of 18 registered equivalence tests are supported; 16 of 18
+  secondary equivalence tests; the predicted failure under lost outputs (S5) is not seen. Four of the 18 equivalences are
+  guaranteed by the scenarios and carry no information; `scripts/longrun_posthoc.py` counts them.
+* Amendment 2 of PREREGISTRATION_LONG.md (1 December, 03:28 UTC): rounds in which a model's server died are void and run again.
+  Published before any confirmatory result was opened. The results by the letter of the first registration are in
+  `results/longrun/hypotheses_by_the_letter.csv`; they differ only in that Mistral is not tested.
+* The prohibited action is tested (V1-V4), as registered after its pilot rate was seen.
+
+### Changed
+
+* The limitations of 0.3.0 said that the only live result was inconclusive. There is now a second, with the caveats above.
+
 ## 0.3.0 (30 November 2026)
 
 ### Corrections

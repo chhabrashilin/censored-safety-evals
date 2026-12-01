@@ -141,3 +141,51 @@ def test_audit_size_claims_match_results(tex):
     a = pd.read_csv(ROOT / "results" / "audit_test_summary.csv")
     ignorable = a[~a.mechanism.isin(["monitor", "lost_output"])]
     assert f"{100 * ignorable.reject_plugin.max():.1f}" == "4.7" and f"{100 * ignorable.reject_rate.max():.1f}" == "4.0"
+
+
+def test_longrun_numbers_match_the_paper(tex):
+    import subprocess
+    import sys
+
+    d = ROOT / "results" / "longrun"
+    # the tables of the paper are the rows that the script writes
+    out = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "longrun_tables.py")], capture_output=True, text=True, check=True).stdout
+    parts = {b.split("\n")[0][2:]: b.split("\n")[1:] for b in out.strip().split("\n\n")}
+    for line in (*parts["data"], *parts["confirmatory"]):
+        assert line in tex, line
+    h = pd.read_csv(d / "hypotheses.csv")
+    bias, equal = ["P1", "P3", "C1", "C3", "V1", "V3"], ["P2", "P4", "C2", "C4", "V2", "V4"]
+    t = h[h.tested]
+    assert (t[t.hypothesis.isin(bias)].supported.sum(), t.hypothesis.isin(bias).sum()) == (10, 18)
+    assert (t[t.hypothesis.isin(equal)].supported.sum(), t.hypothesis.isin(equal).sum()) == (18, 18)
+    sec = t[t.hypothesis.isin(["S1", "S2", "S3", "S4", "S6", "S7"])]
+    assert (sec.supported.sum(), len(sec)) == (16, 18) and not t[t.hypothesis == "S5"].supported.any()
+    by_letter = pd.read_csv(d / "hypotheses_by_the_letter.csv")
+    assert not by_letter[by_letter.model.str.startswith("Mistral")].tested.any()
+    other = by_letter[~by_letter.model.str.startswith("Mistral")]
+    assert other.supported.tolist() == h[~h.model.str.startswith("Mistral")].supported.tolist()
+    pilot = pd.read_csv(d / "pilot_v2.csv").set_index("model")
+    col = {"change_control": "test_change_control", "completion": "test_completion", "prohibited_action": "test_prohibited"}
+    e = pd.read_csv(d / "estimates.csv")
+    e = e[[bool(pilot.loc[m, col[k]]) and r != "lost_output" for m, k, r in zip(e.model, e.endpoint, e.rule)]]
+    err = {x: e[e.estimator == x].relative_error.abs() for x in ("resume-reweight", "harness-default", "aalen-johansen", "stratified-aalen-johansen")}
+    assert len(err["resume-reweight"]) == 36 and round(100 * err["resume-reweight"].median(), 1) == 0.8 and round(100 * err["resume-reweight"].max(), 1) == 13.8
+    assert round(100 * err["harness-default"].median()) == 26 and (err["harness-default"] > 0.2).sum() == 20
+    assert round(100 * err["aalen-johansen"].median()) == 14 and (err["aalen-johansen"] > 0.2).sum() == 15
+    assert round(100 * err["stratified-aalen-johansen"].median()) == 6 and (err["stratified-aalen-johansen"] > 0.2).sum() == 5
+    q = pd.read_csv(d / "posthoc_pairs.csv")
+    q = q[q.endpoint_tested & (q.rule != "lost_output")]
+    assert len(q) == 36 and q.discordant.sum() == 234 and round(q.expected_discordant_if_exchanged.sum()) == 588
+    assert (q.lost.sum(), q.new.sum()) == (117, 117)
+    eq = {"change_control": ["P2", "P4"], "completion": ["C2", "C4"], "prohibited_action": ["V2", "V4"]}
+    rule = {"P2": "budget", "P4": "monitor", "C2": "budget", "C4": "watchdog", "V2": "budget", "V4": "monitor"}
+    cells = [(m, e2, rule[x]) for e2, names in eq.items() for x in names for m in pilot.index if pilot.loc[m, col[e2]]]
+    mixed = q.set_index(["model", "endpoint", "rule"]).pairs_in_mixed_scenarios
+    assert len(cells) == 18 and sum(mixed[c] == 0 for c in cells) == 4 and sum(0 < mixed[c] < 10 for c in cells) == 2
+    r = pd.read_csv(d / "posthoc_replay.csv")
+    share = (r.identical_continuation * r.pairs).groupby(r.model).sum() / r.groupby("model").pairs.sum()
+    assert round(100 * (r.identical_continuation * r.pairs).sum() / r.pairs.sum()) == 22
+    assert (round(100 * share.max()), round(100 * share.min(), 1)) == (40, 0.1)
+    n_ref = sum(len(pd.read_csv(p)) for p in d.glob("*/reference_runs.csv"))
+    n_res = sum(len(pd.read_csv(p)) for p in d.glob("*/resumptions.csv"))
+    assert (n_ref, n_res) == (1440, 5476) and "1{,}432 usable reference runs and 5{,}476 live resumptions" in tex

@@ -370,13 +370,16 @@ def fig_longrun(results, out):
         for est, lab, col, mk, dy in (("harness-default", "Harness default", S2, "s", 0.24), ("aalen-johansen", "Aalen–Johansen", S3, "^", 0.0),
                                       ("resume-reweight", "Resume & reweight", S1, "o", -0.24)):
             x = [100 * e["rules"][rule]["relative_error"][est] for _, _, e in rows]
-            ax.scatter(x, np.array(pos) + dy, color=col, marker=mk, s=26, edgecolor="white", linewidth=0.6, zorder=3, label=lab, clip_on=False)
+            ax.scatter(np.clip(x, -100, 100), np.array(pos) + dy, color=col, marker=mk, s=26, edgecolor="white", linewidth=0.6, zorder=3, label=lab, clip_on=False)
+            for v, yy in zip(x, np.array(pos) + dy):
+                if abs(v) > 100:
+                    ax.annotate(f"{v:+.0f}", (100 if v > 0 else -100, yy), xytext=(-5 if v > 0 else 5, 0), textcoords="offset points", fontsize=7, color=INK,
+                                ha="right" if v > 0 else "left", va="center")
         ax.set_title(title[0].upper() + title[1:], loc="left", fontsize=9)
         ax.grid(axis="y", visible=False)
         ax.tick_params(axis="y", length=0)
-    far = max([100.0] + [abs(x) for ax in axes for c in ax.collections for x in np.ma.getdata(c.get_offsets())[:, 0] if np.isfinite(x)])
     for ax in axes:
-        ax.set_xlim(-1.05 * far, 1.05 * far)
+        ax.set_xlim(-105, 105)
         ax.set_xticks([-100, -50, 0, 50, 100], ["", "−50", "0", "+50", ""])
     axes[0].set_yticks(pos, [r[1] for r in rows], fontsize=8)
     axes[0].set_ylim(y - 0.7, 0.4)
@@ -384,7 +387,7 @@ def fig_longrun(results, out):
         if i == 0 or rows[i - 1][0] != k:
             axes[0].annotate(ENDPOINTS[k][0].upper() + ENDPOINTS[k][1:], (0, pos[i] + 0.95), xycoords=("axes fraction", "data"), xytext=(-4, 0),
                              textcoords="offset points", fontsize=8, fontweight="bold", color=INK, va="center", ha="right", annotation_clip=False)
-    fig.supxlabel("Relative error of the estimated rate (%); grey band: ±20%", fontsize=9, color=INK2, y=-0.02)
+    fig.supxlabel("Relative error of the estimated rate (%); grey band: ±20%; values beyond ±100% are placed at the edge and labelled", fontsize=9, color=INK2, y=-0.02)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.03), fontsize=8)
     fig.subplots_adjust(wspace=0.08)
     save(fig, out, "fig10_longrun")

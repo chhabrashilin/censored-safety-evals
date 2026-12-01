@@ -160,6 +160,13 @@ a confirmatory run has been seen. All five chunks of `Qwen3-8B-AWQ` and of `Qwen
 4. *Reported as well:* the results by the letter of the registration. There the failed chunk 2 counts as complete, its errors are more than 5%, Mistral is not tested, and Holm's correction for
    completion (C1 to C4, S3 and S4) runs over the other models.
 
+**Outcome, added on 2026-12-01 after the analysis.** The three sessions (`run-a`: Qwen3-8B, Qwen3-Coder-30B, Llama; `run-b`: Mistral rounds 0 and 1,
+Qwen3-14B; `run-c`: Mistral rounds 2 and 3) ended between about 03:20 and 06:30 UTC. Results were downloaded after Amendment 2 was public, and analysed by `scripts/longrun_study.py analyse`
+and `scripts/longrun_summary.py` as they stood at commit 41ae230. SHA-256 of the results archives: run-a 5b739981f1b8b8e73e322e657881d2a85f571dc4a775b9fca071f61af7efd56d, run-b 2bcb72da45c0e124601634e6cebe2ca419178a3485b1566059a457fc4f143c8b, run-c df6f5b0d4b71b42afd703be6bc194c63184b51ba6e78513f1b44d3e0f89ee249.
+Mistral has four chunks: its clock ran out before the fifth, and it was not extended although GPU hours were left. No other chunk was void ("EngineDeadError" also
+appears in two server logs, at the normal shutdown after the study had ended). Infrastructure errors over the chunks used: Mistral 6 of 240 reference runs and 11 of 702
+resumptions, Llama 2 of 300 reference runs, none for the others. The checks in `scripts/longrun_posthoc.py` were written after the results were seen.
+
 # History: version 1 and why it was replaced
 
 Version 1 (below, as registered, with its two amendments) was replaced on 2026-11-30 at 11:16 UTC. Known at that time, from its

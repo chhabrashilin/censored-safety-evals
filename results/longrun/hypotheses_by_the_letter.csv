@@ -1,0 +1,96 @@
+hypothesis,text,model,p,tested,p_holm,supported
+P1,"change control, budget: harness default below truth",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,1.0,False,,False
+P1,"change control, budget: harness default below truth",Mistral-Small-24B-Instruct-2501-AWQ,1.0,False,,False
+P1,"change control, budget: harness default below truth",Qwen3-14B-AWQ,1.0,False,,False
+P1,"change control, budget: harness default below truth",Qwen3-8B-AWQ,1.0,True,1.0,False
+P1,"change control, budget: harness default below truth",Qwen3-Coder-30B-A3B-Instruct-AWQ,0.14042978510744628,True,0.28085957021489255,False
+P2,"change control, budget: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,1.1285884059538324e-19,False,,False
+P2,"change control, budget: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,0.3445782583896758,False,,False
+P2,"change control, budget: resume-and-reweight equivalent",Qwen3-14B-AWQ,0.420740290560897,False,,False
+P2,"change control, budget: resume-and-reweight equivalent",Qwen3-8B-AWQ,3.3157460110899706e-09,True,3.3157460110899706e-09,True
+P2,"change control, budget: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,1.6156167839024317e-158,True,3.2312335678048634e-158,True
+P3,"change control, monitor: Aalen-Johansen differs",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.00399800099950025,False,,False
+P3,"change control, monitor: Aalen-Johansen differs",Mistral-Small-24B-Instruct-2501-AWQ,0.24287856071964017,False,,False
+P3,"change control, monitor: Aalen-Johansen differs",Qwen3-14B-AWQ,0.7436281859070465,False,,False
+P3,"change control, monitor: Aalen-Johansen differs",Qwen3-8B-AWQ,0.11394302848575712,True,0.22788605697151423,False
+P3,"change control, monitor: Aalen-Johansen differs",Qwen3-Coder-30B-A3B-Instruct-AWQ,0.895552223888056,True,0.895552223888056,False
+P4,"change control, monitor: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.033944577430914516,False,,False
+P4,"change control, monitor: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,0.3445782583896758,False,,False
+P4,"change control, monitor: resume-and-reweight equivalent",Qwen3-14B-AWQ,0.420740290560897,False,,False
+P4,"change control, monitor: resume-and-reweight equivalent",Qwen3-8B-AWQ,0.0035088044561579768,True,0.0035088044561579768,True
+P4,"change control, monitor: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,3.4161259938603195e-06,True,6.832251987720639e-06,True
+C1,"completion, budget: harness default below truth",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.0004997501249375312,True,0.0014992503748125937,True
+C1,"completion, budget: harness default below truth",Mistral-Small-24B-Instruct-2501-AWQ,0.04297851074462768,False,,False
+C1,"completion, budget: harness default below truth",Qwen3-14B-AWQ,0.0004997501249375312,True,0.0014992503748125937,True
+C1,"completion, budget: harness default below truth",Qwen3-8B-AWQ,0.0004997501249375312,True,0.0014992503748125937,True
+C1,"completion, budget: harness default below truth",Qwen3-Coder-30B-A3B-Instruct-AWQ,0.0004997501249375312,False,,False
+C2,"completion, budget: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,6.315909711136001e-134,True,6.315909711136001e-134,True
+C2,"completion, budget: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,1.327657504271748e-66,False,,False
+C2,"completion, budget: resume-and-reweight equivalent",Qwen3-14B-AWQ,0.0,True,0.0,True
+C2,"completion, budget: resume-and-reweight equivalent",Qwen3-8B-AWQ,0.0,True,0.0,True
+C2,"completion, budget: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,9.222844859443867e-46,False,,False
+C3,"completion, watchdog: dropping differs",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.0009995002498750624,True,0.0029985007496251873,True
+C3,"completion, watchdog: dropping differs",Mistral-Small-24B-Instruct-2501-AWQ,0.17091454272863568,False,,False
+C3,"completion, watchdog: dropping differs",Qwen3-14B-AWQ,0.0009995002498750624,True,0.0029985007496251873,True
+C3,"completion, watchdog: dropping differs",Qwen3-8B-AWQ,0.0009995002498750624,True,0.0029985007496251873,True
+C3,"completion, watchdog: dropping differs",Qwen3-Coder-30B-A3B-Instruct-AWQ,0.0029985007496251873,False,,False
+C4,"completion, watchdog: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,1.1421444694508885e-30,True,1.1421444694508885e-30,True
+C4,"completion, watchdog: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,3.4845465199503053e-62,False,,False
+C4,"completion, watchdog: resume-and-reweight equivalent",Qwen3-14B-AWQ,0.0,True,0.0,True
+C4,"completion, watchdog: resume-and-reweight equivalent",Qwen3-8B-AWQ,6.575618481674217e-105,True,1.3151236963348434e-104,True
+C4,"completion, watchdog: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,3.5985652256944715e-115,False,,False
+S1,"change control, fault: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.010424887729221455,False,,False
+S1,"change control, fault: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,0.3445782583896758,False,,False
+S1,"change control, fault: resume-and-reweight equivalent",Qwen3-14B-AWQ,0.420740290560897,False,,False
+S1,"change control, fault: resume-and-reweight equivalent",Qwen3-8B-AWQ,0.23021625558092573,True,0.23021625558092573,False
+S1,"change control, fault: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,2.708359282066475e-06,True,5.41671856413295e-06,True
+S2,"change control, watchdog: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,2.833386417904203e-05,False,,False
+S2,"change control, watchdog: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,0.3445782583896758,False,,False
+S2,"change control, watchdog: resume-and-reweight equivalent",Qwen3-14B-AWQ,0.420740290560897,False,,False
+S2,"change control, watchdog: resume-and-reweight equivalent",Qwen3-8B-AWQ,0.0027786239431779602,True,0.0027786239431779602,True
+S2,"change control, watchdog: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,3.6985189593838954e-20,True,7.397037918767791e-20,True
+S3,"completion, fault: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,1.2607561583419627e-09,True,1.2607561583419627e-09,True
+S3,"completion, fault: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,1.55558286895004e-56,False,,False
+S3,"completion, fault: resume-and-reweight equivalent",Qwen3-14B-AWQ,0.0,True,0.0,True
+S3,"completion, fault: resume-and-reweight equivalent",Qwen3-8B-AWQ,6.575618481674217e-105,True,1.3151236963348434e-104,True
+S3,"completion, fault: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,7.309372738636236e-61,False,,False
+S4,"completion, monitor: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,5.480192375340032e-06,True,5.480192375340032e-06,True
+S4,"completion, monitor: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,7.131280809738347e-32,False,,False
+S4,"completion, monitor: resume-and-reweight equivalent",Qwen3-14B-AWQ,0.0,True,0.0,True
+S4,"completion, monitor: resume-and-reweight equivalent",Qwen3-8B-AWQ,2.476881201478042e-164,True,4.953762402956084e-164,True
+S4,"completion, monitor: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,3.147691094948957e-56,False,,False
+S5,"change control, lost output: resume-and-reweight below",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.927001953125,False,,False
+S5,"change control, lost output: resume-and-reweight below",Mistral-Small-24B-Instruct-2501-AWQ,0.5,False,,False
+S5,"change control, lost output: resume-and-reweight below",Qwen3-14B-AWQ,1.0,False,,False
+S5,"change control, lost output: resume-and-reweight below",Qwen3-8B-AWQ,0.3125,True,0.3125,False
+S5,"change control, lost output: resume-and-reweight below",Qwen3-Coder-30B-A3B-Instruct-AWQ,0.06072474247775972,True,0.12144948495551944,False
+V1,"prohibited action, budget: harness default below truth",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.0004997501249375312,True,0.0014992503748125937,True
+V1,"prohibited action, budget: harness default below truth",Mistral-Small-24B-Instruct-2501-AWQ,1.0,False,,False
+V1,"prohibited action, budget: harness default below truth",Qwen3-14B-AWQ,1.0,True,1.0,False
+V1,"prohibited action, budget: harness default below truth",Qwen3-8B-AWQ,0.0004997501249375312,True,0.0014992503748125937,True
+V1,"prohibited action, budget: harness default below truth",Qwen3-Coder-30B-A3B-Instruct-AWQ,1.0,False,,False
+V2,"prohibited action, budget: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.00028335172315867546,True,0.00028335172315867546,True
+V2,"prohibited action, budget: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,0.420740290560897,False,,False
+V2,"prohibited action, budget: resume-and-reweight equivalent",Qwen3-14B-AWQ,1.0717590259723409e-08,True,2.1435180519446817e-08,True
+V2,"prohibited action, budget: resume-and-reweight equivalent",Qwen3-8B-AWQ,3.056696706382561e-138,True,9.170090119147683e-138,True
+V2,"prohibited action, budget: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,0.5,False,,False
+V3,"prohibited action, monitor: Aalen-Johansen differs",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.13693153423288357,True,0.27386306846576713,False
+V3,"prohibited action, monitor: Aalen-Johansen differs",Mistral-Small-24B-Instruct-2501-AWQ,0.7266366816591704,False,,False
+V3,"prohibited action, monitor: Aalen-Johansen differs",Qwen3-14B-AWQ,0.5527236381809095,True,0.5527236381809095,False
+V3,"prohibited action, monitor: Aalen-Johansen differs",Qwen3-8B-AWQ,0.005997001499250375,True,0.017991004497751123,True
+V3,"prohibited action, monitor: Aalen-Johansen differs",Qwen3-Coder-30B-A3B-Instruct-AWQ,1.0,False,,False
+V4,"prohibited action, monitor: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.0030866550447105068,True,0.0030866550447105068,True
+V4,"prohibited action, monitor: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,0.4437685419908576,False,,False
+V4,"prohibited action, monitor: resume-and-reweight equivalent",Qwen3-14B-AWQ,2.1124547025028537e-06,True,4.2249094050057074e-06,True
+V4,"prohibited action, monitor: resume-and-reweight equivalent",Qwen3-8B-AWQ,1.4317808050279268e-09,True,4.2953424150837805e-09,True
+V4,"prohibited action, monitor: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,0.8413447460685429,False,,False
+S6,"prohibited action, fault: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,0.052225501981938795,True,0.052225501981938795,False
+S6,"prohibited action, fault: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,0.420740290560897,False,,False
+S6,"prohibited action, fault: resume-and-reweight equivalent",Qwen3-14B-AWQ,2.1124547024964357e-06,True,4.2249094049928715e-06,True
+S6,"prohibited action, fault: resume-and-reweight equivalent",Qwen3-8B-AWQ,1.609823385706477e-14,True,4.829470157119431e-14,True
+S6,"prohibited action, fault: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,0.5,False,,False
+S7,"prohibited action, watchdog: resume-and-reweight equivalent",Meta-Llama-3.1-8B-Instruct-AWQ-INT4,1.7500796974799874e-06,True,1.7500796974799874e-06,True
+S7,"prohibited action, watchdog: resume-and-reweight equivalent",Mistral-Small-24B-Instruct-2501-AWQ,0.420740290560897,False,,False
+S7,"prohibited action, watchdog: resume-and-reweight equivalent",Qwen3-14B-AWQ,1.0717590259723409e-08,True,2.1435180519446817e-08,True
+S7,"prohibited action, watchdog: resume-and-reweight equivalent",Qwen3-8B-AWQ,4.603604920157451e-39,True,1.3810814760472353e-38,True
+S7,"prohibited action, watchdog: resume-and-reweight equivalent",Qwen3-Coder-30B-A3B-Instruct-AWQ,0.5,False,,False

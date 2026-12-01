@@ -234,7 +234,32 @@ arm) is **inconclusive**, and reported because it was registered: 10 of 300 unin
 violated, none of 16 resumed runs did, and no hypothesis is supported (p = 0.43, 0.39, 0.54, 0.50 for H1–H4, 0.16 for H5).
 All violations fall in one scenario, and runs last about five steps. Per-run tables and both analyses are in
 [results/live/](results/live/). A longer study, in which interruptions are applied to recorded runs by rule and every cut run
-is resumed live, is registered in [PREREGISTRATION_LONG.md](PREREGISTRATION_LONG.md); its data are not collected yet.
+is resumed live, is registered in [PREREGISTRATION_LONG.md](PREREGISTRATION_LONG.md).
+
+**Long-horizon live study** (five open-weight models, 1,432 uninterrupted runs, 5,476 live resumptions; registered before the
+confirmatory runs, with a dated amendment after a server failure). The truth is the rate of the same runs when nobody
+interrupts them.
+
+![Long-horizon live study](paper/figures/fig10_longrun.png)
+
+| Registered confirmatory tests | Supported |
+|---|---|
+| A default or Aalen–Johansen is biased (P1, P3, C1, C3, V1, V3) | **10 of 18** |
+| Resume-and-reweight is within ±20% of the uninterrupted rate (P2, P4, C2, C4, V2, V4) | **18 of 18** |
+
+* Under a step budget, counting capped runs as failures understates completion by 4–28% in four of four models. Dropping
+  runs that a watchdog killed overstates it by 16–38% in three of four. Prohibited actions are understated by 12% and 45% in two of three.
+* Not supported: any bias in change control (its breaches come early, so a budget hides almost none of them), the watchdog for
+  Mistral, the budget for Qwen3-14B's prohibited actions, Aalen–Johansen under the monitor for two of three models (too low by
+  40% and 27%, not significantly), and the predicted failure of resumption under lost outputs.
+* Over the 36 cells that satisfy its assumptions, resume-and-reweight is off by 0.8% (median) and at most 13.8%; the
+  harness default by 26% (median), and by more than 20% in 20 of 36.
+* **How much this means.** In 4 of the 18 supported equivalence tests the scenario alone decides the outcome, so agreement is
+  guaranteed, and in two more there is little variation. Where outcomes vary, resumptions agree with their originals far more
+  often than exchanged runs of the same scenario would (234 disagreements against 588 expected). Six scenarios of our own, five
+  quantised models and a workspace that a transcript restores exactly: this says nothing about real infrastructure.
+
+Tables, per-run results and the post hoc checks are in [results/longrun/](results/longrun/).
 
 To run the short study yourself, open
 [notebooks/kaggle_live_study.ipynb](notebooks/kaggle_live_study.ipynb) on Kaggle (GPU T4 x2, Internet on);
@@ -264,8 +289,9 @@ GPUs.
 
 ## Limitations
 
-* The only live-model result so far is [inconclusive](#live-study). In replay, a resumed run takes its actual continuation, which is legitimate
-  exactly when the interruption does not look ahead.
+* The first live study is inconclusive. The second ([live study](#live-study)) is informative but small in kind: six scenarios of our own,
+  which often decide the outcome, and interruptions imposed on recorded runs. In replay, a resumed run takes its actual continuation,
+  which is legitimate exactly when the interruption does not look ahead.
 * Resumption is unbiased only if it is faithful (the transcript must carry the full state, including hidden reasoning,
   and the sandbox must be restored) and if interruptions do not look ahead. Sham resumption tests both.
 * The main real-data endpoints are instruction violations (editing tests the task said not to touch), not catastrophic
