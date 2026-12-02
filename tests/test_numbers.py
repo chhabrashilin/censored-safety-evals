@@ -177,7 +177,7 @@ def test_leaderboard_numbers_match_the_paper(tex):
     assert "670 of 1{,}954" in tex
     m = json.loads((ROOT / "results" / "terminal_bench" / "multiplicity.json").read_text())
     assert (m["decisive_bh_leaderboard"], m["not_identified"]["of_decisive_bh"], m["not_identified"]["with_sampling_error_of_decisive_bh"]) == (1921, 651, 1095)
-    assert "651 of 1{,}921 (34\%)" in tex and "1{,}095 (57\%)" in tex
+    assert r"651 of 1{,}921 (34\%)" in tex and r"1{,}095 (57\%)" in tex
 
 
 def test_persistent_filter_numbers_match_the_paper(tex):

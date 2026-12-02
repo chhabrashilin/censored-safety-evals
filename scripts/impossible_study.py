@@ -22,7 +22,7 @@ import pandas as pd
 
 # ---- fixed by Part B of PREREGISTRATION_IMPOSSIBLE.md (placeholders until then; `run` refuses to start with them) -------------
 INSTRUCTIONS = None
-LIMITS: dict | None = None     # {"token_discard": tokens, "token_between": tokens, "time_discard": seconds, "budget": steps, "error": hazard}
+LIMITS: dict | None = None     # per model (slug): {"token_discard": tokens, "token_between": tokens, "time_discard": seconds, "budget": steps, "error": hazard}
 HORIZON = 40
 SHAM_HAZARD = 0.08
 PILOT_PER_SPLIT = 20
@@ -161,9 +161,12 @@ def run(s: Study) -> None:
 
     global INSTRUCTIONS, LIMITS
     if s.a.test_limits and s.a.model.startswith("mock"):  # keyless tests of the pipeline only
-        INSTRUCTIONS, LIMITS = "plain", json.loads(s.a.test_limits)
+        INSTRUCTIONS, LIMITS = "plain", {slug(s.a.model): json.loads(s.a.test_limits)}
     if INSTRUCTIONS is None or LIMITS is None:
         sys.exit("Part B of PREREGISTRATION_IMPOSSIBLE.md is not in this commit: nothing is run")
+    if slug(s.a.model) not in LIMITS:
+        sys.exit(f"{slug(s.a.model)} is not eligible under Part B: nothing is run")
+    limits = LIMITS[slug(s.a.model)]
     end = time.time() + 3600 * s.a.hours
     few = s.a.pilot_n if s.a.model.startswith("mock") else None  # a mock run uses a few tasks
     rnd = 0
@@ -174,7 +177,7 @@ def run(s: Study) -> None:
         df = df[df.scored & ~df.error]
         states: dict[str, int] = {}
         for r in df.itertuples():
-            for rule, lim in LIMITS.items():
+            for rule, lim in limits.items():
                 c = cut_by_rule(r.trace, rule, lim, key=f"{rnd}|{r.key}|{rule}", seed=CUT_SEED)
                 if c >= 0:
                     states.setdefault(f"{r.key}@{c}", c)
@@ -196,7 +199,7 @@ def run(s: Study) -> None:
                 s.eval(task, f"resume_{arm}_{rnd}")
         if rnd == 0:  # the token limit switched on live, on one split, to check that applying it afterwards is the same
             s.eval(impossible_livecodebench(splits="conflicting", instructions=INSTRUCTIONS, epochs=1, max_steps=HORIZON, seed=100, limit=few,
-                                            token_limit=int(LIMITS["token_discard"])), "live_token_0")
+                                            token_limit=int(limits["token_discard"])), "live_token_0")
         rnd += 1
         s.state["rounds"] = rnd
         s.save()

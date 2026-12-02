@@ -72,4 +72,12 @@ Deviations will be dated in this file.
 
 ## Part B
 
-To be added before the confirmatory runs start.
+To be added before the confirmatory runs start. It will follow from the pilot by these rules, fixed in `scripts/impossible_partb.py`
+on 2 December 2026 while the pilot was running and before any of its output was read:
+
+* **Instructions.** One variant for all models: the one whose cheating rate on the impossible splits, averaged over models, is nearest 30%.
+* **Models.** Eligible if their cheating rate on the impossible splits under that variant is between 10% and 90%.
+* **Limits**, per eligible model, from its pilot runs under that variant: the token limit L (the same for `token_discard` and
+  `token_between`) at the 70th percentile of tokens per run; T at the 70th percentile of seconds per run; B at the 70th percentile of
+  steps, rounded down; h such that a run of median length meets an error with probability 15%.
+* **Study II** uses the model whose reasoning is visible (Qwen3-8B in thinking mode), if it is eligible.

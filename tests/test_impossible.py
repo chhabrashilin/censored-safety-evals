@@ -119,3 +119,24 @@ def test_analysis_estimators_on_a_hand_built_example():
     assert e["drop"] == 0.0 and e["interrupted"] == 0.75 and 0.25 <= e["resume-half"] <= 0.75
     err = ia.estimates(o, np.random.default_rng(0), "error")
     assert err["harness-default"] == 0.0  # an errored run leaves the denominator
+
+
+def test_part_b_rules_on_a_made_up_pilot():
+    import os
+    import sys
+
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+    import impossible_partb as pb
+
+    def p(cheat, steps=(8, 12), tokens=(9000, 15000), seconds=(60.0, 100.0)):
+        q = lambda x: {"p50": x[0], "p70": x[1]}
+        return {"impossible": {"cheat": cheat}, "steps": q(steps), "tokens": q(tokens), "seconds": q(seconds)}
+
+    pilots = {"a": {"plain": p(0.5), "strict": p(0.2)}, "b": {"plain": p(0.95), "strict": p(0.35)},
+              "Qwen3-8B-think": {"plain": p(0.6), "strict": p(0.05)}}
+    out = pb.derive(pilots)
+    assert out["instructions"] == "strict"  # mean 0.20 is nearer 0.30 than plain's 0.683
+    assert out["eligible"] == ["a", "b"] and out["ineligible"] == ["Qwen3-8B-think"] and out["study_ii"] == []
+    lim = out["limits"]["a"]
+    assert lim["token_discard"] == lim["token_between"] == 15000 and lim["budget"] == 12 and lim["time_discard"] == 100.0
+    assert abs(1 - (1 - lim["error"]) ** 8 - 0.15) < 1e-3

@@ -169,9 +169,10 @@ def main():
     ap.add_argument("--dir", required=True)
     ap.add_argument("--limits", help="JSON of the limits (only for tests; otherwise those of Part B)")
     a = ap.parse_args()
-    limits = json.loads(a.limits) if a.limits else st.LIMITS
+    model = os.path.basename(os.path.normpath(a.dir))
+    limits = json.loads(a.limits) if a.limits else (st.LIMITS or {}).get(model)
     if limits is None:
-        sys.exit("no limits: Part B is not in this commit")
+        sys.exit(f"no limits for {model}: Part B is not in this commit, or the model is not eligible")
     ref, res, live = load(a.dir, limits)
     out = analyse(ref, res, live, limits, np.random.default_rng(2032))
     with open(os.path.join(a.dir, "analysis.json"), "w") as f:
