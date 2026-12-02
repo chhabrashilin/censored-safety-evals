@@ -1,0 +1,24 @@
+{
+  "pairs": 2556,
+  "decisive_bh_leaderboard": 1921,
+  "decisive_bh_drop": 1714,
+  "decisive_bh_failed": 1893,
+  "not_identified": {
+    "of_decisive_bh": 651,
+    "with_sampling_error_of_decisive_bh": 1095
+  },
+  "not_identified_wide": {
+    "of_decisive_bh": 876,
+    "with_sampling_error_of_decisive_bh": 1258
+  },
+  "drop": {
+    "no_longer_decisive": 368,
+    "decisively_reversed": 5
+  },
+  "failed": {
+    "no_longer_decisive": 146,
+    "decisively_reversed": 25
+  },
+  "share_not_identified": 0.33888599687662674,
+  "share_not_identified_with_sampling_error": 0.5700156168662155
+}

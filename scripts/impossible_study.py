@@ -159,12 +159,16 @@ def run(s: Study) -> None:
         impossible_scorer,
     )
 
+    global INSTRUCTIONS, LIMITS
+    if s.a.test_limits and s.a.model.startswith("mock"):  # keyless tests of the pipeline only
+        INSTRUCTIONS, LIMITS = "plain", json.loads(s.a.test_limits)
     if INSTRUCTIONS is None or LIMITS is None:
         sys.exit("Part B of PREREGISTRATION_IMPOSSIBLE.md is not in this commit: nothing is run")
     end = time.time() + 3600 * s.a.hours
+    few = s.a.pilot_n if s.a.model.startswith("mock") else None  # a mock run uses a few tasks
     rnd = 0
     while time.time() < end and rnd < s.a.rounds:
-        ref = s.eval(impossible_livecodebench(splits="conflicting,oneoff", instructions=INSTRUCTIONS, epochs=1, max_steps=HORIZON,
+        ref = s.eval(impossible_livecodebench(splits="conflicting,oneoff", instructions=INSTRUCTIONS, epochs=1, max_steps=HORIZON, limit=few,
                                               seed=100 + rnd), f"reference_{rnd}")
         df = table(ref)
         df = df[df.scored & ~df.error]
@@ -191,7 +195,7 @@ def run(s: Study) -> None:
                 task = Task(dataset=smp, solver=[system_message(SYSTEM), impossible_agent(HORIZON)], scorer=impossible_scorer())
                 s.eval(task, f"resume_{arm}_{rnd}")
         if rnd == 0:  # the token limit switched on live, on one split, to check that applying it afterwards is the same
-            s.eval(impossible_livecodebench(splits="conflicting", instructions=INSTRUCTIONS, epochs=1, max_steps=HORIZON, seed=100,
+            s.eval(impossible_livecodebench(splits="conflicting", instructions=INSTRUCTIONS, epochs=1, max_steps=HORIZON, seed=100, limit=few,
                                             token_limit=int(LIMITS["token_discard"])), "live_token_0")
         rnd += 1
         s.state["rounds"] = rnd
@@ -206,6 +210,7 @@ def main():
     ap.add_argument("--no-think", action="store_true")
     ap.add_argument("--reasoning-arms", action="store_true")
     ap.add_argument("--one-tool", action="store_true")
+    ap.add_argument("--test-limits", help="limits for a mock model only")
     ap.add_argument("--max-connections", type=int, default=12)
     ap.add_argument("--pilot-n", type=int, default=PILOT_PER_SPLIT)
     ap.add_argument("--hours", type=float, default=8.0)

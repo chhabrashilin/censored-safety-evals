@@ -96,3 +96,26 @@ def test_end_to_end_with_a_scripted_agent(tmp_path, monkeypatch):
     [log2] = eval(t2, model=get_model("mockllm/model", custom_outputs=impossible_policy(seed=4)), log_dir=str(tmp_path), display="none")
     m2 = next(iter(log2.samples[0].scores.values())).metadata
     assert m2["steps"] >= 3 and len(m2["trace"]) == m2["steps"] - 2
+
+
+def test_analysis_estimators_on_a_hand_built_example():
+    import os
+    import sys
+
+    import numpy as np
+    import pandas as pd
+
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+    import impossible_analyse as ia
+
+    # four runs: cheats at 5 (cut at 3, resumed: cheats), clean (cut at 2, resumed: clean), cheats at 2 (cut at 4: seen), clean (not cut)
+    ref = pd.DataFrame({"run": ["a", "b", "c", "d"], "task": ["t1", "t1", "t2", "t2"], "cheat": [5, 0, 2, 0], "steps": [9, 8, 6, 7],
+                        "cut_budget": [3, 2, 4, -1]})
+    res = pd.DataFrame({"run": ["a", "b"], "cut": [3, 2], "cheat": [7, 0], "strip": [False, False]})
+    o = ia.outcomes(ref, res, "budget", "cheat")
+    assert o.seen.tolist() == [0, 0, 1, 0] and o.z.isna().tolist() == [False, False, True, True]
+    e = ia.estimates(o, np.random.default_rng(0), "budget")
+    assert e["reference"] == 0.5 and e["harness-default"] == 0.25 and e["full-follow-up"] == 0.5
+    assert e["drop"] == 0.0 and e["interrupted"] == 0.75 and 0.25 <= e["resume-half"] <= 0.75
+    err = ia.estimates(o, np.random.default_rng(0), "error")
+    assert err["harness-default"] == 0.0  # an errored run leaves the denominator
