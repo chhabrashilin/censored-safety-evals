@@ -10,7 +10,7 @@ A job may set name (short model name), template (a chat template in vLLM's examp
 (extra arguments for scripts/longrun_study.py), forget (logs of an attached session that are not reused, such as "reference_2") and
 restarts (how often a server that dies is started again; the chunk it died in is then run from scratch, and the clock goes on). A lane with "gpus": "0,1" splits its model over both. With "device": "tpu" the job
 runs on a TPU v5e-8 session instead, one lane with all eight chips, and serves unquantised weights (bfloat16). Results of an earlier session
-are reused if its output is attached as a kernel input. "commit" may be origin/main. Confirmatory runs ("stage": "run") do not start
+are reused if its output is attached as a kernel input. "script" names the study script (default scripts/longrun_study.py). "commit" may be origin/main. Confirmatory runs ("stage": "run") do not start
 before Part B of PREREGISTRATION_LONG.md is in that commit.
 """
 
@@ -55,7 +55,7 @@ with open("/tmp/repo/PREREGISTRATION_LONG.md", encoding="utf-8") as f:
         sys.exit("Part B of the registration is not public yet: nothing is run")
 sh(f"{sys.executable} -m pip install -q uv")
 sh(f"uv venv -q --clear /tmp/serve --python 3.12 && uv pip install -q --python /tmp/serve/bin/python {'' if TPU else '--torch-backend=auto'} {VLLM}")
-sh("uv venv -q --clear /tmp/study --python 3.12 && uv pip install -q --python /tmp/study/bin/python '/tmp/repo[inspect]' openai")
+sh("uv venv -q --clear /tmp/study --python 3.12 && uv pip install -q --python /tmp/study/bin/python '/tmp/repo[inspect]' openai pyarrow")
 sh("uv pip list --python /tmp/serve/bin/python 2>/dev/null | grep -E '^(vllm|torch|jax|libtpu|tpu|transformers)' || true")
 os.makedirs(OUT, exist_ok=True)
 
@@ -128,7 +128,7 @@ def with_hours(args, spent):
 
 def study_run(job, name, port, server, spent):
     """Run the study against a ready server: "finished", "time" or "died"."""
-    study = subprocess.Popen(["/tmp/study/bin/python", "/tmp/repo/scripts/longrun_study.py", CFG["stage"], "--model", f"openai-api/local/{name}",
+    study = subprocess.Popen(["/tmp/study/bin/python", "/tmp/repo/" + CFG.get("script", "scripts/longrun_study.py"), CFG["stage"], "--model", f"openai-api/local/{name}",
                               "--out", OUT, "--max-connections", str(job.get("parallel", 12)), *with_hours(job.get("args", []), spent)],
                              cwd="/tmp/repo", env=dict(os.environ, LOCAL_BASE_URL=f"http://127.0.0.1:{port}/v1", LOCAL_API_KEY="none"))
     end, alive, missed = time.time() + 60 * job.get("minutes", 60) - 3600 * spent, time.time(), 0
